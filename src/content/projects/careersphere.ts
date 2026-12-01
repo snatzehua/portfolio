@@ -130,7 +130,7 @@ const project: Project = {
   ],
   "repository": "https://github.com/rohanz/careersphere",
   "cover": "/images/projects/banners/careersphere.webp",
-  "coverAlt": "CareerSphere’s original wordmark and globe icon on a full dark banner."
+  "coverAlt": "CareerSphere’s original globe icon and wordmark side by side on a shared centreline, centred on a full black banner."
 };
 
 export default project;

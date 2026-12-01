@@ -84,13 +84,6 @@ function parseCsv(text) {
   snapshot.bafVelocity = { source: relative, sourceManifestSha256: sha(JSON.stringify(manifest)), feature: 'velocity_4w', lo, hi, bins, months, rows: months.map(m => values.get(m).length), counts };
 }
 
-// Systematic Portfolio: momentum strategy holdings from the seeded synthetic demo (weights, not returns).
-{
-  const relative = 'systematic-portfolio/runs/demo-monthly/momentum/holdings.csv';
-  const rows = (await read(relative, 'utf8')).trim().split('\n').map(l => l.split(','));
-  snapshot.systematicHoldings = { source: relative, synthetic: true, columns: rows[0].slice(1), rows: rows.slice(1).map(r => [r[0], ...r.slice(1).map(Number)]) };
-}
-
 // Amazon recommendations: star rating and the project's per-user/item sentiment score for every review, in file order.
 // No review text is kept. The first 1,500 joined reviews are enough for the star grid.
 {

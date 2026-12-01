@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       // The local calendar assistant was removed on 30 November 2026 as a duplicate of Please Help Me.
       { source: "/projects/local-calendar-assistant", destination: "/projects/please-help-me", permanent: true },
       { source: "/projects/travla", destination: "/projects/travlah", permanent: true },
+      { source: "/projects/systematic-portfolio", destination: "/projects", permanent: true },
       { source: "/writing/what-would-we-still-want-to-make", destination: "/writing/amodeis-experience-machine", permanent: true },
     ];
   },

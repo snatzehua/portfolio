@@ -22,11 +22,15 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "On my flight home from Europe, I got a message from [a good friend of mine](https://www.rohanjk.xyz/) asking me to join a hackathon the next day. I figured it'd be a good way to hit the ground running, so I said yes."
+          "content": "On my flight home from Europe, I got a message from [a good friend of mine](https://www.rohanjk.xyz/) asking me to join him for a hackathon the next day. As jet-lagged and haggard as I was, I figured it'd be good to hit the ground running, especially since I had more or less been on vacation in Europe for 6 months. So I said yes."
         },
         {
           "type": "text",
-          "content": "Neither of us had much experience working with other people at the time, so our workflows, especially with agents, were pretty much our own. Most hackathon proofs of concept are fairly linear too, so working at the same time as someone else usually means working on something downstream of them."
+          "content": "Neither of us had much experience working with other people at the time, so our workflows, especially with agents, were pretty much our own. Most hackathon proofs of concept are fairly linear too, so working at the same time as someone else usually means working on something downstream of them. "
+        },
+        {
+          "type": "text",
+          "content": "That was a different hackathon, and you can find that project [here](/projects/careersphere)."
         },
         {
           "type": "text",

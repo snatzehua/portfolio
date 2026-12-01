@@ -8,7 +8,8 @@ import { bannerHeight, bannerSpec } from './lib/banner-layout.mjs';
 // Project covers. The design language and a catalogue of every treatment live in
 // docs/project-cover-designs.md; read it before adding or changing a recipe.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const output = path.join(root, 'public/images/projects/banners');
+// COVER_OUTPUT lets a draft copy of this script render elsewhere without touching the committed covers or manifest.
+const output = process.env.COVER_OUTPUT ? path.resolve(process.env.COVER_OUTPUT) : path.join(root, 'public/images/projects/banners');
 const snapshotPath = path.join(root, 'scripts/project-cover-data/snapshot.json');
 const data = JSON.parse(await fs.readFile(snapshotPath, 'utf8'));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -66,23 +67,22 @@ async function wordMask(word, { pad = 30, spacing = 20 } = {}) {
 
 const images = [];
 const artDirection = {
-  careersphere: 'Identity: original globe and wordmark, optically aligned on a shared horizontal centreline.',
+  careersphere: 'Identity: original globe and wordmark, uniformly scaled and aligned on a shared horizontal centreline as one centred lockup inside the card crop, on black.',
   'crop-yield-research': 'White research plate, green serif title and the complete saved French pilot-region map in its original proportions.',
   'bitcoin-fraud-graph': 'Full-bleed data graph on blue slate: saved layout scaled uniformly past the edges, off-white licit and clay illicit nodes, no text.',
-  'hmm-pos-tagger': 'Matrix mosaic lettering: HMM picked out in deep green within the transition-table squares, every cell still shaded by its probability.',
-  'gdelt-sentiment': 'Lettering made of data: TONE in Futura Bold cut from the daily tone barcode, faint barcode outside.',
+  'hmm-pos-tagger': 'Matrix mosaic lettering: HMM picked out in deep green at the centre of the transition-table squares, the table wrapping to both edges, every cell still shaded by its probability.',
+  'gdelt-sentiment': 'Lettering made of data: TONE in Futura Bold cut from the daily tone barcode, centred within the card-safe area, faint barcode outside filling the full banner.',
   'state-of-the-strait': 'Photographic split: optical and radar views of one scene meeting at a diagonal seam, no text.',
-  jurai: 'Annotated document: the ingested statute set in Courier, extracted entity terms highlighted in green.',
+  jurai: 'Annotated document: a statute from the legislation store set in Courier, with terms from the past-verdict knowledge graph highlighted in green.',
   'bank-account-fraud': 'Drift ridgeline: one off-white ridge per month of velocity_4w on deep green, peaks walking right to left, no text.',
-  'systematic-portfolio': 'Woven bands: daily holdings weights stacked to full height, crossed by fine horizontal threads.',
-  'amazon-recommendation': 'Lettering made of data: AMZN picked out of a grid of real review star ratings, stars inked by model sentiment.',
+  'amazon-recommendation': 'Lettering made of data: AMZN centred within the card-safe area, picked out of an edge-to-edge grid of real review star ratings, stars inked by model sentiment.',
   'openclaw-network-mapping': 'Obsidian: faceted blue-black volcanic glass with glowing vertices joined by fine green threads (illustrative).',
   stashpa: 'Generative stack: a fanned pile of blank index cards with one saved card in green.',
-  'autonomous-robot': 'Photo and table diptych: the original photograph at native resolution beside the six colour-calibration runs, channel-tinted columns and value-coloured numbers.',
+  'autonomous-robot': 'Photo and table diptych, reflowed for card crops: the original photograph at native resolution in the centre-left, the faint red-channel runs bleeding left and the green and blue runs interleaved beside the row labels on the right, channel-tinted columns and value-coloured numbers.',
   'please-help-me': 'Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on off-white.',
   room: 'Glass rooms (illustrative): two translucent isometric rooms overlapping on a lit shared floor, with a small lowercase room. wordmark.',
-  travlah: 'Dot-matrix wordmark: the original wordmark resampled into lit departure-board dots on charcoal.',
-  'hack4good-marketplace': 'Reinstated identity: the original cart icon and Futura wordmark on teal, two fanned vouchers bleeding right.',
+  travlah: 'Dot-matrix wordmark: the original wordmark resampled into lit amber dots on the centre row of a charcoal departure board, sized to the card crop, with unlit rows above and below.',
+  'hack4good-marketplace': 'Reinstated identity: the original cart icon stacked above the Futura wordmark on teal, two fanned vouchers bleeding right and a third bleeding bottom left; card-safe inside x 360–1240.',
 };
 async function write(slug, input, alt, basis) {
   if (![slug, alt, basis, artDirection[slug]].every(value => typeof value === 'string' && value.trim())) throw new Error(`Missing banner description, basis, or art direction: ${slug}`);
@@ -100,14 +100,23 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
 // ---------------------------------------------------------------------------
 // Retained first-generation covers (approved, unchanged).
 
-// Recompose the original branding without altering either original mark.
+// Recompose the original branding without altering either original mark. Both marks scale
+// uniformly and share the horizontal centreline; the lockup spans exactly the 1.6:1 card safe
+// area (x 360–1240), so the centre-cropped card and the full 8:3 banner show it whole.
 {
   const original = (await source('public/images/projects/careersphere-cover.svg')).toString();
   const globe = original.match(/<g[^>]*>([\s\S]*?)<\/g>/)[1];
   const wordmark = await sharp(Buffer.from(original.match(/base64,([^"]+)/)[1], 'base64')).trim().png().toBuffer();
-  const body = `<g transform="translate(132.8 152.8) scale(4.6)">${globe}</g>` + image(450, 195, 980, 210, wordmark, 'image/png');
+  const { width: markW, height: markH } = await sharp(wordmark).metadata();
+  // The globe's visible disc is 46 of its 64 icon units; match its diameter to the wordmark height.
+  const safe = { left: 360, width: 880 }, cy = H / 2;
+  const scale = safe.width / (46 * (1.3 + markW / markH));
+  const disc = 46 * scale, gap = 0.3 * disc, wordW = disc * markW / markH;
+  const body = `<g transform="translate(${safe.left + disc / 2 - 32 * scale} ${cy - 32 * scale}) scale(${scale})">${globe}</g>`
+    + image(safe.left + disc + gap, cy - disc / 2, wordW, disc, wordmark, 'image/png');
   await write('careersphere', svg(body, '#111111'),
-    'CareerSphere’s original wordmark and globe icon aligned on a full dark banner.', 'Original CareerSphere wordmark and favicon, retained in careersphere-cover.svg; repositioned on the banner.');
+    'CareerSphere’s original globe icon and wordmark side by side on a shared centreline, centred on a full black banner.',
+    'Original CareerSphere wordmark and favicon, retained in careersphere-cover.svg; both uniformly scaled (no recolouring or distortion) and recomposed as one centred lockup within the 1.6:1 card crop; the black ground beyond it is part of the original branding.');
 }
 
 // Crop yield research: saved study geography, not a yield or crop-health result.
@@ -142,12 +151,15 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     'Snapshot of competition train.parquet labels and txs_edgelist.csv (1,653 nodes), saved spring layout seed 4. Uniform scale 760 px per layout unit about the node centroid; outer branches are cropped by the banner edge. Raw transaction identifiers omitted.');
 }
 
-// Matrix mosaic. Full 26×26 table; square cells; the ten rows with the highest single transition, in table order.
+// Matrix mosaic. Full 26×26 table at a 36 px square cell, centred on the banner; the seventeen rows with the highest
+// single transition, in table order. Columns wrap, so the table repeats into both outer edges and fills the 8:3 frame,
+// while HMM sits inside the centre 880 px (x 368–1232) and survives the 1.6:1 card crop.
 {
   const { from, to, matrix } = data.posFull;
-  const max = Math.max(...matrix.flat()), cw = W / to.length, rows = Math.ceil(H / cw);
+  const c = 36, rows = Math.ceil(H / c), n = to.length, max = Math.max(...matrix.flat());
   const keep = from.map((_, i) => [i, Math.max(...matrix[i])]).sort((a, b) => b[1] - a[1]).slice(0, rows).map(r => r[0]).sort((a, b) => a - b);
-  // "HMM" as a 2-cell-stroke pixel mask over the 26 × 10 grid (author's request, 30 November 2026).
+  const x0 = (W - n * c) / 2, y0 = (H - rows * c) / 2, side = Math.ceil(x0 / c);
+  // "HMM" as a 2-cell-stroke pixel mask on the centre copy of the table (author's request, 30 November 2026).
   // Every cell keeps its own probability shade; cells inside the letters sit on a deep-green floor, cells outside stay faint.
   const glyph = {
     H: ['XX..XX', 'XX..XX', 'XX..XX', 'XXXXXX', 'XXXXXX', 'XX..XX', 'XX..XX', 'XX..XX'],
@@ -155,19 +167,21 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
   };
   const lit = new Set();
   let gx = 1;
-  for (const ch of 'HMM') { glyph[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') lit.add(`${y + 1},${gx + x}`); })); gx += glyph[ch][0].length + 1; }
+  for (const ch of 'HMM') { glyph[ch].forEach((row, y) => [...row].forEach((v, x) => { if (v === 'X') lit.add(`${y + 4},${gx + x}`); })); gx += glyph[ch][0].length + 1; }
+  const gap = 3, size = c - 2 * gap;
   let body = '';
-  keep.forEach((r, i) => to.forEach((_, j) => {
-    const t = Math.sqrt(matrix[r][j] / max);
-    const fill = lit.has(`${i},${j}`) ? mix('#5E8A73', '#123227', t) : mix(site.bg, '#B9C9BE', t);
-    body += rect((j * cw + 2.5).toFixed(1), (i * cw + 2.5).toFixed(1), (cw - 5).toFixed(1), (cw - 5).toFixed(1), fill, 2);
-  }));
+  for (let k = -side; x0 + k * c < W; k++) keep.forEach((r, i) => {
+    const t = Math.sqrt(matrix[r][((k % n) + n) % n] / max);
+    const fill = lit.has(`${i},${k}`) ? mix('#5E8A73', '#123227', t) : mix(site.bg, '#B9C9BE', t);
+    body += rect((x0 + k * c + gap).toFixed(1), (y0 + i * c + gap).toFixed(1), size, size, fill, 2);
+  });
   await write('hmm-pos-tagger', svg(body),
-    'The letters HMM spelled in deep green squares within a mosaic of the tagger’s tag-transition probabilities; every square is shaded by its saved probability, darker for likelier transitions.',
-    `pos-tagger/project_files/trans_probs.txt, complete table in snapshot posFull. Rows kept: ${keep.map(i => from[i]).join(' ')}. Square-root colour scale from 0 to the table maximum (${max.toFixed(3)}) in both ranges: cells inside the HMM pixel mask run mid to deep green, cells outside off-white to pale green. The letters are a typographic overlay, not a pattern in the data; saved probabilities, not accuracy.`);
+    'The letters HMM spelled in deep green squares at the centre of a mosaic of the tagger’s tag-transition probabilities that runs to both edges; every square is shaded by its saved probability, darker for likelier transitions.',
+    `pos-tagger/project_files/trans_probs.txt, complete table in snapshot posFull. Rows kept: ${keep.map(i => from[i]).join(' ')}. All 26 columns centred at 36 px per cell; columns wrap, so the outer edges repeat the same table (to-tags ${to.slice(-side).join(' ')} on the left, ${to.slice(0, side).join(' ')} on the right) and the top and bottom rows are cut by the frame. Square-root colour scale from 0 to the table maximum (${max.toFixed(3)}) in both ranges: cells inside the HMM pixel mask run mid to deep green, cells outside off-white to pale green. The letters are a typographic overlay on the centre copy, not a pattern in the data; saved probabilities, not accuracy.`);
 }
 
 // Lettering made of data. Daily tone, one strip per year; green above the series median, clay below.
+// The word sits inside the card-safe area (x 360–1240) so the 1.6:1 card crop keeps every letter; the faint barcode fills the rest.
 {
   const days = data.gdeltDaily.days.map(([d, tone]) => ({ date: new Date(`${d}T00:00:00Z`), tone }));
   const sorted = days.map(d => d.tone).sort((a, b) => a - b), q = p => sorted[Math.floor(p * (sorted.length - 1))];
@@ -178,10 +192,13 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
   for (const d of days) { const y = d.date.getUTCFullYear(), doy = (d.date - Date.UTC(y, 0, 1)) / 864e5; bars += rect((doy * dw).toFixed(2), (gap + years.indexOf(y) * (sh + gap)).toFixed(1), (dw + 0.4).toFixed(2), sh.toFixed(1), toneColour(d.tone)); }
   const barcode = await sharp(svg(bars)).png().toBuffer();
   const faint = await sharp(barcode).composite([{ input: layer(rect(0, 0, W, H, site.bg, 0, 'fill-opacity=".88"')) }]).png().toBuffer();
-  const inside = await sharp(barcode).ensureAlpha().composite([{ input: await wordMask('TONE', { pad: 30, spacing: 30 }), blend: 'dest-in' }]).png().toBuffer();
+  const glyphs = async (word, w, h) => sharp(await sharp(await wordMask(word, { pad: 0, spacing: 30 })).trim().png().toBuffer()).resize(w, h, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  // The word is fitted to the safe area at its own proportions (about 880 × 230 px) and centred on the middle year strips.
+  const mask = await canvas({ r: 0, g: 0, b: 0, alpha: 0 }).composite([{ input: await glyphs('TONE', 880, 520), left: 360, top: 40 }]).png().toBuffer();
+  const inside = await sharp(barcode).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
   await write('gdelt-sentiment', await sharp(faint).composite([{ input: inside }]).png().toBuffer(),
-    'The word TONE formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below, faint outside the letters.',
-    `c-finance/gkg_aggregate.csv daily average tone, ${days.length} days, 2015-02-19 to 2025-07-29 (snapshot gdeltDaily). Median ${med.toFixed(3)}; colour saturates at the 2nd/98th percentiles. Gaps are missing dates. Input signal, not a trading result.`);
+    'The word TONE, centred, formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below; the same barcode continues faintly across the whole banner outside the letters.',
+    `c-finance/gkg_aggregate.csv daily average tone, ${days.length} days, 2015-02-19 to 2025-07-29 (snapshot gdeltDaily). Median ${med.toFixed(3)}; colour saturates at the 2nd/98th percentiles. Gaps are missing dates. Lettering fitted to the card-safe area x 360–1240 at its own proportions; the faint full-width barcode is the same data. Input signal, not a trading result.`);
 }
 
 // Photographic split. Identical crops of the co-registered Singapore samples; radar right of the seam.
@@ -218,8 +235,8 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     body += text(x, y, l, size, site.ink, 400, 'start', { family: fonts.typewriter, extra: `fill-opacity="${/^27\d{3}/.test(l) ? 1 : 0.72}"` });
   });
   await write('jurai', svg(body),
-    `California SB-976 sections 27001–27002, the statute text JurAI ingested, set as a typewritten page with the entity terms its knowledge graph extracted highlighted in green (${[...found].join(', ')}).`,
-    'techjam-2025/backend/rags/naive_rag/input_files/USCA_SB976.txt (banner-sources/jurai-usca-sb976.txt); highlight terms are node names from light_rag/workspaces/USCA/graph_chunk_entity_relation.graphml (snapshot juraiEntities), normalised to running-text form. Source text, not a recorded jury citation or verdict.');
+    `California SB-976 sections 27001–27002, one of the legislation files JurAI searched, set as a typewritten page with terms that also appear as entities in its knowledge graph of past verdicts highlighted in green (${[...found].join(', ')}).`,
+    'techjam-2025/backend/rags/naive_rag/input_files/USCA_SB976.txt (banner-sources/jurai-usca-sb976.txt), a file in the vector-search legislation store; highlight terms are node names from the LightRAG past-verdict graph light_rag/workspaces/USCA/graph_chunk_entity_relation.graphml (snapshot juraiEntities), normalised to running-text form. Source text, not a recorded jury citation or verdict.');
 }
 
 // Drift ridgeline. One ridge per month of velocity_4w (applications in the previous four weeks), month 0 at the top.
@@ -240,39 +257,35 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     `bt-4012-project-2026/data/raw/baf/Base.csv, velocity_4w for all ${rows.reduce((s, n) => s + n, 0).toLocaleString('en-GB')} applications; snapshot bafVelocity (${bins} bins over ${lo.toFixed(0)}–${hi.toFixed(0)}, counts per month ${months.join(', ')}). Each ridge is that month's share per bin, smoothed with a 7-bin triangular kernel and drawn on a square-root height scale shared by all months; x is velocity_4w, increasing to the right. Month 0 at the top; month 7 is the study's held-out evaluation month. The study's drift check gives a KS statistic of 0.90 between months 0 and 6. Shows data drift, not model results.`);
 }
 
-// Woven bands. Daily holdings weights of the momentum demo, stacked SYNTH_A→D then cash; threads are decorative.
-{
-  const { columns, rows } = data.systematicHoldings, colours = [site.green, '#7C9A89', site.clay, '#DDBB97', site.bg], step = W / rows.length;
-  let body = '';
-  rows.forEach((r, i) => { let y = 0; r.slice(1).forEach((w, k) => { if (w > 0) body += rect((i * step).toFixed(2), y.toFixed(1), (step + 0.6).toFixed(2), (w * H).toFixed(1), colours[k]); y += w * H; }); });
-  for (let y = 4; y < H; y += 8) body += line(0, y, W, y, site.bg, 2, 'stroke-opacity=".16"');
-  await write('systematic-portfolio', svg(body),
-    'Woven-looking bands of colour showing a momentum strategy rotating its holdings among four synthetic assets day by day; allocation weights from a seeded demo, not investment returns.',
-    `systematic-portfolio/runs/demo-monthly/momentum/holdings.csv, ${rows.length} daily rows of ${columns.join(', ')} (snapshot systematicHoldings). Seeded synthetic demo; weights only, saved run not rerun. Horizontal threads are decoration.`);
-}
-
 // Star ratings spelling AMZN. Each review is five stars filled to its rating and inked by the model's sentiment score;
 // stars whose centre falls inside the AMZN mask are drawn at full strength, the rest faded (author's request, 30 November 2026).
+// 1 December 2026: cards crop covers to 1.6:1, so the word is fitted to the 860 px centre (inside x 370–1230) on a finer,
+// centred star grid; the faded grid still runs edge to edge across the full 8:3 banner.
 {
   const rows = data.amazonStars.rows;
-  const mask = await sharp(await wordMask('AMZN', { pad: 36, spacing: 60 })).extractChannel(3).raw().toBuffer();
+  const glyphs = await sharp(await wordMask('AMZN', { pad: 0, spacing: 40 })).trim().png().toBuffer();
+  const fitted = await sharp(glyphs).resize(860, 560, { fit: 'inside' }).png().toBuffer();
+  const { width: mw, height: mh } = await sharp(fitted).metadata();
+  const mask = await canvas({ r: 0, g: 0, b: 0, alpha: 0 }).composite([{ input: fitted, left: Math.round((W - mw) / 2), top: Math.round((H - mh) / 2) }]).extractChannel(3).raw().toBuffer();
   const inside = (x, y) => mask[Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))] > 127;
-  const r = 10.5, step = 24, group = 5 * step, lineH = 27.5, cols = Math.ceil(W / group), lines = Math.ceil(H / lineH);
+  const r = 7.35, step = 16.8, group = 5 * step, lineH = 19.25;
+  // Grid centred on the banner so the card crop sees whole groups symmetrically; rows overhang top and bottom equally.
+  const x0 = W / 2 - Math.ceil(W / 2 / group) * group, cols = Math.ceil((W - x0) / group), lines = Math.ceil(H / lineH) + 1, y0 = (H - (lines - 1) * lineH) / 2;
   const strong = s => s >= 0.5 ? mix('#4F7D66', site.green, (s - 0.5) * 2) : mix('#C98A64', site.clay, (0.5 - s) * 2);
   const star = (cx, cy) => Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`; }).join(' ');
   let body = '', k = 0;
   for (let ln = 0; ln < lines; ln++) for (let c = 0; c < cols; c++) {
     const [rating, s] = rows[k++];
     for (let j = 0; j < 5; j++) {
-      const cx = 10 + c * group + j * step + r, cy = 14 + ln * lineH, hit = inside(cx, cy);
+      const cx = x0 + c * group + j * step + step / 2, cy = y0 + ln * lineH, hit = inside(cx, cy);
       body += j < rating
         ? `<polygon points="${star(cx, cy)}" fill="${hit ? strong(s) : mix(site.bg, strong(s), 0.22)}"/>`
         : `<polygon points="${star(cx, cy)}" fill="none" stroke="${site.ink}" stroke-opacity="${hit ? .85 : .1}" stroke-width="${hit ? 2 : 1.2}"/>`;
     }
   }
   await write('amazon-recommendation', svg(body),
-    `The letters AMZN picked out at full strength in a faded grid of ${k} real Amazon review star ratings; each review's filled stars are coloured by the project's sentiment score, green for likely positive and clay for likely negative, so some five-star reviews appear in clay.`,
-    `bt4222-project sample_reviews_user_based.csv (Amazon Reviews 2023 sample; star rating) joined to user_item_sentiment.csv (DistilBERT SST-2 P(positive) on title + text, averaged per user–item); snapshot amazonStars, first ${k} joined reviews in file order. Groups run edge to edge with no gap. Stars inside the Futura Bold AMZN mask are full strength (empty stars there get a darker 2 px outline); others are mixed 22% toward the background. The letters are a typographic overlay, not a pattern in the data. Colour is the model's score, not the customer's rating.`);
+    `The letters AMZN, centred, picked out at full strength in a faded grid of ${k} real Amazon review star ratings that fills the banner; each review's filled stars are coloured by the project's sentiment score, green for likely positive and clay for likely negative, so some five-star reviews appear in clay.`,
+    `bt4222-project sample_reviews_user_based.csv (Amazon Reviews 2023 sample; star rating) joined to user_item_sentiment.csv (DistilBERT SST-2 P(positive) on title + text, averaged per user–item); snapshot amazonStars, first ${k} joined reviews in file order. Five-star groups run edge to edge with no gap on a grid centred on the banner (partial groups and rows are clipped at the edges). Stars inside the Futura Bold AMZN mask, fitted to the central 860 × ${mh} px so it survives the 1.6:1 card crop, are full strength (empty stars there get a darker 2 px outline); others are mixed 22% toward the background. The letters are a typographic overlay, not a pattern in the data. Colour is the model's score, not the customer's rating.`);
 }
 
 // Obsidian. Illustrative, not data (author's choice, 30 November 2026): faceted volcanic glass, a nod to the Obsidian app,
@@ -319,38 +332,42 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     'Abstract seeded composition (seed 11) for StashPA; no source checkout was inspected and the cards carry no links, messages, summaries or personal data.');
 }
 
-// Photo and calibration table. The original photo at native resolution beside the team's six colour-calibration runs.
+// Photo and calibration table. The original photo at native resolution inside the card-safe area, the team's
+// six colour-calibration runs around it: the faint red channel bleeds off the left edge, the green and blue
+// readings (interleaved by run, so the card crop shows whole runs) follow the row labels on the right.
 {
   const photo = await source('public/images/robot.png');
-  const split = 560;
-  // Trim the 45 px enclosure-bar strip; the remaining 616×635 frame is cropped, not enlarged.
-  const crop = await sharp(photo).extract({ left: 45 + 28, top: 18, width: split, height: H }).png().toBuffer();
+  // A 490×600 window of the 661×635 photo, cropped not enlarged; the robot sits at x ≈ 367–827.
+  const px = 350, pw = 490;
+  const crop = await sharp(photo).extract({ left: 88, top: 18, width: pw, height: H }).png().toBuffer();
   const { runs, colours } = data.robotCalibration;
   const names = Object.keys(colours);
   // Swatches stand in for the tile names; the sheet holds sensor readings, not tile colours.
   const swatch = { White: '#ECE9E0', Black: '#1E2220', Red: '#C2483B', Green: '#3F7F55', Orange: '#DD8840', Purple: '#7559A0', Blue: '#3E6DAE' };
-  const x0 = split + 24, rowH = H / (names.length + 1), labelW = 134, cw = (W - x0 - labelW - 16) / (runs.length * 3);
-  const col = (ci, r) => x0 + labelW + (ci * runs.length + r + 0.5) * cw;
   // Each channel's columns sit on a tint of that channel; every number is inked on one shared 0–max scale
   // from pale to the channel's deep colour, so magnitudes compare across channels (red readings stay faint).
   const channel = ['#B23A2E', site.green, '#2D5B94'];
   const max = Math.max(...names.flatMap(n => colours[n].flat()));
   const ink = (v, ci) => mix('#C4C0B4', channel[ci], 0.12 + 0.88 * v / max);
+  const rowH = H / (names.length + 1);
+  const x0 = px + pw + 14, labelW = 128, cw = (W - x0 - labelW) / (runs.length * 2), rcw = (px - 10) / runs.length;
+  const cols = [];
+  runs.forEach((_, r) => cols.push({ x: (r + 0.5) * rcw, w: rcw, ci: 0, r }));
+  runs.forEach((_, r) => [1, 2].forEach((ci, k) => cols.push({ x: x0 + labelW + (r * 2 + k + 0.5) * cw, w: cw, ci, r })));
   let body = '';
-  channel.forEach((c, ci) => { body += `<rect x="${x0 + labelW + ci * runs.length * cw}" y="0" width="${runs.length * cw}" height="${H}" fill="${c}" fill-opacity="${ci === 1 ? .09 : .07}"/>`; });
-  ['R', 'G', 'B'].forEach((c, ci) => runs.forEach((_, r) => { body += text(col(ci, r), rowH * 0.62, r === 0 ? c : '·', 20, channel[ci], 700, 'middle', { family: fonts.mono }); }));
+  cols.forEach(({ x, w, ci }) => { body += `<rect x="${x - w / 2}" y="0" width="${w}" height="${H}" fill="${channel[ci]}" fill-opacity="${ci === 1 ? .09 : .07}"/>`; });
+  cols.forEach(({ x, ci }) => { body += text(x, rowH * 0.62, 'RGB'[ci], 20, channel[ci], 700, 'middle', { family: fonts.mono }); });
   names.forEach((n, i) => {
     const y = rowH * (i + 1);
-    body += line(x0, y, W, y, site.ink, 1, 'stroke-opacity=".15"');
+    body += line(0, y, W, y, site.ink, 1, 'stroke-opacity=".15"');
     body += `<rect x="${x0}" y="${y + 14}" width="14" height="${rowH - 28}" fill="${swatch[n]}" stroke="${site.ink}" stroke-opacity="${n === 'White' ? .3 : 0}"/>`;
     body += text(x0 + 26, y + rowH * 0.62, n, 22, site.ink, 700, 'start', { family: fonts.display });
-    colours[n].forEach((rgb, r) => rgb.forEach((v, ci) => { body += text(col(ci, r), y + rowH * 0.62, String(v), 17, ink(v, ci), 700, 'middle', { family: fonts.mono }); }));
+    cols.forEach(({ x, ci, r }) => { const v = colours[n][r][ci]; body += text(x, y + rowH * 0.62, String(v), 17, ink(v, ci), 700, 'middle', { family: fonts.mono }); });
   });
-  await write('autonomous-robot', await sharp(Buffer.from(svg(body))).composite([{ input: crop, left: 0, top: 0 }]).png().toBuffer(),
-    'The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is.',
-    'Existing public/images/robot.png (original project photograph, 661×635), left 45 px enclosure bar trimmed and cropped to 560×600 at native resolution. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.');
+  await write('autonomous-robot', await sharp(Buffer.from(svg(body))).composite([{ input: crop, left: px, top: 0 }]).png().toBuffer(),
+    'The team’s mBot maze robot photographed in the middle of its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, with the faint red readings to the left of the photo and the green and blue readings beside the tile names on the right, each channel’s columns tinted in its colour and every reading inked darker the higher it is.',
+    'Existing public/images/robot.png (original project photograph, 661×635), cropped to a 490×600 window (x 88–578, y 18–618) at native resolution, unfiltered, placed at x 350 so the robot sits inside the card crop. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered; the R channel (runs C1–C6) is set left of the photo and the G and B channels interleaved by run on the right, rows aligned across the photo. Card crops show the photo, labels and runs C1–C2 with part of C3. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.');
 }
-
 
 // Deadline streams (illustrative, approved 1 December 2026). Task ribbons enter wide from the left, split into
 // thinner session strands and narrow toward their deadlines. Seeded; no scheduler data.
@@ -371,7 +388,7 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
 }
 
 // Glass rooms (illustrative, approved 1 December 2026). Two translucent isometric rooms, Room blue and clay,
-// overlapping on a lit shared floor; the lowercase wordmark sits bottom left (an author-requested title exception).
+// overlapping on a lit shared floor; the lowercase wordmark sits bottom left of the 1.6:1 card crop (x 380) (an author-requested title exception).
 {
   const blue = '#1F5BFF', navy = '#0B1B4A';
   const defs = `<linearGradient id="room-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${blue}" stop-opacity=".85"/><stop offset="1" stop-color="${blue}" stop-opacity=".35"/></linearGradient><linearGradient id="room-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${site.clay}" stop-opacity=".85"/><stop offset="1" stop-color="${site.clay}" stop-opacity=".35"/></linearGradient>`;
@@ -379,30 +396,39 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
   const glass = (x, y, w, d, h, g) => { const p = iso(x, y, w, d, h); return `<path d="${p.left}" fill="url(#${g})" fill-opacity=".55"/><path d="${p.right}" fill="url(#${g})" fill-opacity=".75"/><path d="${p.top}" fill="url(#${g})" fill-opacity=".4"/><path d="${p.top} ${p.left} ${p.right}" fill="none" stroke="${site.ink}" stroke-opacity=".25" stroke-width="1.5"/>`; };
   let body = glass(180, 330, 560, 420, 260, 'room-a') + glass(640, 380, 560, 420, 260, 'room-b');
   body += `<path d="M640 380 l230 -115 l230 115 l-230 115 Z" fill="#FFFFFF" fill-opacity=".55"/>`;
-  body += text(56, H - 44, 'room.', 58, navy, 700, 'start', { family: fonts.display });
+  body += text(380, H - 44, 'room.', 58, navy, 700, 'start', { family: fonts.display });
   await write('room', svg(body, '#EEF2FB', defs),
     'Illustrative glass rooms: two translucent isometric rooms, one Room blue and one clay, overlap on a lit shared floor where their contexts meet, with the lowercase wordmark room. in navy at the bottom left.',
     'Illustrative composition approved by the author on 1 December 2026: two agents’ workspaces as overlapping rooms. Blue #1F5BFF and navy #0B1B4A follow the Room logo; the room. wordmark is an author-requested title. No product output is drawn.');
 }
 
-// Dot-matrix wordmark. The original 432×92 wordmark resampled to a lit/unlit dot grid.
+// Dot-matrix wordmark. The original 432×92 wordmark resampled to a lit/unlit dot grid, sized to read whole
+// inside the 1.6:1 card crop (x 360–1240). The unlit board continues to every edge as stacked display rows,
+// the wordmark's row slightly warmer, with a soft amber glow behind the lit dots.
 {
-  const pitch = 10, cols = Math.floor(W / pitch), rows = Math.floor(H / pitch), wc = 150, wr = Math.round(wc * 92 / 432);
+  const pitch = 8, cols = W / pitch, rows = H / pitch, wc = 108, wr = Math.round(wc * 92 / 432);
   const glyph = await sharp(await source('public/images/projects/travlah.webp')).resize(wc, wr).ensureAlpha().raw().toBuffer();
-  const c0 = Math.floor((cols - wc) / 2), r0 = Math.floor((rows - wr) / 2);
-  let body = '';
+  const c0 = Math.round((cols - wc) / 2), r0 = Math.round((rows - wr) / 2);
+  // Display rows: the wordmark row, framed by two housing seams, between blank (unlit) rows above and below.
+  const rowH = wr + 7, top0 = r0 - 4, seams = [top0, top0 + rowH];
+  const inWordRow = r => r > top0 && r < top0 + rowH;
+  const defs = `<radialGradient id="travlah-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F2B35B" stop-opacity=".16"/><stop offset="1" stop-color="#F2B35B" stop-opacity="0"/></radialGradient>`;
+  let body = `<ellipse cx="${W / 2}" cy="${(r0 + wr / 2) * pitch}" rx="560" ry="200" fill="url(#travlah-glow)"/>`;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (seams.includes(r)) continue;
     const gc = c - c0, gr = r - r0, i = (gr * wc + gc) * 4;
     const lit = gc >= 0 && gc < wc && gr >= 0 && gr < wr && glyph[i + 3] / 255 * (1 - (glyph[i] + glyph[i + 1] + glyph[i + 2]) / 765) > 0.4;
-    body += circle(c * pitch + pitch / 2, r * pitch + pitch / 2, lit ? 4.2 : 2.6, lit ? '#F2B35B' : '#353A36');
+    body += circle(c * pitch + pitch / 2, r * pitch + pitch / 2, lit ? 3.4 : 2.1, lit ? '#F2B35B' : inWordRow(r) ? '#3D3A31' : '#323733');
   }
-  await write('travlah', svg(body, '#1E2220'),
-    'The Travlah! wordmark rebuilt as lit amber dots on a charcoal dot-matrix board, like a departure display.',
-    'bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); resampled to a 150-dot-wide grid, a dot lit where the mark covers over 40%. Original mark, no recoloured layout or invented content.');
+  for (const r of seams) body += rect(0, r * pitch + 1, W, pitch - 2, '#141715');
+  await write('travlah', svg(body, '#1E2220', defs),
+    'The Travlah! wordmark rebuilt as lit amber dots across the centre row of a charcoal dot-matrix board, like a departure display; the rows above and below are unlit.',
+    'bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); resampled to a 108-dot-wide grid (8 px pitch, x 368–1232 so it reads whole in the 1.6:1 card crop), a dot lit where the mark covers over 40%. The surrounding unlit rows, housing seams and amber glow are decorative board texture, not data. Original mark, no invented content.');
 }
 
 // Reinstated first-generation composition, refined (author's choice, 30 November 2026): the app's own cart icon,
 // the wordmark in Futura and two fanned vouchers. The vouchers are a conceptual graphic, not real vouchers.
+// Card-safe layout (1 December 2026): cart, wordmark and the voucher stubs sit inside x 360–1240 so the 1.6:1 card crop keeps all three.
 {
   const teal = '#244C50', gold = '#D3BC85', ink = '#6E5F40';
   const cart = await source('public/images/projects/banner-sources/shopping-cart.png');
@@ -417,14 +443,16 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     return v + rect(210, 262, 330, 4, ink, 0, 'fill-opacity=".35"');
   };
   const shadow = '<filter id="voucher-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0B1E20" flood-opacity=".45"/></filter>';
-  const body = image(96, 168, 236, 236, cart, 'image/png')
-    + text(384, 292, 'Hack4Good', 92, '#FBF8EE', 700, 'start', { family: fonts.display })
-    + text(390, 352, 'Voucher marketplace', 36, '#C5D9D4', 400, 'start', { family: fonts.display, tracking: 2 })
-    + `<g transform="translate(1150 134) rotate(9)" filter="url(#voucher-shadow)">${voucher('#B9A271')}</g>`
-    + `<g transform="translate(1110 160) rotate(-5)" filter="url(#voucher-shadow)">${voucher(gold)}</g>`;
+  const fan = (x, y, r, s, fill) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" filter="url(#voucher-shadow)">${voucher(fill)}</g>`;
+  // A third voucher, turned stub-right, bleeds off the left edge so the full-width cover has no empty band.
+  const body = `<g transform="translate(255 590) rotate(164)" filter="url(#voucher-shadow)">${voucher('#B9A271')}</g>`
+    + image(384, 112, 140, 140, cart, 'image/png')
+    + text(384, 352, 'Hack4Good', 88, '#FBF8EE', 700, 'start', { family: fonts.display })
+    + text(390, 408, 'Voucher marketplace', 34, '#C5D9D4', 400, 'start', { family: fonts.display, tracking: 2 })
+    + fan(1040, 118, 9, 1, '#B9A271') + fan(1000, 146, -5, 1, gold);
   await write('hack4good-marketplace', svg(body, teal, shadow),
-    'The Hack4Good marketplace’s own shopping-cart icon beside the words “Hack4Good, Voucher marketplace” on deep teal, with two gold vouchers fanned off the right edge.',
-    'Hack4Good2025 frontend public/shopping_cart_icon.png (banner-sources/shopping-cart.png) and the voucher/minimart routes. Reinstates the first-generation composition with Futura type and redrawn vouchers; the vouchers and barcode are a conceptual graphic (seed 4), not a screenshot or real voucher. No balances, users or usage implied.');
+    'The Hack4Good marketplace’s own shopping-cart icon above the words “Hack4Good, Voucher marketplace” on deep teal, with two gold vouchers fanned off the right edge and a third, turned stub-right, bleeding off the bottom-left corner.',
+    'Hack4Good2025 frontend public/shopping_cart_icon.png (banner-sources/shopping-cart.png) and the voucher/minimart routes. Reinstates the first-generation composition with Futura type and redrawn vouchers, restacked on 1 December 2026 so the cart, wordmark and voucher stubs fall inside the 1.6:1 card crop (x 360–1240); the third voucher only fills the full-width frame. The vouchers and barcode are a conceptual graphic (seed 4), not a screenshot or real voucher. No balances, users or usage implied.');
 }
 
 const recipeSha256 = {};

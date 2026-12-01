@@ -184,7 +184,7 @@ const project: Project = {
     }
   ],
   "cover": "/images/projects/banners/gdelt-sentiment.webp",
-  "coverAlt": "The word TONE formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below, faint outside the letters."
+  "coverAlt": "The word TONE, centred, formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below; the same barcode continues faintly across the whole banner outside the letters."
 };
 
 export default project;

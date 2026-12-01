@@ -8,6 +8,7 @@ Use this workflow for every new project and every replacement cover. Keep the ou
 
 - Compose at **1600 × 600** (8:3); export WebP with the shared `bannerSpec` in `scripts/lib/banner-layout.mjs` (quality 90, effort 6).
 - Save to `public/images/projects/banners/<project-slug>.webp`. The slug must match the content entry.
+- **Card-safe area (1 December 2026):** every card and project write-up shows covers at 1.6:1, a centre crop of x 320–1280; no page currently shows the full 8:3 frame. Keep everything the cover depends on (lettering, marks, the photographed subject) inside x 360–1240. The outer bands still need to fill the frame (bleed, texture or continuation) so the source file stays complete if a wider view returns.
 - Fill the background edge to edge. Arrange the subject within that artboard; do not stretch a square image or graph into a wide rectangle.
 - Preserve logos, image proportions, and graph geometry. For data, preserve values, units, baselines, class meanings, and necessary source qualifications.
 - Generate through `scripts/generate-project-covers.mjs`. Commit the output and manifest alongside the recipe and its inputs. Do not hand-edit generated WebPs or `manifest.json`.
@@ -22,7 +23,7 @@ Inspect the project repository and its saved outputs first. Look for material th
 | --- | --- | --- |
 | Real imagery or captures | Photographic split, halftone, screens as hero, perspective screen | State of the Strait, Maze robot, Travla, Please Help Me |
 | Brand identity | Identity, dot-matrix wordmark, icon pattern | CareerSphere, Room, Travlah, Hack4Good (reinstated gen 1) |
-| Saved data | Full-bleed data graph, matrix mosaic, dot census, woven bands, lettering made of data | Bitcoin, HMM, BAF, Systematic Portfolio, GDELT |
+| Saved data | Full-bleed data graph, matrix mosaic, dot census, woven bands, lettering made of data | Bitcoin, HMM, BAF, GDELT |
 | Text the system read or produced | Annotated document, editorial pull-quotes | JurAI, Amazon |
 | Identifiers or prose only | Swiss type poster, linked note | None current (both retired; see the designs doc) |
 | Nothing usable | Seeded abstract composition, labelled as abstract in `basis` | StashPA |

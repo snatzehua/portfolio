@@ -28,11 +28,11 @@ export default function ProjectCollection({ projects }: { projects: ProjectCardD
     <div className="project-collections">
       {filter === "all" && <section aria-labelledby="selected-projects-heading" className="project-collection">
         <h2 id="selected-projects-heading" className="project-collection-title">Selected work</h2>
-        <div className="project-grid">{selected.map((project, i) => <ProjectCard key={project.slug} project={project} headingLevel={3} priority={i < 3} />)}</div>
+        <div className="project-grid">{selected.map((project, i) => <ProjectCard key={project.slug} project={project} anchorId={`project-${project.slug}`} priority={i < 3} />)}</div>
       </section>}
       {groups.map(group => !!group.projects.length && <section key={group.id} aria-labelledby={`collection-${group.id}`} className="project-collection">
         <h2 id={`collection-${group.id}`} className="project-collection-title">{group.title}</h2>
-        <div className="project-grid">{group.projects.map(project => <ProjectCard key={project.slug} project={project} headingLevel={3} />)}</div>
+        <div className="project-grid">{group.projects.map(project => <ProjectCard key={project.slug} project={project} anchorId={`project-${project.slug}`} />)}</div>
       </section>)}
     </div>
   </>;

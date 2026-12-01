@@ -18,54 +18,94 @@ const project: Project = {
   "sections": [
     {
       "id": "task",
-      "title": "Getting the robot through the maze",
+      "title": "Left wall, black line, colour tile",
+      "navTitle": "Maze task",
       "blocks": [
         {
           "type": "text",
-          "content": "For CG1111A, our team of three programmed an mBot to follow the left wall, stop at black lines and turn according to the colour tile underneath. I worked on logistics and design, the overall code, and the colour sensor’s code and calibration."
+          "content": "CG1111A’s final project was a maze for an mBot, Makeblock’s small educational robot. There were black lines across the floor of the maze, each with a coloured tile beneath it, and the robot had to stop at the line, read the tile and do what it said. In our final code, red means turn left, green turn right, orange a U-turn, purple two lefts and blue two rights (with a step forward into the next square in between), while white marks the end of the maze. In between tiles, it just had to keep itself off the walls."
+        },
+        {
+          "type": "text",
+          "content": "There were three of us in the team, in the first semester of AY23/24. I handled logistics and design, the overall structure of the code, and the colour sensor’s code and calibration, while the movement and wall-following were shared across the team."
         },
         {
           "type": "image",
           "src": "/images/robot.png",
           "caption": "The team’s mBot with its added sensing hardware."
         }
-      ],
-      "navTitle": "Maze task"
+      ]
     },
     {
       "id": "control",
-      "title": "Following the wall",
+      "title": "Hugging the left wall",
+      "navTitle": "Wall following",
       "blocks": [
         {
           "type": "text",
-          "content": "The main steering loop uses an ultrasonic sensor with proportional–derivative control, while an infrared sensor takes over with simpler corrections when the wall falls outside the ultrasonic sensor’s usable range."
+          "content": "Most of the steering comes from an ultrasonic sensor on the side of the robot, which we tried to keep 9.5 cm from the left wall. Each pass through the loop turns the echo time into a distance, and a proportional–derivative controller (gains of 30 and 80) adds a correction to both motor commands. The two motors face opposite ways, so adding the same number to both slows one side and speeds up the other, which means drifting away from the wall steers the robot back towards it, and the derivative term keeps it from swinging too far past on the way back."
         },
         {
           "type": "text",
-          "content": "The movement and control work was shared across the team. At a black line, the robot stops to read the colour before turning, and a white tile finishes the run."
+          "content": "The ultrasonic reading is only trusted between 1 and 18 cm, so when there’s no wall in range, an infrared sensor takes over with simpler corrections. Its emitter shares the two control pins with the colour sensor’s LEDs, so the code takes one reading with the emitter off, switches it on and takes the difference, which subtracts out the ambient infrared before comparing the result with two thresholds. A reflection that’s too strong or too weak triggers a short nudge the other way, roughly 80 ms with one wheel at 80% speed, and anything in between just drives straight. (The nudge functions still carry “NOT IN USE” comments from an earlier version, which they very much are.)"
         }
-      ],
-      "navTitle": "Wall following"
+      ]
     },
     {
       "id": "colour",
-      "title": "Telling the colours apart",
+      "title": "Six colours, one LDR",
+      "navTitle": "Colour sensing",
       "blocks": [
         {
           "type": "text",
-          "content": "The colour sensor shines red, green and blue LEDs onto the tile in turn and averages several LDR readings for each channel. It then compares those readings with six calibrated reference colours using a squared, normalised error."
+          "content": "The colour sensor is a light-dependent resistor (LDR) that sits over the tile while red, green and blue LEDs shine onto it in turn, which gives three numbers for each tile. For each colour, the code waits 150 ms for the LDR to settle and then averages five readings taken 10 ms apart, so reading a tile takes a bit over half a second, which is fine when the robot has already stopped."
         },
         {
           "type": "text",
-          "content": "After that change, colour detection was nearly 100% correct in the calibrated project setup. Lighting and the surface still matter, so that result belongs to the conditions we tested."
+          "content": "Our calibration sheet has six test runs across seven tiles, black included. Black read 0 on all three channels every time, which is fine since the line sensor deals with black anyway, and it isn’t one of the classifier’s colours. The red channel was the odd one out. It never got above 17 for any tile, white included, while green went up to 295 and blue to 199, so most of the separation came from green and blue. The awkward exception was orange and green, which overlap on both of those, and the clearest gap between them was red sitting at 10–17 for orange against 1–3 for green, which isn’t a lot of margin to work with."
+        },
+        {
+          "type": "text",
+          "content": "The runs drifted too. White’s blue reading ranged from 163 to 199 across the six, and the fifth run came in lowest on blue for every single tile, so the same tile could move by a few dozen units between runs. The reference table in the final code doesn’t match any of the six exactly either, and on blue it sits below every run for every tile (white is 20, 263, 141, for example), so the references came from a calibration that isn’t in the sheet."
         }
-      ],
-      "navTitle": "Colour sensing"
+      ]
+    },
+    {
+      "id": "matching",
+      "title": "Closest colour wins",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "To classify a tile, the code compares its three averaged readings with each of the six references and picks the one with the smallest error. Each channel’s difference is squared, so large differences count for a lot more than small ones, then divided by the reference’s blue reading and averaged over the three channels. Any reading of 0 is bumped up to 1 first."
+        },
+        {
+          "type": "latex",
+          "content": "E_k = \\frac{1}{3}\\sum_{c \\in \\{R,G,B\\}} \\frac{\\left(x_c - r_{k,c}\\right)^2}{r_{k,B}}, \\qquad \\hat{k} = \\arg\\min_k E_k",
+          "caption": "The error in the final code, where x is the averaged reading and r_k is the reference for colour k. Every channel is divided by the reference’s blue value rather than its own, which leaves the small red numbers with relatively little weight."
+        },
+        {
+          "type": "text",
+          "content": "[missing decision rationale] Describe how tiles were classified before this squared, normalised error (the final code still declares white and black reference arrays marked as not in use), what went wrong with that approach and why this error replaced it, so the improvement below has a before."
+        },
+        {
+          "type": "text",
+          "content": "After switching to this error, colour detection was nearly 100% correct in our calibrated setup. That figure belongs to the lighting, tiles and calibration we tested with, which, given how much the readings moved between runs, isn’t a small qualification."
+        },
+        {
+          "type": "text",
+          "content": "[missing evidence] State how the near-100% figure was measured (how many readings or runs, which tiles, and whether on the maze or a bench) and which calibration produced the final reference table, since it doesn’t match any of the six runs in the sheet."
+        }
+      ]
     },
     {
       "id": "sensor-loop",
-      "title": "Combining the sensor readings with movement",
+      "title": "Stop, look, turn",
+      "navTitle": "Sensor handoff",
       "blocks": [
+        {
+          "type": "text",
+          "content": "The main loop ties all of this together. A button press starts the robot after a one-second pause, and from then on each pass steers off the walls and then checks the line sensor underneath. If either of its two sensors sees black, the robot stops, reads the tile and carries out the instruction before driving off again."
+        },
         {
           "type": "diagram",
           "title": "The control handoff at a tile",
@@ -91,25 +131,36 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The measured RGB response is compared with calibrated references using normalised squared error. Averaging and physical shielding address measurement variation before classification, while lighting, sensor placement and repeatable turns still affect the run."
+          "content": "None of the turns use any feedback. They’re timed from a 325 ms base, so a single turn spins in place at 90% speed for about 340 ms, a U-turn runs at full speed for about 570 ms, and the double turns do one turn, drive forward for 600 ms into the next square and turn again. The second turn in each double runs a little longer than the first (1.15 of the base time against 1.05, with a leftover comment recording the old value), and only the double left has an extra 360 ms pause after its first turn, which looks like each manoeuvre was adjusted separately on the robot. It also means the turns only come out right as long as the battery and the floor behave the way they did during tuning."
+        },
+        {
+          "type": "text",
+          "content": "White ends the run. The robot plays a short tune and then, since the celebration sits inside an endless loop, keeps playing it until someone switches it off. The function is commented “self-explanatory”, which is fair."
         }
-      ],
-      "navTitle": "Sensor handoff"
+      ]
     },
     {
       "id": "result",
-      "title": "Making the run consistent",
+      "title": "Maze Finale",
+      "navTitle": "Finale result",
       "blocks": [
         {
           "type": "text",
-          "content": "Our robot won best-performing robot at the CG1111A Maze Finale. Getting a consistent run involved the physical setup as well as the code: shielding the light sensor, positioning the wall sensor and making the turns repeatable all mattered."
+          "content": "Our robot won best-performing robot at the CG1111A Maze Finale. Getting a consistent run took the physical setup as much as the code, and shielding the light sensor, positioning the wall sensor and making the turns repeatable all mattered, which the drift in the calibration sheet and the hand-tuned turn timings give some idea of."
+        },
+        {
+          "type": "text",
+          "content": "[missing evidence] Describe the finale run itself (how robots were ranked, our time or score, and whether the run was clean) so the award has something concrete next to it."
+        },
+        {
+          "type": "text",
+          "content": "What’s described here is the final code as a teammate shared it on 20 November 2023, and the project ended with the module."
         }
-      ],
-      "navTitle": "Finale result"
+      ]
     }
   ],
   "cover": "/images/projects/banners/autonomous-robot.webp",
-  "coverAlt": "The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is."
+  "coverAlt": "The team’s mBot maze robot photographed in the middle of its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, with the faint red readings to the left of the photo and the green and blue readings beside the tile names on the right, each channel’s columns tinted in its colour and every reading inked darker the higher it is."
 };
 
 export default project;
