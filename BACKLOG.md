@@ -1,6 +1,6 @@
 # Portfolio backlog
 
-Updated: 2026-11-24
+Updated: 2026-12-01
 
 Purpose: make the portfolio easier to maintain and expand projects into case studies that show how decisions were made.
 
@@ -42,6 +42,18 @@ None.
 
 - 2026-11-24: Made Writing article images 85% of the reading-column width and centered by default. Added an inline CSS comment and repository guidance so future figures inherit this sizing while narrower puzzle images keep their existing limit.
 
+- 2026-12-01: Added traits from the author's own passages (lived-experience openings, self-mocking humour, casual idioms, caveats inside the story, first person throughout) to `.agents/skills/kieran-voice/SKILL.md`. Revised the State of the Strait, Room and Please Help Me write-ups in that voice (Please Help Me keeps its two author gap markers); every number, link, figure and qualification is retained.
+- 2026-12-01: Replaced the Room logo cover with illustrative glass rooms (small lowercase “room.” wordmark bottom left, an author-requested title exception) and the Please Help Me perspective screen with illustrative deadline streams; alt text synced. Homepage cards now use the same covers as `/projects` (the homepage-only Please Help Me screenshot and CareerSphere diagram overrides were removed; Satellite crop forecasting keeps its Sentinel-2 image on both).
+- 2026-11-30: Reinstated the first-generation Hack4Good cover at the author’s request, refined with Futura type and two fanned, shadowed vouchers; replaces the cart-icon wallpaper.
+- 2026-11-30: Removed the Local Calendar & Task Assistant project at the author’s request (essentially a duplicate of Please Help Me): content entry, cover recipe, cover, snapshot `calendarTools` and its capture step. `/projects/local-calendar-assistant` permanently redirects to `/projects/please-help-me`. 17 projects and covers.
+- 2026-11-30: Replaced the OpenClaw linked-note cover with an illustrative obsidian-glass network (author asked to innovate past the evidence); removed the unused `openclaw-note.txt` input.
+- 2026-11-30: Replaced the Bank Account Fraud dot census with a deep-green drift ridgeline of `velocity_4w` by month; snapshot `bafSample` replaced by `bafVelocity`.
+- 2026-11-30: Moved the Bitcoin cover from deep green to a blue-slate ground (`#2C3440`) chosen by the author.
+- 2026-11-30: Replaced the Amazon pull-quote cover with AMZN lettered from a grid of real review star ratings inked by model sentiment; snapshot `amazonReviews` (review text) replaced by `amazonStars` (rating and score only).
+- 2026-11-30: Redid the HMM cover as “HMM” spelled in deep-green cells of the transition-table mosaic; every cell keeps its probability shade.
+- 2026-11-30: Replaced the maze-robot halftone cover with a photo and calibration-table diptych: the unfiltered original photo beside the six colour-calibration runs from the team’s Google Sheet (snapshot `robotCalibration`), green channel highlighted.
+- 2026-11-30: Merged Travla into Travlah! at the author's request: one `/projects/travlah` record (period 2024–2025) with the Orbital sections followed by the Vue sections, both repositories, the Travlah! dot-matrix cover, and a permanent `/projects/travla` redirect that keeps section anchors. Switched the Bitcoin cover to the deep-green variant. 18 projects and covers.
+- 2026-11-30: Redesigned fifteen project covers with the author, using each project's own material, no titles and varied techniques. CareerSphere and Satellite crop forecasting kept their covers. The author approved Bitcoin (full-bleed graph), GDELT ("TONE" lettered from the tone barcode, kept for now), State of the Strait (optical/radar split) and JurAI (highlighted SB-976 page); HMM's full-matrix mosaic was "okay, keep in view". The other eleven were designed from the same language and await author review. Added `capture-cover-sources.mjs` and new snapshot/banner-source inputs, synced `coverAlt` values, and removed the GDELT and Room sentences that described their old covers. Design language, catalogue and rejected explorations: `docs/project-cover-designs.md`.
 - 2026-11-24: Implemented the requested landing follow-up: Room replaces CareerSphere with its uncropped illustrative banner, every writing preview is a full-area accessible link, and writing cards/project arrows have hover/focus motion with reduced-motion support. Added the author’s DTU photo to “State of Affairs” and its archive thumbnail. Writing previews now use the article opening, capped at two lines on homepage and archive. Fixed the page transition’s hydration mismatch when reduced motion is enabled.
 
 - 2026-11-24: Added the author-approved “State of Affairs” article with corrected source wording, its revised ending and repaired Markdown links. Added persistent homepage pin metadata and continuous-essay rendering. Reordered the menu and homepage to Projects, Writing, Background, Lifestyle, and reused the landing satellite photo in the crop project card. Published as `779248a`; Vercel succeeded and 35 live route/status checks passed.
@@ -198,7 +210,7 @@ The homepage shows the polaroid introduction, three selected projects, a forest 
 Current content structure:
 
 ```text
-my-portfolio/src/
+src/
   content/projects/             # One long-form file per project
   components/article/          # Shared project and article layout
   app/projects/[slug]/page.tsx # Shareable detail route

@@ -1,0 +1,219 @@
+{
+  "size": {
+    "width": 1600,
+    "height": 600
+  },
+  "generation": "Deterministic SVG composition, source-image crops, and saved-data plots; no generative image model. See docs/project-cover-designs.md.",
+  "fontFamilies": {
+    "sans": "Arial,Helvetica,sans-serif",
+    "mono": "Menlo,DejaVu Sans Mono,monospace",
+    "serif": "Georgia,Times New Roman,serif",
+    "display": "Futura,Avenir Next,Arial,sans-serif",
+    "typewriter": "Courier New,Courier,monospace",
+    "notebook": "Palatino,Georgia,serif"
+  },
+  "recipeSha256": {
+    "scripts/generate-project-covers.mjs": "3988e7762915a7b4bff9001f3a55be59d703337826366257bbe1f89c35f7f618",
+    "scripts/lib/banner-layout.mjs": "5c8ecbc60a06bc12e6f4f038fa1b96653a01b66e38fa8715a81ed66eb6b2a83d"
+  },
+  "sourceSnapshotSha256": "44d8c1ae17d2eb449bd3dd04233f24f1d6739387c5e40611fefab292f0fc8a56",
+  "assetSha256": {
+    "public/images/projects/careersphere-cover.svg": "3bffbdd61178ef546e110cf022b65a031456faf4a9820f9f1567b88fd097ab66",
+    "public/images/projects/crop-yield-regions.png": "22f52641b3349dc87ae301b5dc9c3cdabf68f156a378dc0e14212cee753416e4",
+    "public/images/projects/banner-sources/strait-singapore-s2-true-colour.webp": "7560c2489203e82e2177fdd7f97c5fb8e693ebc63322918f37dad58bcb0845ea",
+    "public/images/projects/banner-sources/strait-singapore-s1-vh.webp": "2dea077fb3e6fe2d862fe14e21016931a33f0ff915cf91f91175cd653ee6acad",
+    "public/images/projects/banner-sources/jurai-usca-sb976.txt": "c76f5a59a38f0e872b70b2bb7892833f2fe98787766c5461600c4a1f65ff9e6e",
+    "public/images/robot.png": "2cc5a14ff08f890eca57b639082a0d6b2e9b0c4a2725bc11bf40e7c2efd3f22b",
+    "public/images/projects/travlah.webp": "a282493da27c7020fbd6587f566bf1397915b1342e74dcf37f6c40c9336f5333",
+    "public/images/projects/banner-sources/shopping-cart.png": "b060265e341d3ae809a177181d27211478e061303a3d001eb03555b3f14122ef"
+  },
+  "images": [
+    {
+      "slug": "careersphere",
+      "src": "/images/projects/banners/careersphere.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 20980,
+      "sha256": "478f04ada3ad803f64e7a5563d9b229fd98ac24455b3542f200ddfabe4b7e674",
+      "alt": "CareerSphere’s original wordmark and globe icon aligned on a full dark banner.",
+      "basis": "Original CareerSphere wordmark and favicon, retained in careersphere-cover.svg; repositioned on the banner.",
+      "artDirection": "Identity: original globe and wordmark, optically aligned on a shared horizontal centreline."
+    },
+    {
+      "slug": "crop-yield-research",
+      "src": "/images/projects/banners/crop-yield-research.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 42538,
+      "sha256": "d5420fc7e3e8a3ed15e76e86947f38638a44227e51b50467090b1d6a0f9f41f6",
+      "alt": "Satellite crop forecasting title beside the saved map of five French maize pilot regions; study geography, not a forecast or crop-health result.",
+      "basis": "crop-yield-research/maize/outputs/selected_pilot_regions.png, saved map copied without alteration; GISCO boundaries and Agreste departmental aggregates. Complete map retained at uniform scale; no model outputs inferred.",
+      "artDirection": "White research plate, green serif title and the complete saved French pilot-region map in its original proportions."
+    },
+    {
+      "slug": "bitcoin-fraud-graph",
+      "src": "/images/projects/banners/bitcoin-fraud-graph.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 61260,
+      "sha256": "8b46c3f5067e7c16948b76bba861d9f4e888614f4ca5acd2e9dfbf589e39b826",
+      "alt": "Anonymised Bitcoin transaction graph at time step 28 filling a blue-slate banner: licit transactions in off-white, illicit in orange-gold clay, unlabelled in slate grey. Data structure, not model predictions.",
+      "basis": "Snapshot of competition train.parquet labels and txs_edgelist.csv (1,653 nodes), saved spring layout seed 4. Uniform scale 760 px per layout unit about the node centroid; outer branches are cropped by the banner edge. Raw transaction identifiers omitted.",
+      "artDirection": "Full-bleed data graph on blue slate: saved layout scaled uniformly past the edges, off-white licit and clay illicit nodes, no text."
+    },
+    {
+      "slug": "hmm-pos-tagger",
+      "src": "/images/projects/banners/hmm-pos-tagger.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 15752,
+      "sha256": "9d9027d195c23ea74e24e7d9439600e9045fbd0e3bc07b248276e053d9a31007",
+      "alt": "The letters HMM spelled in deep green squares within a mosaic of the tagger’s tag-transition probabilities; every square is shaded by its saved probability, darker for likelier transitions.",
+      "basis": "pos-tagger/project_files/trans_probs.txt, complete table in snapshot posFull. Rows kept: # A D E O S U X Z ~. Square-root colour scale from 0 to the table maximum (0.704) in both ranges: cells inside the HMM pixel mask run mid to deep green, cells outside off-white to pale green. The letters are a typographic overlay, not a pattern in the data; saved probabilities, not accuracy.",
+      "artDirection": "Matrix mosaic lettering: HMM picked out in deep green within the transition-table squares, every cell still shaded by its probability."
+    },
+    {
+      "slug": "gdelt-sentiment",
+      "src": "/images/projects/banners/gdelt-sentiment.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 49076,
+      "sha256": "8572faeb87dd30e80e19c98592f28727c5cf2b11f434ea03ebe9bd679442a716",
+      "alt": "The word TONE formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below, faint outside the letters.",
+      "basis": "c-finance/gkg_aggregate.csv daily average tone, 3796 days, 2015-02-19 to 2025-07-29 (snapshot gdeltDaily). Median -0.696; colour saturates at the 2nd/98th percentiles. Gaps are missing dates. Input signal, not a trading result.",
+      "artDirection": "Lettering made of data: TONE in Futura Bold cut from the daily tone barcode, faint barcode outside."
+    },
+    {
+      "slug": "state-of-the-strait",
+      "src": "/images/projects/banners/state-of-the-strait.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 211024,
+      "sha256": "3dbfe09bad3fa0f13694369552967ed7273a564a36de06ae87cfa7e2d5123603",
+      "alt": "Singapore’s southern anchorages split diagonally: Sentinel-2 optical imagery with haze and cloud on the left, Sentinel-1 radar on the right where anchored ships show as bright points. Contains modified Copernicus Sentinel data (2026).",
+      "basis": "state-of-the-strait/samples/singapore s2_true_colour.png and s1_grd_vh.png (Sentinel-1D, 23 Oct 2026 06:47 SGT), identical crop x1100 y820 1680×630 stored in banner-sources; radar contrast stretch only. Contains modified Copernicus Sentinel data (2026), processed via Microsoft Planetary Computer.",
+      "artDirection": "Photographic split: optical and radar views of one scene meeting at a diagonal seam, no text."
+    },
+    {
+      "slug": "jurai",
+      "src": "/images/projects/banners/jurai.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 91916,
+      "sha256": "d0a2b70a5c2540e8846a35c794b2bd827c235c76db0c4a088ede4604381ace7b",
+      "alt": "California SB-976 sections 27001–27002, the statute text JurAI ingested, set as a typewritten page with the entity terms its knowledge graph extracted highlighted in green (addictive internet-based service or application, Attorney General, parental consent).",
+      "basis": "techjam-2025/backend/rags/naive_rag/input_files/USCA_SB976.txt (banner-sources/jurai-usca-sb976.txt); highlight terms are node names from light_rag/workspaces/USCA/graph_chunk_entity_relation.graphml (snapshot juraiEntities), normalised to running-text form. Source text, not a recorded jury citation or verdict.",
+      "artDirection": "Annotated document: the ingested statute set in Courier, extracted entity terms highlighted in green."
+    },
+    {
+      "slug": "bank-account-fraud",
+      "src": "/images/projects/banners/bank-account-fraud.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 51624,
+      "sha256": "50c77533f41ed5a554cade1bff874f468a52dedfc20187c9e3157b8565c75123",
+      "alt": "Eight stacked ridgelines in off-white on deep green, one per month of bank account applications, tracing how the number of recent applications shifts: the peaks drift from right to left over the months, ending in a narrow spike in the final month.",
+      "basis": "bt-4012-project-2026/data/raw/baf/Base.csv, velocity_4w for all 1,000,000 applications; snapshot bafVelocity (200 bins over 2826–6995, counts per month 0, 1, 2, 3, 4, 5, 6, 7). Each ridge is that month's share per bin, smoothed with a 7-bin triangular kernel and drawn on a square-root height scale shared by all months; x is velocity_4w, increasing to the right. Month 0 at the top; month 7 is the study's held-out evaluation month. The study's drift check gives a KS statistic of 0.90 between months 0 and 6. Shows data drift, not model results.",
+      "artDirection": "Drift ridgeline: one off-white ridge per month of velocity_4w on deep green, peaks walking right to left, no text."
+    },
+    {
+      "slug": "systematic-portfolio",
+      "src": "/images/projects/banners/systematic-portfolio.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 32334,
+      "sha256": "a59cb8821137b61145c27caaa327993a118dbbc75d68420d88148d3a99e52702",
+      "alt": "Woven-looking bands of colour showing a momentum strategy rotating its holdings among four synthetic assets day by day; allocation weights from a seeded demo, not investment returns.",
+      "basis": "systematic-portfolio/runs/demo-monthly/momentum/holdings.csv, 944 daily rows of SYNTH_A, SYNTH_B, SYNTH_C, SYNTH_D, cash_weight (snapshot systematicHoldings). Seeded synthetic demo; weights only, saved run not rerun. Horizontal threads are decoration.",
+      "artDirection": "Woven bands: daily holdings weights stacked to full height, crossed by fine horizontal threads."
+    },
+    {
+      "slug": "amazon-recommendation",
+      "src": "/images/projects/banners/amazon-recommendation.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 196156,
+      "sha256": "8afd532065b5d3a214fc49abc5ac44158a9065103ab1657b7144ad40b45b5f6d",
+      "alt": "The letters AMZN picked out at full strength in a faded grid of 308 real Amazon review star ratings; each review's filled stars are coloured by the project's sentiment score, green for likely positive and clay for likely negative, so some five-star reviews appear in clay.",
+      "basis": "bt4222-project sample_reviews_user_based.csv (Amazon Reviews 2023 sample; star rating) joined to user_item_sentiment.csv (DistilBERT SST-2 P(positive) on title + text, averaged per user–item); snapshot amazonStars, first 308 joined reviews in file order. Groups run edge to edge with no gap. Stars inside the Futura Bold AMZN mask are full strength (empty stars there get a darker 2 px outline); others are mixed 22% toward the background. The letters are a typographic overlay, not a pattern in the data. Colour is the model's score, not the customer's rating.",
+      "artDirection": "Lettering made of data: AMZN picked out of a grid of real review star ratings, stars inked by model sentiment."
+    },
+    {
+      "slug": "openclaw-network-mapping",
+      "src": "/images/projects/banners/openclaw-network-mapping.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 36424,
+      "sha256": "78f8b01b45367cc5f2cad77272d63bf5ce9a25e4d547e2a677870fd3505505d0",
+      "alt": "An illustrative cover: a faceted surface of dark blue-black volcanic glass, a nod to Obsidian, with sixteen softly glowing points joined by fine green threads, like people connected across a set of notes.",
+      "basis": "Illustrative and generated (seed 23); no project data. Jittered-grid triangulation shaded by a fixed light direction, neutral blue-black palette (author preferred it to a green-black variant); each glowing vertex joined to its two nearest glowing neighbours. The project has no repository or saved output to draw from; the image represents the write-up’s idea of connecting people across Obsidian notes.",
+      "artDirection": "Obsidian: faceted blue-black volcanic glass with glowing vertices joined by fine green threads (illustrative)."
+    },
+    {
+      "slug": "stashpa",
+      "src": "/images/projects/banners/stashpa.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 19532,
+      "sha256": "0f3effcf75cb4426cc0443b9587ac883d0ae80e01dac186e1b8525f703dfe5e9",
+      "alt": "A fanned pile of blank index cards across the banner, with one card in green: an abstract picture of saving things to come back to.",
+      "basis": "Abstract seeded composition (seed 11) for StashPA; no source checkout was inspected and the cards carry no links, messages, summaries or personal data.",
+      "artDirection": "Generative stack: a fanned pile of blank index cards with one saved card in green."
+    },
+    {
+      "slug": "autonomous-robot",
+      "src": "/images/projects/banners/autonomous-robot.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 57600,
+      "sha256": "8ce96a6739ba2f65805d051ce483ba535939eb1db7774545bf3fdd5ecf803712",
+      "alt": "The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is.",
+      "basis": "Existing public/images/robot.png (original project photograph, 661×635), left 45 px enclosure bar trimmed and cropped to 560×600 at native resolution. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.",
+      "artDirection": "Photo and table diptych: the original photograph at native resolution beside the six colour-calibration runs, channel-tinted columns and value-coloured numbers."
+    },
+    {
+      "slug": "please-help-me",
+      "src": "/images/projects/banners/please-help-me.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 53926,
+      "sha256": "09fb6dcff4f4937af86ce42949649f377e4073676ebf8bed3c013e04858691dc",
+      "alt": "Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on off-white.",
+      "basis": "Illustrative composition (seed 6), approved by the author on 1 December 2026: an interpretation of the scheduler splitting tasks into sessions before their deadlines. No scheduler output, task or calendar data is drawn.",
+      "artDirection": "Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on off-white."
+    },
+    {
+      "slug": "room",
+      "src": "/images/projects/banners/room.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 19328,
+      "sha256": "94c8ed2c0a3f187f73456f1bb950a7c01241f872f9da6564dacfce009c9e8654",
+      "alt": "Illustrative glass rooms: two translucent isometric rooms, one Room blue and one clay, overlap on a lit shared floor where their contexts meet, with the lowercase wordmark room. in navy at the bottom left.",
+      "basis": "Illustrative composition approved by the author on 1 December 2026: two agents’ workspaces as overlapping rooms. Blue #1F5BFF and navy #0B1B4A follow the Room logo; the room. wordmark is an author-requested title. No product output is drawn.",
+      "artDirection": "Glass rooms (illustrative): two translucent isometric rooms overlapping on a lit shared floor, with a small lowercase room. wordmark."
+    },
+    {
+      "slug": "travlah",
+      "src": "/images/projects/banners/travlah.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 227626,
+      "sha256": "20ab607a323fddb032565938f2d4fb70872bd46b0e97e3cc6f8560946b43b9a7",
+      "alt": "The Travlah! wordmark rebuilt as lit amber dots on a charcoal dot-matrix board, like a departure display.",
+      "basis": "bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); resampled to a 150-dot-wide grid, a dot lit where the mark covers over 40%. Original mark, no recoloured layout or invented content.",
+      "artDirection": "Dot-matrix wordmark: the original wordmark resampled into lit departure-board dots on charcoal."
+    },
+    {
+      "slug": "hack4good-marketplace",
+      "src": "/images/projects/banners/hack4good-marketplace.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 34942,
+      "sha256": "dea74f5b53e0505c917e62dc57cb327a4ce6a350692c18f724fea0f70be00e24",
+      "alt": "The Hack4Good marketplace’s own shopping-cart icon beside the words “Hack4Good, Voucher marketplace” on deep teal, with two gold vouchers fanned off the right edge.",
+      "basis": "Hack4Good2025 frontend public/shopping_cart_icon.png (banner-sources/shopping-cart.png) and the voucher/minimart routes. Reinstates the first-generation composition with Futura type and redrawn vouchers; the vouchers and barcode are a conceptual graphic (seed 4), not a screenshot or real voucher. No balances, users or usage implied.",
+      "artDirection": "Reinstated identity: the original cart icon and Futura wordmark on teal, two fanned vouchers bleeding right."
+    }
+  ]
+}
