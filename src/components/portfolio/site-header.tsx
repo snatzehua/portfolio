@@ -1,21 +1,26 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import type { NavigationGroup } from "@/content/navigation";
 
 export default function SiteHeader({ navigation }: { navigation: NavigationGroup[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const reducedMotion = useReducedMotion();
-  // One active underline slides between tabs; with reduced motion it has no shared layout and simply moves.
-  const indicator = <motion.span layoutId={reducedMotion === false ? "site-nav-indicator" : undefined} className="nav-indicator"
-    aria-hidden="true" transition={{ duration: .22, ease: [.22, .61, .36, 1] }} />;
+  // One active underline; its view-transition-name lets the route crossfade glide it to the new tab.
+  const indicator = <span className="nav-indicator" aria-hidden="true" />;
   const homeCurrent = pathname === "/";
   useEffect(() => { setOpen(false); }, [pathname]);
+  // The underline only glides while the header is on screen; otherwise it would sweep in from above.
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => root.toggleAttribute("data-header-offscreen", window.scrollY > 60);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [pathname]);
   return <header className="site-header" onKeyDown={(event) => {
     if (event.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); }
   }}>

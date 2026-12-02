@@ -1,6 +1,6 @@
 import SectionHeader from "@/components/portfolio/section-header";
 import Bookshelf from "@/components/portfolio/bookshelf";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { writingEntries } from "@/content/writing";
 import { bookshelfEntries } from "@/content/bookshelf";
 import { writingExcerpt } from "@/content/writing-excerpt";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { writingEntries } from "@/content/writing";
 import { formatDate, type WritingEntry } from "@/content/types";
 import { writingExcerpt } from "@/content/writing-excerpt";

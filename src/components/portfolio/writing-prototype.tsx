@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { projectPath } from "@/content/project-path";
 import { writingEntries } from "@/content/writing";
 import { formatDate } from "@/content/types";

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { projectPath } from "@/content/project-path";
 import type { Project } from "@/content/types";
 import { projectCover } from "@/content/project-covers";
