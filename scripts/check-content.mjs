@@ -26,7 +26,8 @@ function loadContent(filename) {
 const { projects } = loadContent('src/content/projects/index.ts');
 const { writingEntries } = loadContent('src/content/writing/index.ts');
 const { media } = loadContent('src/content/media.ts');
-const { projectStatuses } = loadContent('src/content/types.ts');
+const { projectStatuses, bookshelfTypes, bookshelfCategories } = loadContent('src/content/types.ts');
+const { bookshelfEntries } = loadContent('src/content/bookshelf.ts');
 const { isYearOnlyProjectPeriod } = loadContent('src/content/project-dates.ts');
 const { fullProjectWriteupSlugs, visibleProjectSections } = loadContent('src/content/project-writeups.ts');
 const { projectCollections, selectedProjectSlugs } = loadContent('src/content/project-collections.ts');
@@ -95,5 +96,22 @@ for (const [kind, entries] of [['projects', projects], ['writing', writingEntrie
   assert(entries.every((entry, i) => i === 0 || entry.publishedAt <= entries[i - 1].publishedAt), `${kind} must be newest first`);
   console.log(`${kind}: ${entries.length} entries; slugs, dates, sections, and images checked.`);
 }
+assert(Array.isArray(bookshelfEntries), 'Bookshelf entries must be an array');
+const bookshelfUrls = new Set();
+for (const entry of bookshelfEntries) {
+  const label = entry?.title || entry?.url || JSON.stringify(entry);
+  for (const field of ['title', 'url', 'source', 'type', 'category', 'addedAt']) assert(typeof entry[field] === 'string' && entry[field].trim(), `Bookshelf entry missing ${field}: ${label}`);
+  assert.deepEqual(Object.keys(entry).filter(key => !['title', 'url', 'source', 'type', 'category', 'addedAt'].includes(key)), [], `Unknown Bookshelf field: ${label}`);
+  let url;
+  try { url = new URL(entry.url); } catch { assert.fail(`Invalid Bookshelf URL: ${entry.url}`); }
+  assert(url.protocol === 'https:' && url.hostname, `Bookshelf URL must be external https: ${entry.url}`);
+  assert(!bookshelfUrls.has(url.href), `Duplicate Bookshelf URL: ${entry.url}`);
+  bookshelfUrls.add(url.href);
+  assert(bookshelfTypes.includes(entry.type), `Invalid Bookshelf type: ${label}/${entry.type}`);
+  assert(bookshelfCategories.includes(entry.category), `Invalid Bookshelf category: ${label}/${entry.category}`);
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(entry.addedAt) && !Number.isNaN(Date.parse(`${entry.addedAt}T00:00:00Z`)) && new Date(`${entry.addedAt}T00:00:00Z`).toISOString().startsWith(entry.addedAt), `Bookshelf addedAt must be a valid YYYY-MM-DD date: ${label}/${entry.addedAt}`);
+}
+assert(bookshelfEntries.every((entry, i) => i === 0 || entry.addedAt <= bookshelfEntries[i - 1].addedAt), 'Bookshelf must be newest first');
+console.log(`bookshelf: ${bookshelfEntries.length} entries; fields, https URLs, types, categories, dates and duplicates checked.`);
 console.log(`Project periods: ${projects.length}/${projects.length} year-only; ${fullProjectWriteupSlugs.length} full writeups and ${projects.length - fullProjectWriteupSlugs.length} preserved drafts shown as WIP.`);
 await checkProjectCovers(projects.map(project => project.cover));

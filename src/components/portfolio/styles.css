@@ -113,7 +113,7 @@
   gap: clamp(28px, 6vw, 88px);
   align-items: start;
 }
-.writing-group + .writing-group { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(24px, 4vw, 58px); }
+.writing-side { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(24px, 4vw, 58px); }
 .writing-group > h2 { margin: 0 0 26px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .writing-card { display: block; color: inherit; text-decoration: none; }
 .writing-card + .writing-card { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -122,9 +122,27 @@
 .writing-puzzle-name { font-size: 19px; font-weight: 550; line-height: 1.35; letter-spacing: -.025em; }
 .writing-card .writing-puzzle-edition { margin: 4px 0 0; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .writing-card:is(:hover, :focus-visible) :is(h3:not(.writing-puzzle-edition), .writing-puzzle-name) { color: var(--accent); }
+/* Extras (puzzles) sit at the top of the right column, separated from the Bookshelf by a fine rule with extra space. */
+.writing-extras { margin-bottom: 72px; padding-bottom: 72px; border-bottom: 1px solid var(--line); }
+.writing-extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px 48px; }
+.writing-extras-grid .writing-card + .writing-card { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Bookshelf: a compact list of external links with fine rules; whole rows are single links. */
+.bookshelf-list { list-style: none; margin: 0; padding: 0; }
+.bookshelf-group + .bookshelf-group { margin-top: 26px; }
+.bookshelf-group-title { margin: 0; padding-bottom: 2px; font-size: 13px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
+.bookshelf-list > li + li { border-top: 1px solid var(--line); }
+.bookshelf-row { display: flex; flex-direction: column; gap: 4px; padding-block: 14px; color: inherit; text-decoration: none; }
+.bookshelf-row-title { font-size: 16px; font-weight: 550; line-height: 1.4; letter-spacing: -.01em; transition: color .18s; overflow-wrap: anywhere; }
+.bookshelf-row-title > span[aria-hidden] { color: var(--muted); font-weight: 400; transition: color .18s; }
+.bookshelf-row:is(:hover, :focus-visible) .bookshelf-row-title, .bookshelf-row:is(:hover, :focus-visible) .bookshelf-row-title > span[aria-hidden] { color: var(--accent); }
+.bookshelf-row:hover .bookshelf-row-title { text-decoration: underline; text-decoration-thickness: 1px; }
+.bookshelf-row-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.bookshelf-row-type { color: var(--accent); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; line-height: 19.5px; }
+.bookshelf-empty { color: var(--muted); font-size: 14px; line-height: 1.7; }
 @media (max-width: 720px) {
   .writing-columns { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .writing-group + .writing-group { border-inline-start: 0; padding-inline-start: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .writing-side { border-inline-start: 0; padding-inline-start: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .writing-extras { margin-bottom: 48px; padding-bottom: 48px; }
 }
 
 /* Background */

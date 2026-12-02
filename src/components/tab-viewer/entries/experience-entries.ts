@@ -56,7 +56,7 @@ export const experienceEntries: ExperienceEntry[] = [
     year: "2025",
   },
   {
-    title: "Software Engineering Intern",
+    title: "Data Science Intern",
     subtitle: "Government Technology Agency (GovTech) · Internal Audit",
     startYear: 2026,
     endYear: "Present",
