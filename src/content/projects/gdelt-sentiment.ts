@@ -116,7 +116,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "At 5 basis points, every re-scored legacy rule trailed buy-and-hold in the post-hoc 2021–2025 comparison. The strongest legacy CAGR was 11.19%, against 12.64% for buy-and-hold. CAGR is the annualised compound return. The final expanding walk-forward regime/analog model also failed: its CAGR was 1.09% without costs, −0.74% at 5 basis points and −2.54% at 10 basis points. The cover shows that model’s cost comparison."
+          "content": "At 5 basis points, every re-scored legacy rule trailed buy-and-hold in the post-hoc 2021–2025 comparison. The strongest legacy CAGR was 11.19%, against 12.64% for buy-and-hold. CAGR is the annualised compound return. The final expanding walk-forward regime/analog model also failed: its CAGR was 1.09% without costs, −0.74% at 5 basis points and −2.54% at 10 basis points."
         },
         {
           "type": "text",
@@ -184,7 +184,7 @@ const project: Project = {
     }
   ],
   "cover": "/images/projects/banners/gdelt-sentiment.webp",
-  "coverAlt": "Final causal GDELT model’s recorded out-of-sample CAGR: 1.09%, −0.74%, and −2.54% at 0, 5, and 10 bps respectively; not legacy exploratory results."
+  "coverAlt": "The word TONE, centred, formed from eleven years of daily GDELT news tone, one strip per year from 2015 to 2025: green days above the median tone, clay below; the same barcode continues faintly across the whole banner outside the letters."
 };
 
 export default project;

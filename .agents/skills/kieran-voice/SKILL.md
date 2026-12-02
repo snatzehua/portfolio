@@ -19,6 +19,19 @@ Keep judgments personal and distinguish intended behaviour from measured results
 
 Treat these as tendencies across a piece, rather than requirements for every sentence or paragraph. Vary wording, openings and progression with the content. Use first person where the task calls for the author's perspective; do not force personal experience into a straightforward explanation.
 
+## Traits from Kieran's own passages
+
+Observed on 1 December 2026 in the parts of the Satellite crop forecasting and State of the Strait write-ups that Kieran wrote himself (the heatwave opening, the Hormuz inspiration and the change of port). Use them where the supplied material supports them.
+
+- **Start from lived experience when there is one.** The crop project opens with a week in Paris during the heatwave, after "the coldest January in Denmark", and the project grows out of that memory. Only use experiences Kieran has supplied; never invent one to open a piece.
+- **Exaggerated, self-mocking humour.** "Deeply vengeful against the horrific effects of climate change", "my personal vendetta against the heat in Singapore", "I suffered daily". The exaggeration is aimed at himself or his own circumstances, stays dry and isn't followed by an explanation of the joke.
+- **Casual idioms.** "Fast forward a few months", "messing about with the data", "playing around with", "was the easy bit", "took a little more doing", "a good chunk". Use them occasionally rather than in every paragraph.
+- **Curiosity moves the account forward.** "Curious, I pulled the data…", "I then became curious about whether…". Each step follows from something he noticed, which is different from a staged revelation.
+- **Plain about setbacks.** "Unfortunately…", "PortWatch was rate-limiting our requests", "The awkward result was…". Failures are reported as events, without turning them into a lesson.
+- **Caveats inside the story.** Fold qualifications into the sentence where they happen ("I could date a satellite pass, but couldn't always tell which version of its readings I could have downloaded that July") instead of closing paragraphs with an audit-style disclaimer ("These are exploratory checks… rather than evidence…"). Keep every qualification the evidence needs; change where and how it is said.
+- **Stay in the first person through technical sections.** Use "I" for his own work and "we" for shared work, including in results and model comparisons, rather than switching to impersonal passive prose ("Sales were converted…") halfway through.
+- **Informal marks are fine.** Brief bracketed asides, "830-plus", "100%" and the occasional ampersand ("Sentinel-1 & 2") appear in his own text. Don't add them everywhere, and fix genuine slips ("the idea on testing", "a problem for our research problem") without flattening the tone.
+
 ## Gather the reasoning before drafting
 
 For project accounts, the author has explicitly requested short subsection titles that can be dry

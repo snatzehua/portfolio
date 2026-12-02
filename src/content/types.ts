@@ -50,6 +50,32 @@ export interface WritingEntry {
   tags: string[];
 }
 
+export const bookshelfTypes = ["paper", "article", "essay", "video", "podcast", "book", "tool", "other"] as const;
+export type BookshelfType = (typeof bookshelfTypes)[number];
+export const bookshelfTypeLabels: Record<BookshelfType, string> = {
+  paper: "Paper", article: "Article", essay: "Essay", video: "Video", podcast: "Podcast", book: "Book", tool: "Tool", other: "Other",
+};
+
+/** Broad fields that loosely group the Bookshelf, in display order. */
+export const bookshelfCategories = ["ai-ml", "data-finance", "software", "society"] as const;
+export type BookshelfCategory = (typeof bookshelfCategories)[number];
+export const bookshelfCategoryLabels: Record<BookshelfCategory, string> = {
+  "ai-ml": "AI & ML", "data-finance": "Data & finance", software: "Software engineering", society: "Society & ideas",
+};
+
+/**
+ * Something the author has read (or watched/listened to) on the Writing tab's Bookshelf. Everything on the shelf is
+ * finished; there is no reading status. `addedAt` (YYYY-MM-DD) sorts newest first and is shown as the date added.
+ */
+export interface BookshelfEntry {
+  title: string;
+  url: string;
+  source: string;
+  type: BookshelfType;
+  category: BookshelfCategory;
+  addedAt: string;
+}
+
 export function newestFirst<T extends { publishedAt: string }>(entries: T[]): T[] {
   return [...entries].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }

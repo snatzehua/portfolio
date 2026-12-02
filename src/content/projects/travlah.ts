@@ -2,55 +2,175 @@ import type { Project } from "../types";
 
 const project: Project = {
   "slug": "travlah",
-  "title": "Travlah — Shared Travel Planning",
-  "summary": "A shared travel planner our team built around itineraries, maps and the expenses attached to a trip.",
-  "publishedAt": "2026-10-30",
-  "period": "2025",
-  "role": "Course team project",
+  "title": "Travlah!",
+  "summary": "Two versions of a travel planner: Travla, an iOS app my teammate and I built for NUS Orbital, and Travlah, a shared web planner our course team built around itineraries, maps and expenses.",
+  "publishedAt": "2026-11-15",
+  "period": "2024–2025",
+  "role": "NUS Orbital · Team of two; course team project",
   "status": "In progress",
   "tags": [
+    "React Native",
+    "Expo",
+    "TypeScript",
+    "Supabase",
+    "AsyncStorage",
     "Vue",
     "Firebase",
     "Maps"
   ],
-  "outcome": "Trip editing, place exploration and expense tracking work from the same shared itinerary data.",
+  "outcome": "Travla reached Apollo level in NUS Orbital 2024. In Travlah, trip editing, place exploration and expense tracking work from the same shared itinerary data.",
   "sections": [
     {
-      "id": "problem",
-      "title": "The trip and everything attached to it",
+      "id": "versions",
+      "title": "Travel, lah",
       "blocks": [
         {
           "type": "text",
-          "content": "Travlah brings destinations, attractions, the daily itinerary and group expenses into a Vue app. Those parts all refer to the same trip, so the planning and the costs can be kept together as the itinerary changes."
+          "content": "Travlah! started out as Travla, an iOS trip planner my teammate and I built for NUS Orbital over the summer of 2024. The headline on our poster was “Travel Lah! with TRAVLA!”, so when the idea came back the following year as a Vue and Firebase web app for a course project, with a bigger team and trips you could share with friends, the name came back too, with an extra h."
+        },
+        {
+          "type": "text",
+          "content": "The pitch was simple enough. As regular travellers, we knew planning was a big part of any trip, and we wanted one app that could hold all of it, instead of a trip spread across notes, maps and spreadsheets where it's easy to end up going in circles. This page follows both versions, the mobile app first and then the web app, and I've kept them apart since they were built by different teams on different stacks, even if one clearly grew out of the other."
         }
-      ],
-      "navTitle": "Trip planning"
+      ]
+    },
+    {
+      "id": "orbital",
+      "title": "One app, one stop",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Travla organised a trip into days, and each day into timed events like a ride to the checkpoint, lunch or a massage, each with a location, a cost and a tag. We drew these as coloured banners rather than a calendar grid. The home screen showed the current trip and today's events, the Insights tab gathered the costs into a pie chart alongside a packing list and the accommodation with its nights and price per night, and the map showed where each day would take you."
+        },
+        {
+          "type": "text",
+          "content": "Most of the app side was mine. I started with the login, registration and password-reset screens on Firebase Auth in late May, then built the home screen, the trip and event banners, local storage, the profile page, accommodation, the map and finally the Insights screens, which went into the 24 July build we called our minimum viable product. My teammate built an Express and MongoDB backend with the API for storing users and trips online, and did the deployment testing for it. Google sign-in was on the list as well, but we dropped social logins when they turned out not to be supported by the Firebase Web SDK on Expo."
+        }
+      ]
+    },
+    {
+      "id": "data-model",
+      "title": "A trip in one object",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Everything belonging to a user lived in one UserData object, with their settings and a map of trips, where each trip held its days keyed by date, the events in each day, its accommodation and its miscellaneous costs. I added local storage with AsyncStorage at the end of June, which meant flattening that object into JSON to save it and rebuilding the maps and dates on the way back out, since JSON keeps neither."
+        },
+        {
+          "type": "diagram",
+          "title": "Trip structure and storage",
+          "steps": [
+            {
+              "label": "Trip",
+              "detail": "The shared context for the journey."
+            },
+            {
+              "label": "Days and events",
+              "detail": "Timed events supply the home view and daily map."
+            },
+            {
+              "label": "Local copy",
+              "detail": "AsyncStorage keeps the trip JSON available offline."
+            },
+            {
+              "label": "Online sync",
+              "detail": "Compare last-updated times with the Supabase copy."
+            }
+          ],
+          "caption": "The newer whole copy wins. This is a sync decision, not a merge of simultaneous edits."
+        },
+        {
+          "type": "text",
+          "content": "Keeping the whole trip in one object made the screens fairly simple to write, since they all read from the same context, but it also meant every save was a save of everything, which matters once there's a second copy to keep in step with."
+        }
+      ]
+    },
+    {
+      "id": "offline",
+      "title": "Whoever saved last",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "For the online copy, my teammate's backend stored users and trips in MongoDB through Express from the start of July, and that's still the version on the repository's main branch. In the last week of July I moved the app onto Supabase instead, on a separate branch that ends with our final 29 July build. [missing decision rationale] Explain why the Express and MongoDB backend was replaced with Supabase so late in the programme, for example hosting, reliability or the offline requirement, and how your teammate was involved in that call."
+        },
+        {
+          "type": "text",
+          "content": "With Supabase, each copy of the user's data carries a last-updated time, one in AsyncStorage and one in a column beside the JSON on Supabase, and saving writes both. When the app loads it fetches the two copies and takes whichever is newer. If there's nothing online it uses the phone's copy, and if either timestamp is missing it falls back to the phone as well, so the trip stays usable without a connection."
+        },
+        {
+          "type": "text",
+          "content": "The catch is that it compares whole copies. If you edited a trip offline on one phone while the online copy changed somewhere else, the newer copy wins outright and the other edits are lost rather than merged. We kept it that simple for Orbital and noted a smarter merge as future work."
+        }
+      ]
+    },
+    {
+      "id": "maps",
+      "title": "Red lines and cheap lookups",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Event locations came from Google Places autocomplete, which hands back a place's coordinates along with its details, so I saved those coordinates with the event instead of looking places up again whenever the map opened. To keep the Places bill down, the search box also waits for five characters and half a second without typing before it asks for suggestions."
+        },
+        {
+          "type": "text",
+          "content": "The map screen let you pick a trip and a day, then dropped numbered markers on each event and joined them with a red line in the order of the day. It's a straight line between stops rather than actual directions, but it was enough to see the shape of a day, or as the poster put it, whether you could cover more ground."
+        },
+        {
+          "type": "text",
+          "content": "The currency converter in Finances got a similar treatment. It tries a free exchange-rate API, then a mirror of it, then the last rates cached on the phone, and failing all of those a table of rates bundled with the app, so conversion still works offline, if a little out of date."
+        }
+      ]
+    },
+    {
+      "id": "outcome",
+      "title": "Reaching Apollo",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "We finished Orbital at Apollo, the third of its four levels after Vostok and Gemini, with Artemis above it. The poster below has the main screens and the flow between them. The Supabase version sits on the repository's LMD branch. [Orbital repository](https://github.com/snatzehua/Orbital-2024-6177-Travla)"
+        },
+        {
+          "type": "image",
+          "src": "/images/travla.png",
+          "caption": "Original Travla Orbital project poster, including the app screens, workflow and technology stack."
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "title": "Round two, on the web",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "In March 2025 the idea came back as our team project for BT3103, this time as a Vue web app on Firebase, built by four of us. [missing motive] Explain how Travla became the course project, for example whether you pitched it, and what the brief required, such as Vue and Firebase, so the reader can see why the stack and platform changed."
+        },
+        {
+          "type": "text",
+          "content": "Where Travla was for one person planning their own trip, Travlah leaned into planning with other people. A trip could be shared with other accounts by username and its costs split between the people on it, and alongside the itinerary there were pages for exploring destinations and attractions and a map that recommends nearby places within a distance you set and can route between consecutive events."
+        },
+        {
+          "type": "text",
+          "content": "The work split fairly cleanly. One teammate built the home, attraction, profile and support pages along with trip sharing, another built the map with its recommendations and routing, and another the first version of the expense pages and the login and Firebase setup. My part was the itinerary display and its event editing, the trip and event dialogs, restyling the login pages, the expense tracker in its final form, drag-and-drop for events, and deploying the app to Firebase Hosting."
+        }
+      ]
     },
     {
       "id": "implementation",
-      "title": "Keeping the selected trip up to date",
+      "title": "One document per trip",
       "blocks": [
         {
           "type": "text",
-          "content": "Vue components handle the trip selection, daily events, maps and expense or payment records. Firebase manages authentication and Firestore data, with snapshot listeners updating the views when the selected itinerary changes."
-        }
-      ],
-      "navTitle": "Implementation"
-    },
-    {
-      "id": "decisions",
-      "title": "Using the trip as the shared context",
-      "blocks": [
+          "content": "Each trip is a single Firestore document in an itineraries collection, holding its owner, the accounts it's shared with, the days and their events, and the expenses and payments as arrays. Sharing looks up a username, finds the matching account and adds it to the trip's shared list, and from then on the trip shows up for both people. Finding your trips is a bit blunt though. The itinerary page fetches every trip in the collection and keeps the ones you own or were shared on, which we left a note in the code about, since a Firestore query should really be doing that filtering."
+        },
         {
           "type": "text",
-          "content": "The itinerary and expense views work from the same selected trip, which keeps an event or payment attached to the plan it belongs to. Editing dialogs are separate from the components displaying that state, so changing something and showing the current trip do not all sit in one component."
+          "content": "The two halves of the app also keep up with that document differently. The expenses view subscribes to it with a snapshot listener, so an expense someone else adds shows up without a refresh, while the itinerary view saves its changes and then fetches the trips again."
         }
-      ],
-      "navTitle": "Shared trip state"
+      ]
     },
     {
       "id": "event-flow",
-      "title": "Following an itinerary edit through the UI",
+      "title": "Moving lunch to Wednesday",
       "blocks": [
         {
           "type": "diagram",
@@ -70,37 +190,57 @@ const project: Project = {
             },
             {
               "label": "Refresh views",
-              "detail": "Firestore snapshots supply current saved trip data."
+              "detail": "Save the whole trip, then fetch it again; only the expenses view listens live."
             }
           ],
           "caption": "Expense and payment views use the same trip context. Live snapshots do not by themselves resolve competing edits."
         },
         {
           "type": "text",
-          "content": "Dragging can move events between day lists, while a separate dialog handles event fields. Keeping edits in the surrounding itinerary state avoids each event component managing its own version of the trip. Competing changes across accounts remain a case to check."
+          "content": "Events can be dragged within a day or across to another one, which I added with vuedraggable on our last day of commits, and editing an event's details opens a separate dialog. Either way, the event component only reports what happened, and the itinerary display, which holds the selected trip, applies the change and saves it. That kept each event from managing its own copy of the trip."
         },
         {
           "type": "text",
-          "content": "[missing contribution] Add your part in the Vue application and the implementation choices you owned, so this team project can explain your work beyond the system’s overall behaviour."
+          "content": "The save itself writes the whole trip document back from the page's last fetch, and for itinerary edits the refresh in the diagram above is that re-fetch rather than a live snapshot. So if someone else changed the trip in the meantime, expenses included, the itinerary save would put the older version back. It's more or less Travla's newer-copy-wins problem again, just with more people around to trigger it."
         }
-      ],
-      "navTitle": "Editing flow"
+      ]
     },
     {
-      "id": "scope",
-      "title": "The prototype so far",
+      "id": "decisions",
+      "title": "Who owes whom",
       "blocks": [
         {
           "type": "text",
-          "content": "The prototype connects the planning and expense workflows through Firebase. Collaboration across accounts, conflicting edits and recovery from interrupted updates are the cases that need further checking around those workflows."
+          "content": "The expense tracker started as a set of separate pages a teammate built for trips, activity and who owes what. A few days before the end I folded those into one expenses view, with a dialog for adding an expense and another for paying someone back, both tied to whichever trip was selected. Each expense records who paid, the amount, a category, optionally the event it belongs to, and a split showing how much each person on the trip owes for it, and you can filter the list by category or by day."
+        },
+        {
+          "type": "text",
+          "content": "Balances are worked out from the current user's point of view. When you paid, everyone else's share counts towards what they owe you, and when someone else paid, your share counts towards what you owe them. Anything you've already paid them is taken off before the Settle Up button decides whether there's still something left to pay."
+        },
+        {
+          "type": "text",
+          "content": "The last day turned up three bugs. Each new share you owed someone replaced the running total instead of adding to it, so only your latest expense with each person counted; editing an expense while the list was filtered overwrote whichever expense sat at the same position in the full list; and the payment box only took whole numbers, so you couldn't pay anyone back in cents, which for an expense splitter is kind of the point. I fixed all three that afternoon."
         }
-      ],
-      "navTitle": "Prototype limits"
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "Where both stopped",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Travla stopped at the end of Orbital in July 2024, with the Supabase sync on its own branch, and Travlah's last commits are from 24 April 2025, the same day I deployed it and fixed the expense bugs above. Neither has had code changes since."
+        },
+        {
+          "type": "text",
+          "content": "Between them, the two versions plan a trip by day, put each day on a map and keep track of what it costs, and the web version lets a group do that together. What neither handles is two copies of a trip changing at once. Travla keeps the newer copy and Travlah writes whole documents, so in both a later save can quietly undo an earlier one, and the web version's sharing makes that more likely to happen. The obvious next step would be saving individual events and expenses as their own updates, or inside Firestore transactions, instead of the whole trip each time, and then actually testing two people editing the same trip."
+        }
+      ]
     }
   ],
   "repository": "https://github.com/snatzehua/bt3103-travlah",
   "cover": "/images/projects/banners/travlah.webp",
-  "coverAlt": "Travlah’s original wordmark across a pale full-width banner with an illustrative travel-route motif."
+  "coverAlt": "The Travlah! wordmark rebuilt as lit amber dots across the centre row of a charcoal dot-matrix board, like a departure display; the rows above and below are unlit."
 };
 
 export default project;

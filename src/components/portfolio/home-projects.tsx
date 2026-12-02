@@ -41,7 +41,7 @@ export default function HomeProjects({ projects }: { projects: FeaturedProject[]
     if (reducedMotion || !visible || hovered || focused) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setActive((current) => (current + 1) % interests.length);
-    }, 2500);
+    }, 1500);
     return () => window.clearInterval(timer);
   }, [reducedMotion, visible, hovered, focused]);
 
@@ -79,7 +79,7 @@ export default function HomeProjects({ projects }: { projects: FeaturedProject[]
       {projects.map((project, i) => <ProjectCard
         key={project.slug}
         project={project}
-        featured
+        details={false}
         highlighted={project.slug === interest.slug}
         priority={i === 0}
       />)}

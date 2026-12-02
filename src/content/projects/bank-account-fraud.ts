@@ -17,22 +17,33 @@ const project: Project = {
   "sections": [
     {
       "id": "problem",
-      "title": "Choosing the training history",
+      "title": "Old data, new fraud",
       "blocks": [
         {
           "type": "text",
-          "content": "For this BT4012 group project, we worked with the synthetic Bank Account Fraud Dataset Suite. The first comparison looks at whether recent examples improve detection when sample size and class composition are kept comparable, so a change in either of those does not get mistaken for a recency effect."
+          "content": "This was our group project for BT4012 Fraud Analytics at NUS, and the setting is a bank deciding which new account applications to send for review. Fraud makes up about 1% of applications, so the job is to catch as much of it as we can without holding up a pile of legitimate customers along the way, and the people doing the reviewing only have so much time in a day."
+        },
+        {
+          "type": "text",
+          "content": "Our proposal centred on one question. Fraud patterns can shift from month to month, so a model trained only on the most recent applications might keep up with them better than one trained on everything we had. Then again, fraud is rare enough that throwing away older months also throws away a good chunk of the fraud cases a model could learn from. We planned to compare a rolling window of recent months with an expanding history, alongside class weighting, threshold choices and a logistic regression baseline against tree models."
+        },
+        {
+          "type": "text",
+          "content": "The lecturer's feedback pointed out the catch. A recent window is also a smaller window, so if it did better or worse we wouldn't know whether recency or sample size was responsible. The suggestion was to pick a few sample sizes and compare the most recent K applications with K applications drawn from the wider history, and that comparison became the backbone of the first study."
         }
-      ],
-      "navTitle": "Research question"
+      ]
     },
     {
-      "id": "method",
-      "title": "Keeping the comparisons separate",
+      "id": "data",
+      "title": "Eight months of applications",
       "blocks": [
         {
           "type": "text",
-          "content": "Models are evaluated on later months, and recent samples are compared with historical samples of the same size and class counts. Class weighting, model families and review policies are examined separately, since each can change the result in a different way."
+          "content": "We used the Base variant of the [Bank Account Fraud dataset suite](https://github.com/feedzai/bank-account-fraud) published by Feedzai with the NeurIPS 2022 paper. It's synthetic, generated from an anonymised real account-opening dataset, and has 1,000,000 applications across months 0 to 7, each one a single application labelled as fraud or not. That makes it a benchmark rather than a record of any particular bank, and it says nothing about money lost or fraud prevented."
+        },
+        {
+          "type": "text",
+          "content": "Months 0 to 6 (903,157 applications) were for development, and month 7 (96,843 applications, 1,428 of them fraud) was held back for the final check. Fraud prevalence moved around between 0.87% and 1.34% across the development months and reached 1.47% in month 7. Some of the inputs drifted far more than that, with the four-week application-velocity feature changing almost completely between months 0 and 6 (a KS distance of 0.903), although a shift in what applications look like isn't proof that fraud itself works differently."
         },
         {
           "type": "image",
@@ -41,14 +52,31 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The operating rule matters too. Recall at a fixed review capacity, precision and threshold-based scores answer different questions, so the model’s ranking and the decision about which cases to review need to be considered separately."
+          "content": "There were no literal blank cells, which was a little misleading, since six fields record missing values as negative numbers instead. The intended transfer amount is missing for about 73% of applications and the previous-address duration for about 72%, so those codes had to be decoded before anything else. After dropping a device-fraud count that is always zero and keeping the month for splitting only, we had 29 predictors. The imbalance also rules out accuracy as a way of choosing models, because calling every month-7 application legitimate scores 98.53% accuracy while catching no fraud at all."
         }
-      ],
-      "navTitle": "Matched comparisons"
+      ]
+    },
+    {
+      "id": "method",
+      "title": "Same size, same fraud count",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Every model was trained on earlier months and scored on a later one. Three development folds trained on months 0–3, 0–4 and 0–5 and predicted months 4, 5 and 6, and only after the chosen settings were frozen (with a hash of the selection recorded) did we score month 7. Each fold assumed the previous months' labels were already known, which the dataset can't confirm, since it has no reporting delays or exact timestamps."
+        },
+        {
+          "type": "text",
+          "content": "For the recency comparison we tried K of 100,000, 250,000 and 500,000 applications with logistic regression and LightGBM. The recent sample took whole months from newest to oldest. The historical sample drew from all eligible months with exactly the same size and the same number of fraud and non-fraud cases, repeated with three random seeds, and it could include recent rows as well, so it is a fair-share-of-history control rather than an old-only one. K was chosen separately for each model from development results, which gave 250,000 for logistic regression and 500,000 for LightGBM. Training on all history stayed alongside as a practical reference, even though its different size means it can't isolate recency."
+        },
+        {
+          "type": "text",
+          "content": "Logistic regression, random forest and LightGBM each had a fixed preset with their own preprocessing, and none of them was tuned, so the comparison is between those presets rather than between the best each family could do. Class weighting was tested separately on the full-history models so it wouldn't get tangled up with the recency experiment."
+        }
+      ]
     },
     {
       "id": "experiment-flow",
-      "title": "From a frozen comparison to a review decision",
+      "title": "Ranking versus deciding",
       "blocks": [
         {
           "type": "diagram",
@@ -75,25 +103,85 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "Per-study configurations, saved selections, predictions and findings keep the comparison inspectable. A fixed quota measures which cases reach the top of the ranking, while threshold-based F-scores also depend on the selected operating threshold. Separating those policies helps identify where an apparent gain comes from."
-        }
-      ],
-      "navTitle": "Evaluation pipeline"
-    },
-    {
-      "id": "decisions",
-      "title": "What the first comparison showed",
-      "blocks": [
-        {
-          "type": "text",
-          "content": "The first matched comparisons did not establish a reliable general advantage for the recent sample. That left the way models use the data, and the way scores turn into review decisions, as other parts of the problem to examine."
+          "content": "The main yardstick was a review queue of 1% of applications. In month 7 that means exactly 969 reviews, with ties broken the same way for every model, so the question becomes how many of the 1,428 frauds end up in those 969 slots. That measures how well a model ranks applications. A threshold-based score like F1 also depends on where the threshold sits, and a model trained with class weights can produce scores on a completely different scale, so we kept the ranking and the decision about whom to review apart and learned any thresholds from development months only."
         },
         {
           "type": "text",
-          "content": "Later studies compare feature engineering, boosting models, ensembles and conditional experts. For those extensions, a candidate selected on development data needs to be distinguished from an improvement noticed after inspecting the holdout."
+          "content": "Per-study configurations, frozen selections, saved predictions and written findings were kept for each comparison, which made it possible to go back and see where an apparent gain actually came from."
         }
-      ],
-      "navTitle": "Findings"
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Recency, mostly a wash",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "Recent data didn't reliably beat a matched historical sample. During development the difference flipped sign depending on K, from LightGBM's recent sample trailing by 0.42 percentage points of recall at 100,000 to leading by 0.37 at 250,000. On month 7, at the chosen K, recent training was ahead by 0.09 points for logistic regression and 0.14 for LightGBM, with conditional 95% intervals of −0.61 to +0.89 and −0.81 to +0.89. Both comfortably include zero, which leaves room for a modest effect either way but not for the idea that newer is simply better. Recent-only LightGBM also trailed full history by 0.63 points (interval −1.58 to +0.29). Those intervals resample month-7 applications under fixed models, so they leave out retraining and month-to-month variation."
+        },
+        {
+          "type": "text",
+          "content": "The model presets told a clearer story. Within the same 969 reviews, unweighted full-history LightGBM caught 319 frauds (22.34% recall, 32.92% precision), random forest 301 and logistic regression 277. The candidate we'd actually selected on development data was the balanced-weight LightGBM, which caught 309, and we kept it as the selection rather than swapping in whichever version looked better once month 7 was out."
+        },
+        {
+          "type": "text",
+          "content": "Balanced weighting lowered recall at 1% review for all three presets. It did look like an improvement at the default 0.5 threshold, where LightGBM's F1 went from 0.0737 to 0.1157, but that was mostly the weighted scores sitting on a different scale. With thresholds chosen from development data the unweighted version came out slightly ahead, at 0.2885 against 0.2802, so a default-threshold comparison would have credited weighting with an improvement it didn't really make."
+        }
+      ]
+    },
+    {
+      "id": "improvements",
+      "title": "Features help the linear model",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "With month 7 already used, we moved on to whether anything could do better than the plain presets, knowing that any further month-7 result would be exploratory. The next search covered 17 presets and three blends, including native categorical handling, larger trees, positive weights, two-month recency weighting, 20:1 undersampling, CatBoost and 36 engineered features computed from each application on its own (logs of skewed inputs, velocity ratios, missingness flags, tenure contrasts and a few category crosses)."
+        },
+        {
+          "type": "text",
+          "content": "The engineered features helped logistic regression in all three development months, taking mean average precision from 0.1542 to 0.1674. That change also included stronger regularisation, so we ran a development-only check with the original features at the same regularisation, which scored 0.1544, and most of the gain belonged to the features. The trees mostly didn't need the help. LightGBM's average precision dipped by 0.0012 and 0.0030 at the two tree sizes with the extra features, and CatBoost gained a little on average precision while losing some recall at 1%, which is about what you'd expect from models that find their own interactions."
+        },
+        {
+          "type": "text",
+          "content": "The capacity blend chosen from development data, 25% LightGBM and 75% CatBoost, caught 334 frauds and flagged 635 legitimate applications in month 7, against 319 and 650 for unweighted LightGBM, within the same 969 reviews. That is 15 more frauds found and 15 fewer innocent applicants reviewed, a 1.05-point recall gain with a conditional interval of +0.14 to +2.26. It's a modest gain on a month we'd already looked at, so we treat it as a lead rather than a result."
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "title": "Chasing F2",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "From there the target changed to F2, a threshold score that counts missed fraud more heavily than false alarms and has no fixed review quota or precision floor. [missing decision rationale] Explain why the later studies moved from the 1% review queue to recall-weighted F2, and whether that reflected the course brief, a view about the cost of missed fraud, or something else, so the change of target reads as a decision rather than a drift."
+        },
+        {
+          "type": "text",
+          "content": "A long series of follow-up studies tried focal loss, chronological stacking, XGBoost score fusion, bagged ensembles, spline-based logistic models, conditional LightGBM experts and shallow CatBoost, each with its own frozen protocol. Development F2 crept up from 0.322654 for unweighted LightGBM to 0.327802 for the balanced version, 0.328907 for an XGBoost–LightGBM fusion and 0.330881 for a bagged-anchor fusion. Month 7 went the other way. The bagged-anchor fusion scored 0.372240 there and the XGBoost fusion 0.372694, both below the unweighted LightGBM reference at 0.376884. The last two searches, the conditional experts and shallow CatBoost, ended up reselecting the same bagged-anchor fusion they had set out to beat."
+        },
+        {
+          "type": "text",
+          "content": "Not everything finished either. The first spline-logistic run stopped at its convergence check after hitting the 2,000-iteration limit on month 4, so it never produced a model, and a context-feature ablation was left incomplete, and neither one counts towards any result here."
+        },
+        {
+          "type": "text",
+          "content": "F2 also comes with a much bigger queue. Unweighted LightGBM's F2 threshold, learned on development months, flagged 4,636 applications in month 7, catching 780 frauds (54.62%) alongside 3,856 legitimate ones, compared with 969 reviews under the 1% policy. Which of those a bank should prefer depends on how many reviewers it has and what each kind of mistake costs, and the dataset doesn't supply either."
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Several branches, one report",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "The chronological and matched-K studies in this write-up sit in our main repository. Alongside them, a separate notebook branch in our group trained on months 0–4, calibrated on month 5 and evaluated months 6 and 7, mainly to look at updating a model over time. It found that refreshing the model caught 635 frauds against 633 for the frozen one at the same monthly review budget, and that recalibrating only the threshold mostly changed how many applications were flagged. Another branch looked at explanations, fairness, cost sensitivity and a review workflow. Since those used different training periods, rounding and policies, we kept them as separately labelled evidence in the report rather than one combined leaderboard."
+        },
+        {
+          "type": "text",
+          "content": "[missing contribution] Describe which parts of the study design, code, experiments and report Kieran personally did, and which parts teammates led, so the shared work is credited accurately. The repository also records that ChatGPT and Codex assisted with design, implementation, checks, interpretation and drafting, with the group responsible for reviewing it."
+        }
+      ]
     },
     {
       "id": "limits",
@@ -101,14 +189,17 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Month 7 has already been used in the research process, so further results on it are exploratory. The data is also a synthetic benchmark, and any claim about a production fraud system would need evidence from that setting."
+          "content": "We wrapped up with a consolidated report draft, a slide skeleton and a script that rebuilds the report tables from the saved evidence and checks their hashes without retraining anything. The main conclusion is the plain one, that on this dataset a matched recent sample offered no reliable advantage over a matched slice of history, so there's no case for discarding older applications just because the inputs drift. Boosted trees ranked better than logistic regression at a fixed queue, engineered features mattered most for the linear model, and weighting, ranking and thresholds had to be read together."
+        },
+        {
+          "type": "text",
+          "content": "Month 7 was spent on the first study, so everything after that, the blend's 15 extra frauds included, is exploratory, and a model that happened to do better on it doesn't replace the one chosen on development data. The evidence also comes from one synthetic variant, eight coarse months and an assumption that last month's labels are always available in time. Age and other sensitive fields stayed in as predictors without a fairness audit, so none of this is a recommendation for a real review system. Checking any of it properly would take a genuinely new period of data, along with delayed labels, realistic review costs and a look at who gets flagged."
         }
-      ],
-      "navTitle": "Holdout limits"
+      ]
     }
   ],
   "cover": "/images/projects/banners/bank-account-fraud.webp",
-  "coverAlt": "Fraud prevalence in development months 0–6 from the first BAF study; the held-out month is excluded."
+  "coverAlt": "Eight stacked ridgelines in off-white on deep green, one per month of bank account applications, tracing how the number of recent applications shifts: the peaks drift from right to left over the months, ending in a narrow spike in the final month."
 };
 
 export default project;

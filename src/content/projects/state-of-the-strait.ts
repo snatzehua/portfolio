@@ -25,7 +25,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "This gave me the idea on testing whether free satellite imagery could give an independent view of ship activity through the Strait of Hormuz, where AIS-based tracking depends on the signals ships transmit."
+          "content": "That gave me the idea of testing whether free satellite imagery could give an independent view of ship activity through the Strait of Hormuz, where tracking through AIS depends on the signals the ships themselves transmit."
         }
       ],
       "navTitle": "What I'm trying to do"
@@ -36,7 +36,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The Python scripts query the Planetary Computer STAC catalogue, make previews and extract candidate detections. The optical script also saves 80×80-pixel crops around up to six of the largest detections and enlarges them for viewing for comparison and manual validation."
+          "content": "I wrote Python scripts to query the Planetary Computer STAC catalogue, make previews and pull out candidate detections. The optical script also saves 80×80-pixel crops around up to six of the largest detections and enlarges them, so I could compare them side by side and check by eye what the detector had actually found."
         },
         {
           "type": "image",
@@ -52,7 +52,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Before looking for ships, the optical script uses Sentinel-2’s Scene Classification Layer (SCL) to exclude likely clouds and cloud shadows, and expands the excluded areas around their edges. The SCL isn't 100% accurate, and several small clouds still reached the detector, which picked them up because they were bright against the surrounding water and shows the need for better detection rules or models."
+          "content": "Before looking for ships, the optical script uses Sentinel-2’s Scene Classification Layer (SCL) to exclude likely clouds and cloud shadows, and expands the excluded areas around their edges. The SCL isn't 100% accurate though, and several small clouds still made it through to the detector, which happily picked them up because they were bright against the water around them. I clearly needed better detection rules or a proper model."
         },
         {
           "type": "image",
@@ -62,7 +62,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The fourth and fifth cutouts show ships, while the others show clouds. Shape, wakes and the colour offset between optical bands offered possible ways to distinguish them, but there was no implemented second-stage classifier to make that distinction automatically, so the initial bright-object count was still too crude to use as a traffic series."
+          "content": "Only the fourth and fifth cutouts are ships; the rest are clouds. Shape, wakes and the colour offset between optical bands all looked like possible ways to tell them apart, but I hadn't built a second-stage classifier to do that automatically, so counting bright objects was still too crude to use as a traffic series."
         }
       ],
       "navTitle": "Cloud false positives"
@@ -73,11 +73,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Unfortunately the Strait of Hormuz didn't have a lot of shipping traffic during this period as one would expect, which posed a problem for our research problem. I considered using PortWatch as an additional means to track ship positions to compare with our sparse data, but PortWatch was rate-limiting our requests, and its reliance on AIS raised another issue. Missing transmissions and interference around Hormuz meant I couldn’t simply treat the reported traffic as a complete record. "
+          "content": "Unfortunately, the Strait of Hormuz didn't have a lot of shipping traffic during this period, as you'd probably expect, which left me with very little to count. I considered using PortWatch to track ship positions and compare them with my sparse detections, but PortWatch kept rate-limiting my requests, and its reliance on AIS raised another issue. Missing transmissions and interference around Hormuz meant I couldn’t simply treat the reported traffic as a complete record."
         },
         {
           "type": "text",
-          "content": "I shifted to Singapore’s anchorages to work on the narrower, simpler problem of ship detection and to test the limits of free satellite data in a far simpler context. The charted boundaries gave me defined areas where I could compare radar detections with manual counts before testing whether those counts were useful for predicting bunker fuel sales."
+          "content": "So I moved to Singapore’s anchorages, which gave me a narrower, simpler ship-detection problem and a fairer test of what free satellite data could do. The charted boundaries gave me defined areas where I could compare radar detections with manual counts, before testing whether those counts were any use for predicting bunker fuel sales."
         }
       ]
     },
@@ -87,7 +87,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The satellite view below puts the Singapore study in context. Ships are visible off the southern and eastern coast, around the port and its anchorages. These are the waters I focused on for the counting exercise, using radar imagery for the detections and this optical view to show the geography."
+          "content": "The satellite view below puts the Singapore study in context. Ships are visible off the southern and eastern coast, around the port and its anchorages, which are the waters I focused on for counting. The detections came from radar imagery; this optical view is just there to show the geography."
         },
         {
           "type": "image",
@@ -97,7 +97,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The counting areas came from MPA’s anchorage chartlet, whose PDF drawing outlines were converted into geographic coordinates and checked against the map’s coordinate ticks, the satellite coastline and the visible arrangement of anchored ships. I grouped the areas into bunkering, petroleum and general anchorages, with small-craft, quarantine and special-purpose zones excluded, and added a separate waiting-area box east of the port limits. Six chartlet boundaries needed reconstruction, and that eastern box was drawn manually, so the dashed outlines mark approximate areas rather than precise official boundaries."
+          "content": "I took the counting areas from MPA’s anchorage chartlet, converting its PDF drawing outlines into geographic coordinates and checking them against the map’s coordinate ticks, the satellite coastline and where anchored ships actually sat. I grouped them into bunkering, petroleum and general anchorages, left out the small-craft, quarantine and special-purpose zones, and added a separate waiting-area box east of the port limits. Six of the chartlet boundaries had to be reconstructed and I drew that eastern box by hand, so the dashed outlines mark approximate areas rather than precise official boundaries."
         },
         {
           "type": "image",
@@ -113,7 +113,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "For Singapore I used Sentinel-1 radar, which avoids the optical cloud problem but still needs to distinguish ships from the surrounding sea. The CFAR detector compares a bright candidate with a ring of nearby water, leaving a guard area around the candidate so the ship itself does not dominate that comparison. A fixed brightness threshold had been unreliable across different water backgrounds, while comparing locally gave the threshold a reference for each part of the scene."
+          "content": "For Singapore I used Sentinel-1 radar, which gets around the cloud problem but still has to separate ships from the sea around them. A fixed brightness threshold had been unreliable across different water backgrounds, so I used a CFAR detector instead. It compares each bright candidate with a ring of nearby water, leaving a guard area around the candidate so the ship itself doesn't dominate the comparison, which gives the threshold a local reference in each part of the scene."
         },
         {
           "type": "diagram",
@@ -140,7 +140,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "Looking at the outputs also exposed counting problems. A large tanker could appear as separate bright bow and stern pieces, so the detector grows connected bright pixels and the analysis merges detections within 150 metres. Land is masked with a buffer around the coast, and smaller radar fragments are kept out of the main count. Those changes address specific failure cases; they do not turn every remaining box into a verified ship."
+          "content": "Looking at the outputs turned up counting problems too. A large tanker could show up as separate bright bow and stern pieces, so the detector grows connected bright pixels and I merged detections within 150 metres of each other. Land is masked with a buffer around the coast, and smaller radar fragments are kept out of the main count. Each of those fixed a specific failure I'd seen, but none of them turns every remaining box into a verified ship."
         },
         {
           "type": "image",
@@ -150,7 +150,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The saved hand check covers ten zone crops on seven dates, with 113 ships counted by the detector and 113 by eye in total, and no crop differing by more than one. That is a useful initial check, but equal totals can hide misses and false positives, crowded nearshore scenes remain difficult to judge, and the large eastern waiting area was not hand-counted. It supports inspecting the measurement before using it, rather than claiming a general detection accuracy from a small sample."
+          "content": "The saved hand check covers ten zone crops on seven dates, with 113 ships counted by the detector and 113 by eye, and no crop differing by more than one. That was encouraging as a first look, although matching totals can hide misses and false positives cancelling each other out, the crowded nearshore scenes were hard to judge, and the large eastern waiting area wasn't hand-counted. It was enough to inspect the measurement before using it, not to claim a general detection accuracy from such a small sample."
         }
       ],
       "navTitle": "Detection pipeline"
@@ -161,7 +161,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The Singapore pipeline covers 830-plus radar passes, using a CFAR detector within anchorage boundaries derived from MPA’s chartlet. Coverage varied from two to nine passes a month, so we used average ships per pass to account for the differing frequencies (monthly sums would be inaccurate)."
+          "content": "The Singapore pipeline covers 830-plus radar passes, using the CFAR detector within the anchorage boundaries from MPA’s chartlet. Coverage varied from two to nine passes a month, so I used the average number of ships per pass (monthly sums would have rewarded months that happened to get more images)."
         },
         {
           "type": "image",
@@ -171,11 +171,11 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The prediction target was monthly bunker fuel sold, and the estimate was made after the month ended but before MPA’s assumed release date on the tenth of the following month. The original historical-sales model started from the previous month’s sales and used the same monthly change one year earlier; the satellite version added the current month’s change in average orbit-adjusted ships per pass. Both were refitted on earlier months only, and the comparison used the same 82 eligible months from January 2019 to September 2026, with gaps where the primary satellite feature was unavailable."
+          "content": "What I was trying to predict was monthly bunker fuel sold, with the estimate made after the month ended but before MPA’s assumed release date on the tenth of the following month. The original historical-sales model started from the previous month’s sales and used the same monthly change a year earlier, and the satellite version added the current month’s change in average orbit-adjusted ships per pass. I refitted both on earlier months only and compared them on the same 82 eligible months from January 2019 to September 2026, leaving gaps where the main satellite feature wasn't available."
         },
         {
           "type": "text",
-          "content": "The original combined model’s mean absolute percentage error was 4.70%, compared with 4.68% using historical sales alone, so adding the total ship count did not improve that test. A petroleum-anchorage subgroup looked better after comparing several groups, which made it a research lead rather than the original result. The sales labels are revised official figures, and the archived image dates do not recreate every piece of first-release information a live forecaster would have had."
+          "content": "The combined model’s mean absolute percentage error came out at 4.70%, against 4.68% from historical sales alone, so adding the total ship count didn't help. A petroleum-anchorage subgroup looked better once I'd compared several groups, but since I'd gone looking for it, I treated it as a lead rather than the result. The sales labels are also revised official figures, and the archived image dates can't recreate every piece of first-release information a live forecaster would have had."
         }
       ],
       "navTitle": "Singapore study"
@@ -186,7 +186,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "I also tested whether satellite counts could estimate monthly sales on their own. This model learns the relationship between ship counts and sales from earlier months, then uses the current month’s average orbit-adjusted ship count to estimate the sales level. It has no previous-month sales or seasonal sales input when making that estimate."
+          "content": "I also wanted to know whether the satellite counts could estimate monthly sales on their own. This model learns the relationship between ship counts and sales from earlier months, then uses the current month’s average orbit-adjusted ship count to estimate the sales level, with no previous-month or seasonal sales input to lean on."
         },
         {
           "type": "image",
@@ -196,11 +196,11 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The standalone model reached 6.69% MAPE on those same 82 months, while simply carrying the previous month’s sales forward gave 5.31%. Its estimates stayed near a typical sales level and missed both monthly spikes and the higher level of demand in the later years. Historical sales were training labels for this model, but previous sales were not an input when making its estimate, so it really did have to make do with the satellite count."
+          "content": "It reached 6.69% MAPE on those same 82 months, while simply carrying the previous month’s sales forward gave 5.31%. Its estimates hovered around a typical sales level and missed both the monthly spikes and the higher demand of the later years. Historical sales were its training labels, but previous sales weren't an input when it made an estimate, so it really did have to make do with the satellite count."
         },
         {
           "type": "text",
-          "content": "That result made the measurement mismatch worth looking at directly. The satellite feature is average occupancy at a few observation times, while bunker sales are fuel delivered across a whole month. The number of visits, how long ships stay, how much fuel each buys and activity outside the counted anchorages can all change without a proportional change in visible ships, although those mechanisms would need their own data before I could attribute the errors to them."
+          "content": "That made me look more closely at what each side was actually measuring. The satellite feature is average occupancy at a few moments in the month, while bunker sales are fuel delivered across the whole month. The number of visits, how long ships stay, how much fuel each one buys and activity outside the anchorages I counted could all change without a matching change in visible ships, although I'd need data on each of those before blaming the errors on them."
         }
       ]
     },
@@ -210,7 +210,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "There were stretches where counts and sales looked promising together, so I compared monthly percentage changes and checked whether the relationship depended on the time window or a delay between the two series. The same-month change correlation was −0.09 across the 82 evaluation months, and both moved in the same direction in 45.1% of them. Dividing sales by the days in each month reduced the variance of sales changes by about 42.5%, but the correlation with count changes was still only +0.03, so calendar duration explained part of the sales variation without revealing a strong positive link to the counts."
+          "content": "There were stretches where counts and sales looked promising together, so I compared monthly percentage changes and checked whether the relationship depended on the time window or on a delay between the two. The same-month correlation of changes was −0.09 across the 82 evaluation months, and both moved in the same direction in only 45.1% of them. Dividing sales by the number of days in each month cut the variance of sales changes by about 42.5%, but the correlation with count changes only reached +0.03, so the calendar explained part of the sales swings without uncovering much of a link to the counts."
         },
         {
           "type": "image",
@@ -220,7 +220,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The relationship did change over time. The trailing 12-month correlation reached +0.53 in February 2021, but fell to −0.69 in October 2022. The 24-month check also changed sign. There were periods of positive co-movement, though the pattern was unstable rather than a consistently positive link."
+          "content": "The relationship did shift over time. The trailing 12-month correlation reached +0.53 in February 2021, then fell to −0.69 by October 2022, and the 24-month version changed sign as well. There were periods where the two moved together, just nothing stable enough to call a consistent positive link."
         },
         {
           "type": "image",
@@ -230,7 +230,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "I also compared ship-count changes with sales changes up to three months earlier and later. When ships led sales by one month, the correlation was weakly positive at +0.15; leads of two and three months were near zero. Using the same 52 observations at every offset left the one-month lead small at +0.13. These are exploratory checks on data already examined, rather than evidence that a revised model would forecast better."
+          "content": "I also lined up ship-count changes against sales changes up to three months earlier and later. With ships leading sales by one month, the correlation was weakly positive at +0.15, and leads of two and three months were close to zero. Holding the same 52 observations at every offset left the one-month lead at a small +0.13. I'd been over this data plenty by then, so I took these as exploratory rather than a reason to expect a revised model to forecast better."
         },
         {
           "type": "image",
@@ -246,15 +246,15 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "In February 2022, fuel sales fell 13% while our ship count increased. January had 31 days and February had 28, so even with the same daily fuel sales, February’s monthly total would be about 9.7% lower. After accounting for the number of days, daily sales fell only 3.6%. [Argus also reported](https://www.argusmedia.com/en/news-and-insights/latest-market-news/2311359-singapore-bunker-sales-in-february-fall) that other Asian ports were offering more competitive prices, so there were reasons for fuel purchases to change even if ships were still present in Singapore."
+          "content": "In February 2022, fuel sales fell 13% while my ship count went up. Part of that is just the calendar: January had 31 days and February had 28, so even with identical daily sales, February’s total would be about 9.7% lower. After accounting for the days, daily sales fell only 3.6%. [Argus also reported](https://www.argusmedia.com/en/news-and-insights/latest-market-news/2311359-singapore-bunker-sales-in-february-fall) that other Asian ports were offering more competitive prices, so there were reasons for fuel purchases to change even with the ships still sitting in Singapore."
         },
         {
           "type": "text",
-          "content": "December 2023 exposed a different limitation. Sales increased about 18% while our count fell, and the [EIA linked the higher demand around this period](https://www.eia.gov/TodayinEnergy/detail.php?id=62224) to longer voyages avoiding the Red Sea. That gives us a plausible reason for the two series to diverge: ships could buy more fuel per visit without more ships appearing in an image. We hadn’t measured purchases per ship, so we couldn’t test that explanation directly, and counting the ships more accurately would not necessarily have supplied the missing information."
+          "content": "December 2023 showed a different limitation. Sales rose about 18% while the count fell, and the [EIA linked the higher demand around this period](https://www.eia.gov/TodayinEnergy/detail.php?id=62224) to longer voyages avoiding the Red Sea. That's a plausible reason for the two to drift apart, since ships could buy more fuel per visit without more of them turning up in an image. I hadn't measured purchases per ship, so I couldn't test that directly, and counting the ships more accurately wouldn't necessarily have filled that gap."
         },
         {
           "type": "text",
-          "content": "The largest miss came in December 2025, when the satellite-only estimate was 24% too low. Sales rose sharply while the count barely changed, and we haven’t established what drove that increase. One possibility is precautionary fuel buying amid renewed threats of conflict with Iran, although the [29 December warning](https://theprint.in/world/trump-meets-netanyahu-on-gaza-ceasefire-floats-support-for-another-iran-strike/2814694/) came late in the month and we haven’t established a link to purchases. The result shows where the count failed to capture demand, but explaining the spike would require information about the vessels, their fuel purchases and the market conditions that month."
+          "content": "The largest miss came in December 2025, when the satellite-only estimate was 24% too low. Sales rose sharply while the count barely moved, and I still don't know what drove it. One possibility is precautionary fuel buying amid renewed threats of conflict with Iran, although the [29 December warning](https://theprint.in/world/trump-meets-netanyahu-on-gaza-ceasefire-floats-support-for-another-iran-strike/2814694/) came late in the month and I haven't established any link to purchases. It shows where the count failed to capture demand, but explaining the spike would take information about the vessels, their fuel purchases and the market that month."
         }
       ]
     },
@@ -264,11 +264,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "I then tested a fixed group of repairs against the problems the diagnostics had exposed. Sales were converted to tonnes per day and reconstructed using the known length of the target month, and the history models were given the previous month’s sales growth alongside the seasonal change. I compared expanding history with a trailing five-year window, then tried current counts, counts one month earlier, a three-month count average, petroleum-anchorage counts and a radar size proxy. The last proxy gives larger retained radar footprints more weight, but it measures bright radar response rather than actual hull area or fuel capacity."
+          "content": "Next I tried a fixed set of repairs aimed at the problems those checks had turned up. I converted sales to tonnes per day and rebuilt the monthly figure from the known length of the target month, and gave the history models the previous month’s sales growth alongside the seasonal change. I compared an expanding history with a trailing five-year window, then tried current counts, counts from a month earlier, a three-month count average, petroleum-anchorage counts and a radar size proxy. That last one gives larger retained radar footprints more weight, but it's measuring bright radar response rather than actual hull area or fuel capacity."
         },
         {
           "type": "text",
-          "content": "The biggest improvement came from the forecasting setup. MAPE fell from the original history model’s 4.68% to 4.14% with daily-sales seasonal modelling, and to 3.90% when previous-month growth was also included. Shortening the history alone did not improve the daily seasonal model, and the five-year version with previous growth reached 3.94%, slightly behind the expanding version. That matters because an improved model containing satellite data would otherwise make it easy to credit the images for gains that came from the baseline."
+          "content": "The biggest improvement came from the forecasting setup rather than the images. MAPE fell from the original history model’s 4.68% to 4.14% with daily-sales seasonal modelling, and to 3.90% once previous-month growth was included. Shortening the history on its own didn't help the daily seasonal model, and the five-year version with previous growth reached 3.94%, just behind the expanding version. That mattered, because otherwise it would have been easy to credit the satellite data for gains that really came from a better baseline."
         },
         {
           "type": "image",
@@ -278,7 +278,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "For each satellite addition I also fitted a history-only control on exactly the same earlier months, because missing satellite observations can otherwise change the training sample as well as the inputs. Total counts gave 3.94% MAPE against their matched control’s 3.91%, so they still did not help. Petroleum counts reached 3.74% against a 3.93% control, an improvement of about 0.19 percentage points, while smoothing and size weighting gave much smaller changes. The lagged-count candidate needed four history-only fallbacks when its input was missing, and every evaluation month remained in the comparison."
+          "content": "For each satellite addition I also fitted a history-only control on exactly the same earlier months, since missing satellite observations can change the training sample as well as the inputs. Total counts gave 3.94% MAPE against their control’s 3.91%, so they still didn't help. Petroleum counts reached 3.74% against a 3.93% control, about 0.19 percentage points better, while smoothing and size weighting made much smaller differences. The lagged-count candidate needed four history-only fallbacks where its input was missing, and every evaluation month stayed in the comparison."
         },
         {
           "type": "image",
@@ -288,7 +288,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "A recalibrated standalone count model with calendar adjustment and a recent three-year training window improved on the first standalone attempt, but its 5.11% error was barely better than the matched recent-mean control’s 5.16% and remained worse than the revised history models. The petroleum result is the stronger lead, although the group had already been inspected and the error comparisons helped select it, so the apparent gain still needs evidence beyond these historical months."
+          "content": "A recalibrated standalone count model, with a calendar adjustment and a recent three-year training window, did better than my first standalone attempt, but its 5.11% error barely beat the matched recent-mean control’s 5.16% and was still worse than the revised history models. The petroleum result is the more interesting lead, although I'd already looked at that group and used these same error comparisons to pick it, so the gain still needs evidence from months I haven't seen yet."
         }
       ]
     },
@@ -298,11 +298,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Before retrieving October 2026’s official sales figure, I froze predictions from the revised models using the existing September sales history and October satellite inputs. The retrieved figure was 5.315 million tonnes, and the revised expanding-history model estimated 4.850 million, an 8.75% underestimate, compared with 10.50% for the original history model and 21.45% for the original satellite-only model."
+          "content": "Before retrieving October 2026’s official sales figure, I froze predictions from the revised models using the September sales history and October satellite inputs. The figure came in at 5.315 million tonnes. The revised expanding-history model had estimated 4.850 million, an 8.75% underestimate, against 10.50% for the original history model and 21.45% for the original satellite-only model."
         },
         {
           "type": "text",
-          "content": "The petroleum candidate estimated 4.831 million tonnes, missing by 9.10%, while its matched history control missed by 8.79%. This single additional historical month is too small to validate a model, but it is a useful check against the temptation to stop at the best development score: the better baseline carried over in that month, and the selected satellite addition did not."
+          "content": "The petroleum candidate estimated 4.831 million tonnes, missing by 9.10%, while its matched history control missed by 8.79%. One extra month is far too little to validate anything, but it was a useful check on the temptation to stop at the best development score: the better baseline held up that month, and the satellite addition I'd picked didn't."
         }
       ]
     },
@@ -312,11 +312,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "There are two directions I would pursue from here, because the weak relationship could reflect both what the images miss and what a ship count leaves out about fuel demand. More frequent observations could help estimate arrivals, departures, turnover and time spent at anchor, while higher-resolution imagery could improve detection and support estimates of vessel size. Linking those observations to AIS records or vessel registries could also help distinguish ship types and capacities, so the feature could describe the activity taking place rather than just how many bright objects were present."
+          "content": "From here there are two directions I'd take, because the weak relationship could come both from what the images miss and from what a ship count leaves out about fuel demand. More frequent observations could help estimate arrivals, departures, turnover and time at anchor, and higher-resolution imagery could improve detection and give some idea of vessel size. Linking those observations to AIS records or vessel registries could also separate ship types and capacities, so the feature would describe what was actually happening rather than just how many bright objects there were."
         },
         {
           "type": "text",
-          "content": "That would still need validation against independently identified ships, and even a correctly identified vessel’s capacity would not tell me how much fuel it purchased on that visit. Fuel deliveries would usually need transaction or operational records, while a useful estimate of turnover would need observations frequent enough to distinguish ships arriving and leaving between images. These are proposed measurement improvements; the limited hand checks so far do not establish that inaccurate detection caused the forecasting errors."
+          "content": "All of that would still need checking against independently identified ships, and even knowing a vessel’s capacity wouldn't tell me how much fuel it bought on that visit. Fuel deliveries would usually need transaction or operational records, and a useful turnover estimate would need images frequent enough to catch ships arriving and leaving in between. These are improvements I'd propose rather than ones I've tested, and my small hand checks don't show that detection errors caused the forecasting misses."
         }
       ]
     },
@@ -326,11 +326,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The other direction is to understand the bunkering process well enough to decide which observations should matter. A ship can be at anchor for reasons other than refuelling, and a fuel purchase depends on more than its presence: the voyage ahead, fuel remaining onboard, the quantity it can take, the services being arranged and the commercial choices around the stop could all be relevant. I would want to understand who makes that decision, whether onboard or through the owner, charterer or a purchasing team, and what information they use."
+          "content": "The other direction is understanding the bunkering trade well enough to know which observations should matter. A ship can sit at anchor for reasons that have nothing to do with refuelling, and a fuel purchase depends on more than just being there: the voyage ahead, fuel left onboard, how much it can take, what other services are being arranged and the commercial choices around the stop could all play a part. I'd want to understand who actually makes that decision, whether that's onboard or the owner, charterer or a purchasing team, and what information they go on."
         },
         {
           "type": "text",
-          "content": "Pricing would be part of that investigation, including whether Singapore is attractive relative to other refuelling ports, whether contracts affect where fuel is bought and how availability or delivery time changes the quantity ordered. Those mechanisms have not been measured in this study, so they are questions for domain research rather than explanations I can assign to every error. Better imagery would help describe the activity, and understanding the purchase decision would help choose which parts of that activity are worth using to predict fuel sales volume."
+          "content": "Pricing would be part of that, including whether Singapore is attractive compared with other refuelling ports, whether contracts tie down where fuel is bought, and how availability or delivery times change the quantity ordered. I haven't measured any of those, so for now they're questions for domain research rather than explanations I can pin on each error. Better imagery would describe the activity, and understanding the purchase decision would tell me which parts of that activity are worth using to predict fuel sales."
         }
       ]
     },
@@ -340,18 +340,18 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The useful outcome so far is a better specified prediction problem and a stronger historical baseline, alongside a narrower satellite hypothesis. The count still covers only a few snapshots each month and only selected anchorages, the radar size proxy is not measured vessel capacity, and the historical tests use revised official sales. There is no demonstrated general satellite advantage or validated explanation for every demand spike."
+          "content": "What I have so far is a better-specified prediction problem, a stronger historical baseline and a narrower satellite hypothesis. The count still covers only a few snapshots a month and only selected anchorages, the radar size proxy isn't measured vessel capacity, and the historical tests use revised official sales, so I can't claim a general satellite advantage or explain every demand spike."
         },
         {
           "type": "text",
-          "content": "The next check is to freeze the revised expanding-history model, the five-year matched history control and its petroleum-count addition, then collect a consecutive run of new months without changing the features after seeing each result. The plan records the first retrieved official figure and the image cutoff for each issue, keeps misses visible and compares the paired errors over the full sequence. More hand-labelled detections and data on vessel size, turnover and actual fuel purchases would address different parts of the measurement problem, but adding them would need a separate declared experiment."
+          "content": "The next step is to freeze the revised expanding-history model, the five-year matched history control and its petroleum-count addition, then collect a run of new months without touching the features after each result. For each month I'd record the first official figure retrieved and the image cutoff, keep the misses visible and compare the paired errors across the whole run. More hand-labelled detections and data on vessel size, turnover and actual fuel purchases would each tackle a different part of the measurement problem, but adding them would be a separate experiment, declared up front."
         }
       ],
       "navTitle": "Limitations"
     }
   ],
   "cover": "/images/projects/banners/state-of-the-strait.webp",
-  "coverAlt": "Full-width crop of the saved Sentinel-2 Hormuz image from 24 October 2026, including visible cloud cover. Modified Copernicus Sentinel data via Microsoft Planetary Computer."
+  "coverAlt": "Singapore’s southern anchorages split diagonally: Sentinel-2 optical imagery with haze and cloud on the left, Sentinel-1 radar on the right where anchored ships show as bright points. Contains modified Copernicus Sentinel data (2026)."
 };
 
 export default project;

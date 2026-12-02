@@ -6,7 +6,7 @@ export function writingExcerpt(entry: Pick<WritingEntry, "body" | "sections">): 
     .flatMap(section => section.blocks)
     .find(block => block.type === "text")?.content || "";
   return opening
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }

@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Local review screenshots, audit snapshots and temporary release records
 /output/
+
+# Draft copies of the cover generator used while redesigning a recipe
+/scripts/cover-draft-*.mjs

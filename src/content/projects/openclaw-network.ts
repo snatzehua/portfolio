@@ -14,41 +14,46 @@ const project: Project = {
     "Automation"
   ],
   "cover": "/images/projects/banners/openclaw-network-mapping.webp",
-  "coverAlt": "Conceptual connected-note graph for the OpenClaw exploration; illustrative nodes, not real contacts or implemented usage.",
+  "coverAlt": "An illustrative cover: a faceted surface of dark blue-black volcanic glass, a nod to Obsidian, with sixteen softly glowing points joined by fine green threads, like people connected across a set of notes.",
   "outcome": "The work reached early implementation and testing, with review of automated note changes as the main design concern.",
   "sections": [
     {
       "id": "problem",
-      "title": "Remembering the context around a person",
+      "title": "More than a contact card",
       "blocks": [
         {
           "type": "text",
-          "content": "I meet people while travelling and learning from others in the industry, and I wanted to keep more of the context around those conversations: where we met, what we discussed and how it connects to other people or ideas."
+          "content": "I meet a fair few people while travelling and through people in the industry I've been learning from, and the bit I kept wanting to hold onto wasn't really their contact details so much as the context around them, like where we met, what we ended up talking about and how that connects to someone else I know or an idea I'd been thinking about. A contact list is fine for the first part, but it doesn't have much room for the rest."
+        },
+        {
+          "type": "text",
+          "content": "[missing motive] Add the moment or conversation that made this feel worth building, if there was one, since the other write-ups open from that kind of lived experience and this one currently starts from a general need."
         }
-      ],
-      "navTitle": "Motivation"
+      ]
     },
     {
       "id": "approach",
-      "title": "Why I looked at Obsidian",
+      "title": "A vault, not a form",
       "blocks": [
         {
           "type": "text",
-          "content": "Obsidian gives those notes room to connect without putting every relationship into a fixed contact form. Exploring OpenClaw and an Obsidian plugin led me to look at whether some of the upkeep could be automated while keeping that flexibility."
+          "content": "Obsidian made sense as the home for it because notes can link to each other freely, so a person, a conversation and a topic can all point at one another without me having to squeeze every relationship into the fields of a fixed contact form. The catch is that all of that linking is upkeep, and playing around with OpenClaw and an Obsidian plugin got me looking at whether some of it could be automated while keeping the notes as loose as they were."
+        },
+        {
+          "type": "text",
+          "content": "[missing decision rationale] Explain what OpenClaw was actually doing in the workflow (reading notes, proposing links, writing changes) and why it and the plugin were chosen over doing the linking by hand or using an existing personal CRM, since that choice is what shapes the rest of the project."
         }
-      ],
-      "navTitle": "Obsidian approach"
+      ]
     },
     {
       "id": "tradeoffs",
-      "title": "Keeping control of the changes",
+      "title": "Review before rewrite",
       "blocks": [
         {
           "type": "text",
-          "content": "The concern is what an automated change does to the original context. A suggested connection needs to be understandable and reviewable before it changes the notes, because an incorrect link or rewritten detail could make the notebook less useful."
+          "content": "The part I was most wary of was what an automated change does to the original context. A notebook like this is only useful if I can trust what's in it, so a suggested connection had to be something I could understand and check before it touched the notes, because one wrong link or a quietly rewritten detail from a conversation would make the whole thing less useful than having no automation at all."
         }
-      ],
-      "navTitle": "Review controls"
+      ]
     },
     {
       "id": "progress",
@@ -56,25 +61,21 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The work reached early implementation and testing. The project is now archived; the idea being explored was whether the workflow could make connections easier to maintain while keeping the original conversation context intact."
+          "content": "The work got as far as early implementation and testing before I archived it, so I can't say much yet about whether the workflow actually made connections easier to maintain while keeping the original conversation context intact, which was the whole point of trying it."
         },
         {
           "type": "text",
           "content": "[missing implementation context] Add the implemented OpenClaw or Obsidian workflow, how notes and proposed links were represented, and which steps were actually tested. That is needed before this exploration can have a technical account comparable with the other project pages."
-        }
-      ],
-      "navTitle": "Project status"
-    },
-    {
-      "id": "next-steps",
-      "title": "A small workflow to test",
-      "blocks": [
+        },
         {
           "type": "text",
-          "content": "A small workflow, with each proposed change inspected, would give a way to check whether the resulting connections are useful before deciding which other parts of the upkeep are worth automating."
+          "content": "[missing reason for stopping] Say why the project was archived (time, results from testing, the review problem, or something else), so the page reports how it ended rather than only that it did."
+        },
+        {
+          "type": "text",
+          "content": "If it does get picked up again, the sensible place to start would be a small workflow where every proposed change gets inspected before it lands, which would at least show whether the connections it finds are worth having before automating any more of the upkeep."
         }
-      ],
-      "navTitle": "Possible next step"
+      ]
     }
   ]
 };

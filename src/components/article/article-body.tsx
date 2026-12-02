@@ -7,7 +7,7 @@ import TechnicalDiagram from "./technical-diagram";
 import DiagramViewer from "./diagram-viewer";
 
 export function RichText({ text }: { text: string }) {
-  const tokens = /\$([^$]+)\$|\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+  const tokens = /\$([^$]+)\$|\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g;
   const parts: React.ReactNode[] = [];
   let position = 0;
   for (const match of text.matchAll(tokens)) {
@@ -15,7 +15,10 @@ export function RichText({ text }: { text: string }) {
     if (match[1]) {
       parts.push(<span key={match.index} dangerouslySetInnerHTML={{ __html: katex.renderToString(match[1], { throwOnError: false, displayMode: false }) }} />);
     } else {
-      parts.push(<a key={match.index} href={match[3]} target="_blank" rel="noopener noreferrer">{match[2]}</a>);
+      // Site paths ([text](/projects/slug)) stay in the same tab; external links open a new one.
+      parts.push(match[3].startsWith("/")
+        ? <a key={match.index} href={match[3]}>{match[2]}</a>
+        : <a key={match.index} href={match[3]} target="_blank" rel="noopener noreferrer">{match[2]}</a>);
     }
     position = match.index + match[0].length;
   }

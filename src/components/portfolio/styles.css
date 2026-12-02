@@ -55,11 +55,8 @@
 .text-link:hover { text-decoration: underline; }
 .selected-project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .project-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; min-width: 0; }
-.project-cover { position: relative; aspect-ratio: 8 / 3; border-radius: 5px; overflow: hidden; background: #e7e7df; }
+.project-cover { position: relative; aspect-ratio: 1.6; border-radius: 5px; overflow: hidden; background: #e7e7df; }
 .project-cover-image { object-fit: cover; transition: transform .25s ease; }
-.project-cover-contain { background: #090b13; }
-.project-cover-contain .project-cover-image, #project-room .project-cover-image { object-fit: contain; }
-#project-room .project-cover { background: white; }
 .project-card:is(:hover, :focus-visible) .project-cover-image { transform: scale(1.025); }
 .project-card:is(:hover, :focus-visible) :is(h2, h3) { color: var(--accent); }
 .project-card-content { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding-top: 18px; }
@@ -67,14 +64,10 @@
 .project-card-content > p { font-size: 14px; line-height: 1.75; color: var(--muted); }
 .card-action { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--accent); font-weight: 550; margin-top: auto; padding-top: 18px; }
 :is(.project-card, .writing-card, .writing-preview):is(:hover, :focus-visible) .card-action { text-decoration: underline; }
-.project-card-featured .project-cover { aspect-ratio: 1.6; }
-.project-card-featured { position: relative; isolation: isolate; }
-.project-card-featured::before { content: ""; position: absolute; z-index: -1; inset: -12px; border: 1px solid #8a604961; border-radius: 7px; background: #8a60490a; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
-.project-card-featured[data-highlighted]::before { opacity: 1; }
-.project-card-featured[data-highlighted] h3 { color: #8a6049; }
-.project-card-text { justify-content: center; padding: 28px 0 28px 4px; }
-.project-card-text .project-card-content { flex: 0; }
-.project-card-text h3 { max-width: 250px; }
+.project-card { position: relative; isolation: isolate; }
+.project-card::before { content: ""; position: absolute; z-index: -1; inset: -12px; border: 1px solid #8a604961; border-radius: 7px; background: #8a60490a; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.project-card[data-highlighted]::before { opacity: 1; }
+.project-card[data-highlighted] :is(h2, h3) { color: #8a6049; }
 .home-lifestyle { position: relative; padding-top: 38px; margin-bottom: 48px; border-top: 1px solid var(--line); }
 .lifestyle-banner { display: block; position: relative; min-height: 270px; border-radius: 5px; overflow: hidden; color: #fff; text-decoration: none; isolation: isolate; }
 .lifestyle-banner > img { object-fit: cover; }
@@ -120,7 +113,7 @@
   gap: clamp(28px, 6vw, 88px);
   align-items: start;
 }
-.writing-group + .writing-group { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(24px, 4vw, 58px); }
+.writing-side { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(24px, 4vw, 58px); }
 .writing-group > h2 { margin: 0 0 26px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .writing-card { display: block; color: inherit; text-decoration: none; }
 .writing-card + .writing-card { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -129,13 +122,31 @@
 .writing-puzzle-name { font-size: 19px; font-weight: 550; line-height: 1.35; letter-spacing: -.025em; }
 .writing-card .writing-puzzle-edition { margin: 4px 0 0; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .writing-card:is(:hover, :focus-visible) :is(h3:not(.writing-puzzle-edition), .writing-puzzle-name) { color: var(--accent); }
+/* Extras (puzzles) sit at the top of the right column, separated from the Bookshelf by a fine rule with extra space. */
+.writing-extras { margin-bottom: 72px; padding-bottom: 72px; border-bottom: 1px solid var(--line); }
+.writing-extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px 48px; }
+.writing-extras-grid .writing-card + .writing-card { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Bookshelf: a compact list of external links with fine rules; whole rows are single links. */
+.bookshelf-list { list-style: none; margin: 0; padding: 0; }
+.bookshelf-group + .bookshelf-group { margin-top: 26px; }
+.bookshelf-group-title { margin: 0; padding-bottom: 2px; font-size: 13px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
+.bookshelf-list > li + li { border-top: 1px solid var(--line); }
+.bookshelf-row { display: flex; flex-direction: column; gap: 4px; padding-block: 14px; color: inherit; text-decoration: none; }
+.bookshelf-row-title { font-size: 16px; font-weight: 550; line-height: 1.4; letter-spacing: -.01em; transition: color .18s; overflow-wrap: anywhere; }
+.bookshelf-row-title > span[aria-hidden] { color: var(--muted); font-weight: 400; transition: color .18s; }
+.bookshelf-row:is(:hover, :focus-visible) .bookshelf-row-title, .bookshelf-row:is(:hover, :focus-visible) .bookshelf-row-title > span[aria-hidden] { color: var(--accent); }
+.bookshelf-row:hover .bookshelf-row-title { text-decoration: underline; text-decoration-thickness: 1px; }
+.bookshelf-row-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.bookshelf-row-type { color: var(--accent); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; line-height: 19.5px; }
+.bookshelf-empty { color: var(--muted); font-size: 14px; line-height: 1.7; }
 @media (max-width: 720px) {
   .writing-columns { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .writing-group + .writing-group { border-inline-start: 0; padding-inline-start: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .writing-side { border-inline-start: 0; padding-inline-start: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+  .writing-extras { margin-bottom: 48px; padding-bottom: 48px; }
 }
 
 /* Background */
-.timeline-page { max-width: 900px; margin: 0 auto; }
+/* Section index pages share the 1120px .portfolio-main column so headings stay put between views. */
 .timeline-subsection + .timeline-subsection { margin-top: 52px; }
 .timeline-subsection-heading { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .timeline-subsection-heading h2 { font-size: 25px; font-weight: 600; letter-spacing: -.035em; }
@@ -154,7 +165,6 @@
 .timeline-entry ul { list-style: disc; padding-left: 18px; margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
 
 /* Lifestyle and original polaroids */
-.lifestyle-page { max-width: 900px; margin: 0 auto; }
 .lifestyle-page > .section-heading h1 { margin-top: 0; }
 .lifestyle-section { border-top: 1px solid var(--line); padding-top: 32px; margin-top: 48px; }
 .lifestyle-section-heading { margin-bottom: 24px; }
@@ -220,6 +230,9 @@
 .article-footer > a:last-child { font-size: 13px; color: var(--accent); }
 .article-hero { margin: 0 0 40px; }
 .article-hero img { width: 100%; height: auto; border-radius: 5px; }
+/* Column hero: every project cover cropped to the card's 1.6:1 shape, directly above the body text (1 December 2026). */
+.article-hero-column { position: relative; aspect-ratio: 1.6; max-width: 760px; margin: 0 auto 40px; overflow: hidden; border-radius: 5px; }
+.article-hero-column img { object-fit: cover; border-radius: 0; }
 .article-hero figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; }
 .not-found p { color: var(--muted); margin-bottom: 24px; }
 :is(section[id], article[id]) { scroll-margin-top: 28px; }
@@ -228,9 +241,6 @@
   .site-header, .portfolio-main, .portfolio-footer { width: calc(100% - 48px); }
   .site-navigation { gap: 22px; }
   .selected-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; }
-  .project-card-text { grid-column: 1 / -1; padding: 24px 0 0; border-top: 1px solid var(--line); }
-  .project-card-text .project-card-content { width: 100%; }
-  .project-card-text h3 { max-width: none; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-notes { gap: 32px; }
   .home-polaroids { right: 20px; top: 90px; gap: 0; }
@@ -259,7 +269,6 @@
   .selected-project-grid, .project-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .project-card-content { padding-top: 14px; }
   .project-card :is(h2, h3) { font-size: 22px; }
-  .project-card-text { padding-top: 24px; }
   .home-lifestyle { padding-top: 30px; margin-bottom: 36px; }
   .lifestyle-banner, .lifestyle-banner-copy { min-height: 280px; }
   .lifestyle-banner-copy { max-width: 100%; padding: 28px; justify-content: flex-start; }
@@ -327,6 +336,8 @@
 .project-filters button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
 .project-filters button[aria-pressed="true"]::after { content: ""; position: absolute; height: 2px; background: var(--accent); left: 0; right: 0; bottom: -1px; }
 .project-collection + .project-collection { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+/* Section page titles (Projects, Writing, Background, Lifestyle) use the site green (author's request, 1 December 2026); article titles stay charcoal. */
+.section-title { color: var(--accent); }
 .project-collection-title { font-size: 26px; font-weight: 600; line-height: 1.3; letter-spacing: -.035em; margin-bottom: 28px; }
 @media (max-width: 600px) {
   .project-filters { column-gap: 20px; margin-bottom: 28px; }
