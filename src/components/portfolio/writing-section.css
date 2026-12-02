@@ -17,7 +17,7 @@
 .writing-section-side h3 { font-size: 28px; margin-bottom: 12px; }
 .writing-section-side :is(article, .writing-preview) > p:not(.writing-idea-meta) { color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 8px; }
 .writing-preview { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; color: inherit; text-decoration: none; }
-.writing-preview h3 { transition: color .18s; }
+.writing-preview h3 { transition: color var(--motion-fast, 160ms); }
 .writing-preview:is(:hover, :focus-visible) h3 { color: var(--accent); }
 .writing-section-puzzles { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; padding-block: 24px; border-block: 1px solid var(--line); margin-top: 32px; font-size: 15px; }
 .writing-section-puzzles p { color: var(--ink); }
@@ -130,7 +130,7 @@
 .drawn-shelf-books { display: flex; align-items: flex-end; gap: 2px; min-height: 204px; margin: 0; padding: 0 18px 0 8px; list-style: none; background: linear-gradient(180deg, #0000 62%, #272b280c); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .drawn-shelf-books > li { display: flex; align-items: flex-end; flex: none; }
 .drawn-shelf-plank { height: 12px; border-radius: 1px 1px 3px 3px; background: linear-gradient(180deg, #ebe5d8 0 3px, #ddd4c2 3px, #d1c7b3); box-shadow: inset 0 1px 0 #fff9, 0 10px 12px -8px #272b2866; }
-.shelf-item { position: relative; display: flex; justify-content: center; width: var(--item-w); height: var(--item-h); background-color: var(--item-bg); color: #f7f5ef; text-decoration: none; transform-origin: bottom center; transition: transform .25s ease, filter .25s ease; outline-offset: 3px; }
+.shelf-item { position: relative; display: flex; justify-content: center; width: var(--item-w); height: var(--item-h); background-color: var(--item-bg); color: #f7f5ef; text-decoration: none; transform-origin: bottom center; transition: transform var(--motion-base, 220ms) var(--motion-ease, ease), filter var(--motion-base, 220ms) var(--motion-ease, ease); outline-offset: 3px; }
 .shelf-item-label { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; height: 100%; min-height: 0; overflow: hidden; }
 /* English spines read top to bottom. */
 .shelf-item-title, .shelf-item-source { writing-mode: vertical-rl; text-orientation: sideways; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; }

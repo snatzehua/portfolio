@@ -13,9 +13,8 @@ const nextConfig: NextConfig = {
       { source: "/writing/what-would-we-still-want-to-make", destination: "/writing/amodeis-experience-machine", permanent: true },
     ];
   },
-  experimental: {
-    scrollRestoration: true,
-  }
+  // No experimental.scrollRestoration: it only affects the Pages Router. Back/forward uses the
+  // browser's native restoration and the home position comes from scroll-memory.tsx.
 };
 
 export default nextConfig;

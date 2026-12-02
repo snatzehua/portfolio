@@ -1,6 +1,6 @@
 # Portfolio backlog
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
 Purpose: make the portfolio easier to maintain and expand projects into case studies that show how decisions were made.
 
@@ -34,6 +34,7 @@ None.
 
 ## Done
 
+- 2026-12-02: Refined view transitions (branch `refine-transitions`). Page entrance is a 180ms near-crossfade (opacity .001→1, 4px rise, ease cubic-bezier(.22,.61,.36,1)) started from a layout effect via the Web Animations API, with no exit and no navigation delay; Projects, Writing, Background and Lifestyle keep their section header steady and fade only the content below it. URLs with a fragment fade opacity only, so native fragment scrolling lands exactly (the old `settleFragment` correction is gone). Removed `experimental.scrollRestoration` (Pages Router only); `scroll-memory.tsx` now restores the home position before the first paint. The header has one active underline that slides between tabs (framer-motion `layoutId`, 220ms; no slide with reduced motion) and a lighter hover underline. Phone menu, photo and diagram dialogs and the quick-nav chevron gained small `@starting-style` transitions; motion tokens (`--motion-fast`, `--motion-base`, `--motion-ease`) replace hard-coded hover timings. Deleted the unused `page-transition/` and `hero-overlay/` components. Verified with Playwright (tab navigation, fragment landing, home scroll restore on link and Back, reduced motion, phone menu, dialogs).
 - 2026-12-01: Homepage Bookshelf drawn as a shelf (`home-bookshelf.tsx`): up to 12 newest entries as book spines on a fine shelf rule, coloured by type from the site palette, sized deterministically from the URL, the last one leaning; hover/focus lifts a spine and shows its title, source and type below. Empty state is a bare shelf with bookends. Flat colour only, no wood texture.
 - 2026-12-01: Shelf made more realistic: each type is its own object (hardback book, paperback essay, binder-clipped paper stack, magazine article, home-taped video cassette, audio cassette podcast, ring-binder tool, tied scroll for other links) on a painted plank with an L bookend. The leaning item pivots on its bottom-right corner, so it rests on the plank instead of clipping it. The caption now reads as a personal note.
 - 2026-12-01: Removed the homepage shelf's "Bookshelf" heading and "Browse the shelf" link so it does not compete with the Writing heading; kept an accessible label. Empty shelf now keeps the full shelf height, so the plank does not move when the first entry is added.
