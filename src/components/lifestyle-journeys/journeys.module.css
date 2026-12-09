@@ -1,0 +1,235 @@
+/*
+ * Lifestyle journeys (development preview). Drawn objects follow the Bookshelf's language: lightly 3D,
+ * seen from just above, light from the front left (the forge deliberately lights from below).
+ * Scroll-linked choreography uses paused animations seeked by a per-element progress (--k), so scrolling
+ * back plays it in reverse. Every base style is the finished state: with reduced motion the global rule
+ * removes the animations and each scene simply shows itself complete.
+ */
+.page { --ease: cubic-bezier(.22, .61, .36, 1); }
+.masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: clamp(24px, 4vw, 48px); }
+.masthead > header { margin: 0; }
+
+.hang {
+  animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both;
+  animation-play-state: paused; animation-delay: calc(var(--k, 1) * -1s);
+}
+
+/* ---------- Scene frame ---------- */
+.journeys { position: relative; }
+.scene { --p: 1; --enter: 1; --leave: 0; position: relative; height: 320svh; }
+.scene + .scene { margin-top: -100svh; }
+.scene:last-of-type { height: 240svh; }
+.stage {
+  position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate;
+  width: var(--media-viewport-width, 100vw); margin-inline: calc((100% - var(--media-viewport-width, 100vw)) / 2);
+  box-shadow: 0 -24px 48px -12px #0005;
+}
+/* The scene being covered dims under the next card. */
+.stage::after { content: ""; position: absolute; inset: 0; z-index: 90; background: #000; opacity: calc(var(--leave) * .55); pointer-events: none; }
+
+.label { position: absolute; z-index: 30; max-width: min(30rem, 34vw); }
+.kicker { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.label h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(36px, 5.2vw, 74px); line-height: 1; letter-spacing: -.05em; text-wrap: balance; }
+.label p:not(.kicker) { margin: 16px 0 0; font-size: 15px; line-height: 1.55; opacity: .86; }
+
+.photo { position: relative; display: block; cursor: zoom-in; }
+.shot { position: relative; display: block; width: 100%; overflow: hidden; background: #0002; }
+.shot img { object-fit: cover; }
+.photo:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.polaroid { padding: 7% 7% 26%; background: #f8f5ec; box-shadow: 0 1px 2px #0003, 0 12px 22px -10px #0007; }
+
+/* ---------- Films live inside objects, never over a hero ---------- */
+.film { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #070808; cursor: pointer; overflow: hidden; color: inherit; }
+.filmPoster, .filmLoop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.filmPlay {
+  position: absolute; left: 14px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px 8px 11px; border-radius: 999px; background: #fffaf0eb; color: #1f2420;
+  font-size: 12px; font-weight: 650; letter-spacing: .02em; box-shadow: 0 4px 14px #0004;
+  transition: scale var(--motion-fast, .16s) var(--ease);
+}
+.film:is(:hover, :focus-visible) .filmPlay { scale: 1.06; }
+@container gallery-film (max-width: 120px) {
+  .filmPlay { left: 4px; bottom: 4px; width: 24px; height: 24px; justify-content: center; padding: 0; gap: 0; font-size: 0; }
+}
+.film:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.filmDialog { width: min(1100px, 95vw); }
+.filmPlayer { display: block; width: 100%; height: auto; max-height: 78dvh; margin: 12px auto 0; background: #000; }
+
+
+/* ---------- 03 Worst idea, Amsterdam → Rome (route-scene.tsx): two leg tickets and the seatback screen ---------- */
+.route {
+  /* No entrance: the tickets and seats are already in place when the chapter arrives (author request, 7 December 2026). */
+  --a: 1;
+}
+.route .stage {
+  color: #fff6df; perspective: 1200px;
+  background-color: #17302b;
+  background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px), radial-gradient(90% 70% at 30% 30%, #24463f, transparent);
+  background-size: 48px 48px, 48px 48px, 100% 100%;
+}
+.routeLabel { left: 6vw; top: 12svh; opacity: var(--a); }
+/* Two leg tickets in one grid cell, slightly overlapped: Amsterdam → Milano behind and higher, Milano → Roma in front,
+   lower right; the stubs stay attached. (--in, 1 now, would raise each in.) Text stays sharp: the tickets are only
+   rotated in 2D (no rotateX, no filter) and their offsets are rounded to whole pixels. */
+.ticketWrap { position: absolute; left: 6vw; bottom: 9svh; z-index: 20; display: grid; }
+.ticket {
+  grid-area: 1 / 1; display: flex; width: min(380px, 29vw); color: #28302c; border-radius: 7px;
+  box-shadow: 0 1px 2px #0003, 0 18px 22px -10px #000a;
+  rotate: calc(var(--tilt) + (1 - var(--in)) * -12deg);
+  translate: round(var(--dx), 1px) round(calc(var(--dy) + (1 - var(--in)) * 70svh), 1px);
+}
+.ticketFirst { --in: var(--a); --tilt: -7deg; --dx: 0%; --dy: -76%; }
+.ticketSecond { --in: 1; --tilt: -2deg; --dx: 24%; --dy: 0%; }
+.ticketMain { flex: 1; display: grid; gap: 10px; padding: 16px 18px; border-radius: 7px 0 0 7px; background: linear-gradient(#f6eedb, #efe4c9); }
+.ticketType { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55; }
+.ticketRoute { display: flex; align-items: baseline; gap: 10px; font-family: Georgia, serif; font-size: clamp(18px, 1.9vw, 26px); }
+.ticketRoute b { font-weight: 400; }
+.ticketRoute i { font-style: normal; color: #b3492f; }
+.ticketFields { display: flex; gap: 18px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #6b6a55; }
+.ticketFields b { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0; text-transform: none; color: #28302c; }
+.ticketStub {
+  display: grid; align-content: space-between; width: 92px; padding: 14px 12px; border-left: 2px dashed #b4a582;
+  border-radius: 0 7px 7px 0; background: linear-gradient(#f1e7cf, #e8dbbb); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55;
+}
+.barcode { height: 54px; background: repeating-linear-gradient(90deg, #28302c 0 2px, transparent 2px 4px, #28302c 4px 5px, transparent 5px 8px, #28302c 8px 11px, transparent 11px 13px); }
+/* The seatback screen that holds the film lives in seatback.tsx / seatback.module.css. */
+/* Two seats side by side, a little below centre (the screen sits just under the middle; the seats run off the bottom): the film on the left seat, the next seat's screen off and running out of frame. */
+.seatSpot {
+  --seat: min(48vw, 740px, 94svh);
+  position: absolute; left: 39.5vw; top: calc(55svh - var(--seat) * .5); z-index: 10; display: flex; gap: 2.2vw; /* screen centre ≈ 55% down */
+  translate: calc((1 - var(--a)) * 62vw) 0;
+}
+.seatSpot > div { flex: none; width: var(--seat); } /* div: outranks .seatback's own width */
+
+
+/* ---------- 01 Norway lives in norway.module.css; 02 Best Idea (Spain) in spain.module.css; 04 European favourites in europe.module.css; 05 Japan in japan.module.css ---------- */
+
+/* ---------- 06 The forge: prints on a wire, lit from below ---------- */
+.forge .stage {
+  color: #f1e6d6;
+  background-color: #1b1614;
+  background-image: linear-gradient(transparent 0 93%, #00000059 93%), linear-gradient(90deg, transparent 0 96%, #00000059 96%), radial-gradient(70% 60% at 30% 100%, #2b1d15, transparent);
+  background-size: 120px 46px, 120px 46px, 100% 100%;
+}
+.forge .stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(55% 45% at 26% 104%, #ff7a2a66, transparent 70%);
+  animation: glow 2.6s ease-in-out infinite alternate; animation-play-state: paused;
+}
+.forge[data-active] .stage::before, .forge[data-active] .embers span { animation-play-state: running; }
+@keyframes glow { from { opacity: .7; } to { opacity: 1; } }
+.embers span {
+  position: absolute; bottom: -8px; left: var(--x); z-index: 2; width: 3px; height: 3px; border-radius: 50%;
+  background: #ffc27a; box-shadow: 0 0 6px 2px #ff7a2a99; opacity: 0;
+  animation: rise var(--dur) linear var(--delay) infinite; animation-play-state: paused;
+}
+@keyframes rise { 0% { translate: 0 0; opacity: 0; } 12% { opacity: 1; } 100% { translate: var(--drift) -78svh; opacity: 0; } }
+.wire { position: absolute; left: 0; top: 10svh; z-index: 3; width: 100%; height: 14svh; }
+.wire path { fill: none; stroke: #8d7a64; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.prints { position: absolute; left: 0; right: 0; top: 10svh; z-index: 4; display: flex; justify-content: center; align-items: start; gap: 6vw; }
+.hang {
+  --k: clamp(0, calc((var(--p) - .04 - var(--at)) / .45), 1);
+  position: relative; width: min(19vw, 270px, 30svh); margin-top: var(--sag); transform-origin: 50% 0;
+  filter: drop-shadow(2px 10px 10px #000a); animation-name: hangPrint;
+}
+.hang::before { /* a peg on the wire */
+  content: ""; position: absolute; z-index: 2; top: -10px; left: 46%; width: 11px; height: 26px; border-radius: 1px;
+  background: linear-gradient(#b68d57 44%, #756e61 44% 53%, #c29c67 53%); box-shadow: 1px 1px 2px #0008;
+}
+.hang::after { /* firelight from below */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(to top, #ff8a3a3d, transparent 55%);
+}
+.framed { padding: 7% 7% 26%; background: #f3efe4; }
+@keyframes hangPrint {
+  0% { translate: 0 -130%; rotate: var(--swing); opacity: 0; animation-timing-function: ease-in; }
+  36% { translate: 0 5%; rotate: calc(-.66 * var(--swing)); opacity: 1; animation-timing-function: ease-out; }
+  54% { translate: 0 -3.5%; rotate: calc(.42 * var(--swing)); animation-timing-function: ease-in-out; }
+  71% { translate: 0 1.5%; rotate: calc(-.23 * var(--swing)); animation-timing-function: ease-in-out; }
+  85% { translate: 0 -.5%; rotate: calc(.1 * var(--swing)); animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+.anvil {
+  position: absolute; left: 5vw; bottom: 0; z-index: 5; width: min(34vw, 440px); aspect-ratio: 2.1;
+  background: linear-gradient(transparent 11.5%, #ff9a5a8c 12%, transparent 15%), linear-gradient(#3d3632, #171311);
+  clip-path: polygon(0 12%, 70% 12%, 100% 16%, 74% 34%, 64% 44%, 64% 70%, 80% 100%, 20% 100%, 36% 70%, 36% 44%, 22% 34%, 0 28%);
+}
+.forgeLabel { right: 7vw; bottom: 12svh; text-align: right; }
+
+/* ---------- Chapter tag ---------- */
+.tag { position: fixed; z-index: 120; top: 16px; right: 18px; opacity: 0; translate: 0 -14px; pointer-events: none; transition: opacity var(--motion-base, .22s), translate var(--motion-base, .22s) var(--ease); }
+.tag[data-visible] { opacity: 1; translate: 0 0; pointer-events: auto; }
+.tagButton { position: relative; display: block; padding: 0 0 0 10px; border: 0; background: none; cursor: pointer; color: #2b2a24; }
+.tagButton::before { /* the string */
+  content: ""; position: absolute; left: 0; top: 50%; width: 22px; height: 16px; border: 1.5px solid #9c8a6c; border-right: 0; border-radius: 50% 0 0 50%; translate: 0 -50%;
+}
+.tagBody {
+  display: grid; gap: 1px; padding: 9px 16px 9px 30px; text-align: left;
+  background: radial-gradient(circle 4px at 17px 50%, transparent 3.5px, #9c8a6c 4px 5px, transparent 5.5px), linear-gradient(#f5ecd6, #ebdfc2);
+  clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 72%, 0 28%);
+  filter: drop-shadow(0 4px 8px #0004); transform-origin: 17px 50%; animation: swingTag .9s var(--ease);
+}
+@keyframes swingTag { 0% { rotate: -9deg; } 40% { rotate: 5deg; } 70% { rotate: -2deg; } 100% { rotate: 0deg; } }
+.tagCount { font: 600 10px/1.3 var(--font-geist-mono), monospace; letter-spacing: .1em; color: #6d634f; }
+.tagName { font: 400 14px/1.3 Georgia, serif; }
+.tagButton:focus-visible { outline: 2px solid #244f3e; outline-offset: 3px; }
+.tagList { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none; min-width: 230px; background: #f7f5ef; border-radius: 6px; box-shadow: 0 14px 30px -8px #0005; }
+.tagList a { display: flex; gap: 12px; padding: 8px 10px; border-radius: 4px; color: #272b28; text-decoration: none; font-size: 14px; }
+.tagList a span { font: 600 11px/1.9 var(--font-geist-mono), monospace; color: #6d634f; }
+.tagList a:hover, .tagList a[aria-current] { background: #244f3e12; color: #244f3e; }
+
+/* ---------- Exit: the camera roll as a polaroid string ---------- */
+.roll { padding: clamp(56px, 9vw, 110px) 0 24px; }
+.rollHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.rollHeader h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.03em; }
+.rollHeader p { margin: 0; color: var(--muted); font-size: 13px; }
+.rollScroller {
+  width: var(--media-viewport-width, 100vw); margin-inline: calc((100% - var(--media-viewport-width, 100vw)) / 2);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.rollScroller:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rollTrack {
+  position: relative; display: flex; gap: 40px; width: max-content; padding: 34px 6vw 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='30'%3E%3Cpath d='M0 3 Q120 27 240 3' fill='none' stroke='%238b7a63' stroke-width='2'/%3E%3C/svg%3E") 6vw 14px / 240px 30px repeat-x;
+}
+.rollItem { position: relative; width: 200px; flex: none; scroll-snap-align: center; rotate: var(--r); transform-origin: 50% 0; transition: rotate var(--motion-base, .22s) var(--ease), translate var(--motion-base, .22s) var(--ease); }
+.rollItem::before { content: ""; position: absolute; z-index: 2; top: -12px; left: 46%; width: 10px; height: 24px; border-radius: 1px; background: linear-gradient(#b68d57 44%, #756e61 44% 53%, #c29c67 53%); box-shadow: 1px 1px 2px #0005; }
+.rollItem:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
+.rollTrack[data-armed]:not([data-dropped]) .rollItem { opacity: 0; translate: 0 -120%; }
+.rollTrack[data-dropped] .rollItem { animation: dropString 1.1s var(--ease) calc(var(--i) * 55ms) backwards; }
+@keyframes dropString {
+  0% { opacity: 0; translate: 0 -130%; rotate: calc(var(--r) * 4); }
+  45% { opacity: 1; translate: 0 5%; rotate: calc(var(--r) * -1.6); }
+  70% { translate: 0 -2%; rotate: calc(var(--r) * 1.3); }
+  100% { translate: 0 0; rotate: var(--r); }
+}
+.rollFilm { aspect-ratio: 200 / 251; padding: 0; outline-offset: 2px; background: #f8f5ec; box-shadow: 0 1px 2px #0003, 0 12px 22px -10px #0007; }
+.rollFilm .filmPoster { inset: 7% 7% 26%; width: 86%; height: auto; }
+.rollFilm .filmPlay { left: 50%; bottom: 7%; translate: -50% 0; padding: 5px 10px 5px 9px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  .masthead { align-items: start; flex-direction: column; gap: 16px; }
+  .label { max-width: none; left: 6vw; right: 6vw; }
+  .label h2 { font-size: clamp(32px, 10vw, 44px); }
+  .routeLabel { top: 8svh; }
+  .seatSpot { left: 6vw; right: 6vw; top: 26svh; translate: calc((1 - var(--a)) * 62vw) 0; }
+  .seatSpot > div { width: 100%; }
+  .seatSpot > .seatOff { display: none; }
+  .ticketWrap { left: 6vw; bottom: 5svh; }
+  .ticket { width: 62vw; }
+  .prints { gap: 4vw; top: 9svh; }
+  .hang { width: 28vw; }
+  .anvil { width: 58vw; }
+  .forgeLabel { left: 6vw; right: 6vw; text-align: left; bottom: 26svh; }
+  .rollItem { width: 160px; }
+  .rollTrack { gap: 24px; background-size: 184px 26px; }
+}
+
+/* ---------- Reduced motion: every scene is one still screen in its finished state ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .scene, .scene:last-of-type { height: auto; }
+  .scene + .scene { margin-top: 0; }
+  .stage { position: relative; }
+  .tag { display: none; }
+}

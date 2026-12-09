@@ -1,0 +1,83 @@
+/*
+ * 04 European favourites, the sports bar (sports-bar-scene.tsx). .bar is the <section>; .stage adds to the shared
+ * sticky stage.
+ *
+ * World units: the wall is a 1600 × 900 world (900 × 1560 on portrait stages), scaled to fit the stage (meet) with
+ * the drawing running on past its edges, so wider or taller screens just see more wall and floor. A world point (x, y) sits at 50% + (x - W/2) * --s, 50% + (y - H/2) * --s. HTML screens are placed with
+ * --x, --y, --w (--xm, --ym, --wm on portrait stages), from the same layout the SVG is drawn from.
+ *
+ * Sequence over --p (defaults to 1, so reduced motion shows the finished, lit-up bar):
+ *   --d  .02–.14  the room darkens
+ *   --b  .06–.14  the picture comes up on the big screen
+ *   --on  .14–.235 the two TVs come on, one after the other (--i 0, 1)
+ */
+section.bar {
+  height: 300svh;
+  --d: clamp(0, calc((var(--p) - .02) / .12), 1);
+  --b: clamp(0, calc((var(--p) - .06) / .08), 1);
+}
+.stage { color: #ecebe4; background: #0e1210; }
+
+.view { position: absolute; inset: 0; container: bar / size; }
+.view > * {
+  --W: 1600; --H: 900;
+  --s: min(calc(100cqw / 1600), calc(100cqh / 900));
+  --X: var(--x); --Y: var(--y); --Wd: var(--w); --Hd: var(--h);
+}
+
+.room {
+  position: absolute; z-index: 1; overflow: visible;
+  left: calc(50cqw - var(--W) * var(--s) / 2); top: calc(50cqh - var(--H) * var(--s) / 2);
+  width: calc(var(--W) * var(--s)); height: calc(var(--H) * var(--s));
+}
+.tall { display: none; }
+.dim { position: absolute; inset: 0; z-index: 2; background: #020304; opacity: calc(var(--d) * .42); pointer-events: none; }
+
+/* Anything square to the viewer, placed in world units. */
+.at {
+  position: absolute; z-index: 4;
+  left: calc(50cqw + (var(--X) - var(--W) / 2) * var(--s));
+  top: calc(50cqh + (var(--Y) - var(--H) / 2) * var(--s));
+  width: calc(var(--Wd) * var(--s));
+}
+.projected { aspect-ratio: 16 / 9; background: #000; }
+/* The Watch button sits at the top left, clear of the film's subtitles. */
+.projected button > span { top: 14px; bottom: auto; }
+/* A film in a frame or on the TV: its own aspect ratio and no Watch button (only the big screen shows one, author
+   request); the frame itself is still a button that opens the full film. */
+.pic { aspect-ratio: var(--ar); background: #000; }
+.pic button > span { display: none; }
+.tv { --on: clamp(0, calc((var(--p) - .14 - var(--i) * .035) / .06), 1); }
+
+/* Before the projector is on, the picture area is bare matte fabric; a TV that is off is dark glass. */
+.unlit, .off { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.unlit { background: linear-gradient(90deg, #a9a69d, #bab7ad 50%, #a3a097); opacity: calc(1 - var(--b)); }
+.off {
+  background: linear-gradient(128deg, #222727, #0b0d0d 42%, #0b0d0d 58%, #1a1e1e);
+  opacity: calc(1 - var(--on));
+}
+.bar[data-active] :is(.off, .unlit, .dim) { will-change: opacity; }
+.at :global(button:focus-visible) { outline: 2px solid #ecebe4; outline-offset: 3px; }
+
+/* The chapter title, chalked on the board. */
+.chalk { z-index: 7; height: calc(var(--Hd) * var(--s)); display: grid; place-items: center; text-align: center; }
+section.bar .chalkLabel { position: static; max-width: none; color: #ecebe4; }
+/* The board is narrow, so the kicker wraps: each dot stays with the word before it (no-break spaces) and the lines balance. */
+section.bar .chalkLabel p { margin-bottom: calc(6 * var(--s)); font-size: max(9px, calc(11 * var(--s))); text-wrap: balance; }
+section.bar .chalkLabel h2 {
+  font-family: var(--font-reenie-beanie), cursive; font-size: calc(50 * var(--s)); letter-spacing: 0; line-height: .9;
+  color: #f1efe8; opacity: .92; text-shadow: 0 0 1px #fff8;
+}
+
+/* Portrait stages: the tall layout. */
+@container bar (aspect-ratio < 19 / 20) {
+  .view > * {
+    --W: 900; --H: 1560;
+    --s: min(calc(100cqw / 900), calc(100cqh / 1560));
+    --X: var(--xm); --Y: var(--ym); --Wd: var(--wm); --Hd: var(--hm);
+  }
+  .wide { display: none; }
+  .tall { display: block; }
+  section.bar .chalkLabel h2 { font-size: calc(54 * var(--s)); }
+  section.bar .chalkLabel p { font-size: max(8px, calc(12 * var(--s))); margin-bottom: calc(3 * var(--s)); white-space: nowrap; }
+}

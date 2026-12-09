@@ -1,96 +1,57 @@
 # Project cover designs
 
-Reference for anyone (human or agent) adding, changing or ideating a project cover. Read this before touching `scripts/generate-project-covers.mjs`; the mechanics (output contract, validation, review) are in [`project-banner-guide.md`](project-banner-guide.md), and per-cover provenance is in [`scripts/project-cover-data/README.md`](../scripts/project-cover-data/README.md).
+Recipes: `scripts/generate-project-covers.mjs`. Provenance: checked-in cover data and `public/images/projects/banners/manifest.json`. Mechanics: [banner guide](project-banner-guide.md).
 
-Second-generation covers were designed with the author on 30 November 2026. Fifteen covers were redesigned; CareerSphere and Satellite crop forecasting keep their first-generation designs. The same day, Travla was merged into Travlah! (keeping the Travlah! dot-matrix logo), so its “screens as hero” cover was retired, and the author switched Bitcoin to the deep-green variant. Later that day the author removed the local calendar assistant as a duplicate of Please Help Me, along with its Swiss type poster. That leaves 17 covers. On 1 December 2026 the author replaced Room and Please Help Me with illustrative covers (glass rooms; deadline streams) chosen to show the underlying ideas rather than a logo or a screenshot.
+Since 4 December 2026, generated covers use the full **1600 × 600, 8:3 frame** on cards and article heroes; there is no centre-crop safe area. Treat outer bands as visible composition.
 
-
-**Card crop (1 December 2026).** Cards on the homepage and `/projects`, and the image at the top of each project write-up, all show a 1.6:1 centre crop (x 320–1280) of the 8:3 cover. Essential content sits inside x 360–1240; the outer bands are kept so the source frame stays complete, but no page currently shows them. AMZN, HMM, TONE, Travlah!, CareerSphere, Hack4Good and the robot diptych were reflowed that day to fit, keeping their original intent; Room's wordmark moved to x 380. See each recipe comment and the manifest `basis` for specifics.
 ## Design language
 
-The author's direction, distilled from the review rounds:
+- Use project material: saved data, ingested text, photographs, captures and original marks. Avoid generic cartoons, icons and pipeline redraws.
+- No added titles/captions/legends. Retained identity marks, CareerSphere/crop/Hack4Good first-generation designs and author-requested “room.” are exceptions.
+- Fill the frame and preserve geometry. Vary neighbouring techniques; TONE, HMM and AMZN already use three distinct lettering methods.
+- Default palette: off-white `#F7F5EF`, charcoal `#272B28`, green `#244F3E`, clay `#B5653F`, sand `#EDEAE0`; retain justified brand colours.
+- Read at roughly 440 × 165. Put evidence type, dates, credits and transformations in `alt`/`basis`, not tiny labels.
+- Never fabricate measurements, screens or private content. OpenClaw, Room and Please Help Me have author-approved illustrative treatments; StashPA is abstract. Label these explicitly. Private calendar logs are not cover inputs.
 
-1. **Build the cover from the project's own material.** Saved data, the actual text a system read, original photographs, real interface captures, original marks. The material *is* the image; it is cropped, re-coloured or re-typeset, never redrawn as a generic diagram.
-2. **Avoid "cartoony" illustration.** When a project has no impressive imagery, do not draw icons, boxes-and-arrows or pipeline sketches of the idea. The author rejected a clean redraw of JurAI's jury/critic pipeline and a GDELT line chart for this reason. Look instead for raw material that can be set as texture or type: statute text, data rows, tool names, the write-up's own prose.
-3. **No titles in the image.** The card and article already show the title, so covers carry no project name, subtitle, caption or legend. The retained first-generation covers (CareerSphere, Satellite crop forecasting, and the reinstated Hack4Good) are the exception, as is Room’s small lowercase “room.” wordmark, which the author asked for on 1 December 2026. Qualifications (synthetic data, crops, dates, credits) go in `alt`, `basis` and the write-up instead.
-4. **Fill the frame.** Material should reach the edges or bleed past them. A large empty field reads as unfinished: the author rejected "STRAIT" lettered on plain white for exactly this.
-5. **Vary the technique across the set.** (Lettering is now used three times, each by a different method: TONE cut from a barcode, HMM as pixel cells, AMZN as a star grid on charcoal. Treat a fourth as a strong reason to choose something else.) Each cover should use a different technique from its neighbours (see the catalogue). Lettering cut from material is a strong accent but should stay rare. The author also notes that a lone word such as "JURAI" can read awkwardly. Before adding a cover, check which techniques are already used and pick a different one, or a clearly different variant.
-6. **Use the site palette by default.** Off-white `#F7F5EF`, charcoal `#272B28`, deep green `#244F3E`, clay `#B5653F`, sand `#EDEAE0`. Green marks the positive or highlighted class; clay marks the rare, negative or picked-out one. Brand-derived covers may use the brand's own colour (Travla orange, Room blue, CareerSphere black).
-7. **It must read at card size** (about 440 × 165 px). Check `npm run preview:covers`. Fine text may be texture at that size, but the overall gesture (a split, a word, a pattern, a single highlighted item) must be clear.
-8. **Stay honest.** Illustrative covers are allowed where the author asks to go past the evidence (OpenClaw, 30 November 2026; Room and Please Help Me, 1 December 2026), but they must not look like data and must say "illustrative" in `alt` and `basis`. Never fabricate measurements, screens, satellite features, messages or calendar data. Crops and re-colouring are fine, but document them. Synthetic or abstract covers say so in `alt`/`basis`. Do not read private logs: `claude-pa/calls.jsonl` contains personal calendar traffic and was deliberately not used.
+## Current catalogue
 
-## Catalogue
-
-| Project | Technique | Material | Notes |
-| --- | --- | --- | --- |
-| CareerSphere | Identity (gen 1, retained) | Original globe and wordmark | Author's "keep" set. |
-| Satellite crop forecasting | Research plate (gen 1, retained) | Saved pilot-region map | Author's "keep" set; homepage card uses the Sentinel-2 Haut-Rhin image instead. |
-| Bitcoin fraud graph | **Full-bleed data graph** | Saved transaction graph, time step 28 | Blue-slate ground `#2C3440`: licit off-white, illicit light clay `#E09A6E`, unlabelled slate grey, translucent off-white edges; uniform scale past the edges. History: off-white, then deep green, then the author asked for a more nuanced ground to complement the gold and white and chose slate over midnight `#1C2633`, petrol, aubergine and espresso. Slate sits close to BAF's charcoal in brightness, so keep those two covers' grounds distinct if either changes. |
-| GDELT | **Lettering made of data** | 11 years of daily tone as a year-per-strip barcode | "TONE" in Futura Bold cut from the barcode; faint barcode outside. Author: keep for now. |
-| State of the Strait | **Photographic split** | Co-registered Sentinel-2 and Sentinel-1 crops of Singapore's anchorages | Diagonal seam: haze/cloud on the left, ships as radar points on the right. Author chose it over the specimen grid. |
-| JurAI | **Annotated document** | SB-976 text the system ingested; California LightRAG entity names | Courier page, entity terms highlighted in green. Author chose this over lettered and redacted versions. |
-| HMM POS tagger | **Lettering made of data (pixel mask)** | Full 26×26 transition table, ten most concentrated rows | "HMM" spelled as a 2-cell-stroke pixel mask on the square-cell grid: cells inside the letters run mid to deep green, cells outside off-white to pale green, each still shaded by its own probability. Replaced the plain mosaic on 30 November 2026 because it was not clear enough. A second use of lettering after GDELT, but by a different method (pixel cells, not a font cut from a texture). |
-| Bank Account Fraud | **Drift ridgeline** | `velocity_4w` for all 1,000,000 applications, histogram per month | Eight off-white ridges on deep green, month 0 at the top, peaks walking right to left; month 7 (held-out evaluation) ends in a narrow spike. Shows the drift (KS 0.90, months 0 vs 6) behind the study's recency question. Replaced the charcoal dot census on 30 November 2026; a fraud-rate mosaic was tried but nearly uniform (~1%). |
-| Amazon recommendations | **Lettering made of data (star grid)** | Star rating and the project's DistilBERT P(positive) for the first 1,500 joined reviews (file order, no text) | Each review is five stars filled to its rating and inked by sentiment; groups run edge to edge with no gap; stars inside a Futura AMZN mask are full strength (empty stars there get a darker 2 px outline to close the gaps), the rest fade to 22%. A charcoal letter ground was tried and removed at the author's request. Some five-star reviews show in clay (the model scores about 28% of five-star reviews negative), which is deliberate and stated in `alt`. Replaced the pull-quotes on 30 November 2026; the author also saw a receipt of the content-based notebook's output and rating bands sorted by sentiment. |
-| OpenClaw | **Obsidian (illustrative)** | None: no repository or saved output | Faceted blue-black volcanic glass (a nod to the Obsidian app; the author preferred it to a green-black variant), seeded jittered-grid triangulation lit from one direction; sixteen glowing vertices joined to their two nearest glowing neighbours by fine green threads. Replaced the linked-note page on 30 November 2026, after the author asked to innovate past the evidence; also tried: graph view of the write-up's words (clumpy, too close to Bitcoin), a reviewed-change diff, business cards joined by thread. |
-| StashPA | **Generative stack** | None (no source checkout) | Seeded fan of blank index cards, one green. Explicitly abstract; replace it if source material becomes available. |
-| Maze robot | **Photo and data table diptych** | Original 661 px photograph; the team's colour-calibration sheet (six runs, author-supplied Google Sheet) | Colour photo at native resolution (no enlargement, no filter) on the left 35%; every R/G/B reading typeset in Menlo on the right; each channel's six columns sit on a tint of that channel, and each number is inked from pale to the channel colour on one shared 0–max scale (author's request), so faint red readings and strong green ones compare honestly. Swatches are representative tile colours. Replaced a green halftone close-up the same day: the robot was hard to recognise and the cover said nothing about the maze logic. |
-| Please Help Me | **Deadline streams (illustrative)** | None drawn: an interpretation of tasks split into sessions before their deadlines | Nine seeded ribbons in the site palette plus gold and blue enter wide from the left, split into two to four thinner session strands and narrow as they run toward four deadline points, on off-white. The author asked for the black deadline lines to be removed, so the strands end in square cuts. Replaced the perspective screen on 1 December 2026; the homepage card still uses the real sample-week capture through `project-card.tsx`. Also tried: six candidate weeks, a flat screen crop, a packed-week grid and a one-lane-per-task variant (read as a Gantt chart). |
-| Room | **Glass rooms (illustrative)** | None drawn: an interpretation of two agents’ workspaces overlapping | Two translucent isometric rooms, Room blue `#1F5BFF` and clay, overlap on a lit shared floor, cropped by the bottom and right edges, on pale blue `#EEF2FB`. A small lowercase navy “room.” in Futura Bold sits bottom left at the author’s request (a title exception). Replaced the centred logo on 1 December 2026. Also tried: a blue duotone of the hackathon photo, two branches as a transit map, moiré ripples from two sources, and larger wordmarks beside or behind the glass. |
-| Travlah | **Dot-matrix wordmark** | Original 432 × 92 wordmark | Low resolution turned into a departure-board dot grid on charcoal. |
-| Hack4Good | **Reinstated identity (gen 1, refined)** | The app's own cart icon; voucher/minimart routes | The author reinstated the first-generation layout: cart icon, “Hack4Good / Voucher marketplace” in Futura on teal `#244C50`, and two fanned gold vouchers (notches, perforation, VOUCHER stub, seeded barcode) with soft shadows bleeding off the right. It carries a title, like the other kept first-generation covers. Replaced the cart-icon wallpaper on 30 November 2026. The partner charity's logo was deliberately not used. |
+- **CareerSphere:** retained original globe/wordmark on black; author said keep.
+- **Satellite crop forecasting:** retained complete five-region research map/title, uniformly scaled; geography, not forecast/health evidence. Current `ProjectCard` uses the Haut-Rhin Sentinel-2 context image on both card surfaces; the article retains the generated research plate.
+- **Bitcoin:** full-bleed anonymised time-step-28 graph, 1,653 nodes, seeded layout; structure, not predictions or meaningful geometric distance. Current blue-slate `#2C3440`, off-white licit, light-clay illicit, grey unlabelled; uniform scale and cropped branches. Author moved from off-white/deep green to slate over midnight, petrol, aubergine and espresso. Keep its ground distinct from BAF.
+- **GDELT:** TONE cut from eleven annual strips of daily tone; faint barcode continues outside. Green/clay relative to median, percentile saturation, gaps are missing dates. Input signal, not trading results. Author: keep for now.
+- **Strait:** diagonal, co-registered Singapore Sentinel-2/Sentinel-1 split; identical source crops, radar contrast stretch, Copernicus credit. Chosen over specimen grid.
+- **JurAI:** Courier SB-976 page highlighting normalised entities from the past-verdict graph; source text, not recorded citations/verdicts. Chosen over lettering/redaction.
+- **HMM:** green pixel-mask lettering on saved probabilities; current recipe selects 17 rows from the 26×26 table, wraps columns and preserves square cells/value shading. Letters are an overlay, not a discovered pattern or accuracy. Plain mosaic rejected as unclear.
+- **BAF:** eight off-white `velocity_4w` ridges on deep green, all million applications, months 0–7; shared square-root height scale and smoothing. Descriptive drift, not performance; month 7 is the consumed holdout. Replaced charcoal dot census; ~1% fraud mosaic was nearly uniform.
+- **Amazon:** AMZN in review-star groups; current frame draws 660 of the captured first 1,500 joined reviews, in file order. Ratings fill stars; DistilBERT sentiment colours them, including clay five-star reviews. Lettering is an overlay. Author removed charcoal letter backing; empty stars retain stronger outlines. Replaced pull-quotes; receipt/rating-band alternatives were shown.
+- **OpenClaw:** explicitly illustrative blue-black faceted obsidian, sixteen linked glowing vertices, seeded triangulation. Author preferred blue-black over green-black and authorised moving beyond available evidence. No project output. Replaced linked prose; word graph was clumpy/too close to Bitcoin; diff and thread-linked cards were explored.
+- **StashPA:** seeded blank-card fan, one green, on sand; abstract, no messages/data or inspected cover-source checkout. Replace if suitable source material becomes available.
+- **Maze robot:** native-resolution, unfiltered photo at left; all 126 readings from six calibration runs at right. R/G/B tints and one shared magnitude scale were author-requested; tile swatches are representative, not measured colours. Restored full diptych on 4 December. Halftone close-up lost recognition and said little about maze logic.
+- **Please Help Me:** illustrative nine task ribbons split into session strands approaching four deadlines, on sand. Author removed black deadline lines; strands end square. Replaced perspective screenshot on 1 December. Six candidate weeks, flat screenshot, packed grid and task lanes were explored; lanes read as Gantt. Sample-week screenshot remains article evidence.
+- **Room:** illustrative blue/clay glass rooms overlap on a lit floor, pale-blue ground; small navy “room.” requested by author. Replaced centred logo on 1 December. Photo duotone, transit branches, moiré and larger side/behind wordmarks were explored.
+- **Travlah!:** original 432×92 black wordmark enlarged 2× with sharpened edge, on sand. Author replaced dot-matrix board and rejected white ground on 4 December.
+- **Hack4Good:** reinstated cart identity and Futura title on teal; two fanned gold vouchers plus a third bleeding bottom-left. Vouchers/barcodes are conceptual, not real balances or transactions. Replaced cart wallpaper; partner charity logo deliberately excluded.
 
 ## Technique library
 
-Each technique lives in a scoped block in the generator. Reuse it, but vary the parameters so no two covers look alike.
+- **Graph:** saved layout, centroid framing, uniform scale, translucent edges and explicit class colours.
+- **Data lettering:** `wordMask()` plus `dest-in` over faded material; dense textures work better than statute text. **Star lettering:** one rating group per record, score-coloured; avoid solid backing here.
+- **Photographic split:** identical crops of registered views meeting diagonally.
+- **Annotated document:** real text and output-derived highlights, including across line wraps.
+- **Matrix:** square cells, observed-value scale; select rows rather than distort. Declare letter overlays.
+- **Dot census / ridgeline / woven bands:** meaningful record order and rare-class emphasis / shared distribution scale / temporal proportions crossed by fine threads.
+- **Pull-quotes / Swiss identifiers / linked prose:** actual text, measured widths, visible opening marks; edge clipping may be intentional.
+- **Halftone / photo-table diptych:** coarse dots can disguise enlargement but lose subjects; native photo beside real measurements avoids enlargement.
+- **Screens / dot-matrix mark / icon pattern:** real captures with masks/perspective; resampled original marks; tiled original assets.
+- **Glass / ribbons / faceted surfaces / card stacks:** seeded illustrative or abstract compositions, explicitly qualified.
 
-- **Full-bleed data graph.** Scale a saved layout uniformly past the edges and centre it on the data's centroid. Use thin translucent charcoal edges and class colours from the palette. Never stretch axes independently.
-- **Lettering made of data.** `wordMask()` builds a Futura Bold mask; composite the data image through it with `dest-in`, over a version faded by a translucent background layer. Best when the material is a dense, colourful texture. Text-only material such as statutes reads poorly inside letters.
-- **Photographic split.** Two co-registered views of the same scene (sensors, before/after, versions) meeting at a diagonal seam. Use identical crops so features continue across the line.
-- **Annotated document.** Monospaced source text in two columns with highlighted spans that come from the project's own output (extracted entities, matched clauses). Highlight terms across line wraps, or the gaps look like bugs.
-- **Matrix mosaic.** Square cells and a colour scale running to the observed maximum. Crop rows rather than squashing cells. A pixel-letter mask can pick a word out of the cells (HMM) while every cell keeps its own value; state in `basis` that the letters are an overlay, not a pattern in the data.
-- **Dot census.** One mark per record to show a rate (rarity, imbalance). Order the records meaningfully and enlarge the rare class. (Used for BAF until it was replaced by the ridgeline.)
-- **Drift ridgeline.** One filled ridge per period of a single variable's distribution, stacked and overlapping, drawn on one shared height scale. Shows change over time without axes; let the first ridge bleed off the top.
-- **Woven bands.** Stacked proportions over time at full height, crossed by fine translucent threads.
-- **Editorial pull-quotes.** A few real sentences at large size, bleeding off the right edge, inked by a real score. Keep every opening quote mark visible; clipping the start of a line hurts more than clipping the end.
-- **Swiss type poster.** Real identifiers (tool names, routes, commands) in heavy display type. Measure widths with `sharp({ text })` rather than estimating. (Used for the calendar assistant until that project was removed.)
-- **Linked note.** Real prose with a few styled spans. Word widths are measured the same way.
-- **Halftone.** A dot screen from a greyscale photo. A coarse pitch hides upscaling and turns a small photo into a full-bleed one. (Used for the maze robot until it was replaced; at card size a close-up halftone lost the subject.)
-- **Photo and data table diptych.** An uneven split: a small original photo at native resolution beside the project's own measurements typeset as a table, with each column group tinted by what it measures and values inked by magnitude. Use when the photo is too small to fill the banner and the data has a clear story.
-- **Screens as hero / perspective screen.** (Screens as hero was used for Travla until the merge; its recipe is in the generator's history.) Real captures, either cut out with a rounded mask and tilted, or sheared with `affine()` and given a soft shadow.
-- **Dot-matrix wordmark.** Resample a small raster mark onto a lit/unlit dot grid.
-- **Icon pattern.** Tile an original asset as wallpaper and pick one out. (Used for Hack4Good until the author reinstated its first-generation cover.)
-- **Star grid lettering.** One glyph group per record (here five stars filled to a rating); records inside a word mask are drawn at full strength and the rest faded. A solid dark cell behind the letters reads more strongly at card size, but the author preferred no ground.
-- **Glass volumes (illustrative).** Translucent isometric boxes with gradient faces and fine outlines; their overlap is lit to show shared space.
-- **Ribbon streams (illustrative).** Wide bands split into thinner strands along cubic curves and converge on a few points; seeded so the layout is stable.
-- **Faceted material (illustrative).** A seeded triangulated surface shaded by a single light direction to suggest a material named by the project (obsidian glass), with a few glowing vertices linked as a network.
-- **Generative stack.** A seeded abstract composition. Use it only when a project has no usable material, and say so in `basis`.
+## Rejections and remaining ideas
 
-Untried ideas worth considering for future covers:
+- Repetitive first-generation title-plus-diagram layouts: duplicate titles, clashing colour, tiny labels and placeholder art; retained exceptions above remain deliberate.
+- JurAI pipeline and GDELT line chart: “cartoony”; JurAI word graph: overlapping clutter; lone JURAI statute lettering: awkward.
+- STRAIT radar lettering: empty white field; Hormuz specimen grid: busy at card size; GDELT raw ledger: spreadsheet-like, monochrome.
+- Amazon quotes replaced by request; sparsity grid nearly empty; plain stars superseded by AMZN. GMF embedding plot unusable because saved pretrain weights were all zero.
+- Retired: Travla screen hero after merge; Local Calendar Assistant Swiss poster after removal.
+- Possible reuse: liked-but-unselected JurAI redaction, specimen chips inside articles, real recommendation receipt, code/configuration typography, annotated captures, time strips and saved-surface contours.
 
-- a redacted document, with everything but the extracted terms blacked out (tried for JurAI and liked, but not chosen);
-- a specimen grid of real detection chips with their coordinates (busy at card size, but strong as an in-article figure);
-- the project's own code or configuration set as concrete poetry;
-- an annotated screenshot crop;
-- a time-lapse strip of saved outputs;
-- a contour or terrain plot of a saved surface.
-
-## Rejected explorations (and why)
-
-- **Amazon pull-quotes, user × product sparsity grid, star grid without lettering:** the quotes were replaced at the author's request; the sparsity grid left the banner nearly empty; the plain star grid was superseded by AMZN. The receipt of the TF-IDF baseline's real output remains a good idea for a project with a saved per-user recommendation list.
-- **Embedding map:** the saved GMF pretrain weights in `bt4222-project` are all zeros, so there was nothing to plot.
-
-- **First generation** (title on the left, small diagram on the right): repeated the card title, used colours that clashed with the site, had unreadable small labels and placeholder art (blank notes, invented bars, empty grids).
-- **JurAI pipeline redraw and GDELT tone line chart:** "a bit cartoony". Clean but generic.
-- **JurAI entity graph as words:** labels overlapped into clutter.
-- **"STRAIT" lettered radar:** the plain white field outside the letters felt empty.
-- **"JURAI" statute lettering:** the word reads awkwardly on its own. The author preferred the highlighted page without it.
-- **Hormuz specimen grid:** honest and interesting, but busy at card size.
-- **GDELT ledger of raw rows:** read as a spreadsheet, and one colour throughout.
-
-## Practical notes
-
-- **Fonts:** librsvg (via Sharp) resolves only some system faces. Futura, Georgia, Courier New, Menlo and Palatino work on the author's Mac; DIN Condensed, Avenir Next and Helvetica Neue silently fall back to Helvetica. Render a font test before choosing a display face. Outputs are committed, so visitors always see the reviewed rendering.
-- **Overlays larger than the banner:** Sharp rejects composite inputs bigger than the base. Use `placed()`, which crops an overlay to the visible window, and negative offsets for bleeds.
-- **Inputs live in the repo:** small derived data goes in `snapshot.json` and copied or cropped images in `public/images/projects/banner-sources/`. `scripts/project-cover-data/capture-cover-sources.mjs` refreshes them from sibling checkouts; do not read sibling repositories from the generator.
-- **The prose must agree with the cover:** when a cover changes, search the write-ups for "the cover" (GDELT and Room each had such a sentence). Then sync each project's `coverAlt` with the manifest `alt`.
+Font resolution needs a render check: Futura, Georgia, Courier New, Menlo and Palatino worked on the author's Mac; DIN Condensed, Avenir Next and Helvetica Neue fell back. Measure type with `sharp({ text })`; use `placed()` for oversized overlays. Generator inputs stay inside the repo; source-refresh scripts are separate. When changing artwork, synchronise `coverAlt`, manifest and any prose describing the cover.

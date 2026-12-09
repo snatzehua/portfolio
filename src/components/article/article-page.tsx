@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import Image from "next/image";
 import { PaperHeader } from "@/components/portfolio/section-header";
 import ArticleBody, { RichText } from "./article-body";
@@ -21,9 +21,9 @@ export default function ArticlePage({ kind, title, subtitle, intro, tags, sectio
   const label = kind === "projects" ? "Projects" : "Writing";
   const isProject = kind === "projects";
   const hasQuickNav = isProject && sections.length > 1;
-  // Project covers are cropped to the card's 1.6:1 shape and set at the top of the reading column, beside the
-  // quick navigation (author's request, 1 December 2026). A 1.6:1 crop of an 8:3 cover is drawn about 1.67x the column width.
-  const columnHero = cover ? <figure className="article-hero article-hero-column"><Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1050px) 157vw, 1270px" quality={90} priority /></figure> : null;
+  // Project covers sit at the top of the reading column, beside the quick navigation (author's request, 1 December 2026),
+  // at their full 8:3 shape (restored 4 December 2026).
+  const columnHero = cover ? <figure className="article-hero article-hero-column"><Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1050px) 94vw, 760px" quality={90} priority /></figure> : null;
   return (
     <article className={`detail-page ${isProject ? "project-detail" : "writing-detail"}${hasQuickNav ? " project-detail-with-navigation" : ""}`}>
       <PaperHeader className="article-header">

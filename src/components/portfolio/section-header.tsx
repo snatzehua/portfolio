@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import type { Section } from "@/content/types";
 
 export function PaperHeader({ children, className = "" }: { children: React.ReactNode; className?: string }) {

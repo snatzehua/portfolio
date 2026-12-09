@@ -1,0 +1,17 @@
+/* The a6400 (vlog-camera.tsx), upright: the SVG's viewBox is 526 × 1006 (the reference photo's pixels, turned). The
+   screen overlay matches the display area once turned: X 190–484, Y 395–907. Positioned by .cameraSpot in norway.module.css. */
+.camera { position: relative; width: 100%; aspect-ratio: 526 / 1006; }
+/* The shadow is cast by the drawing alone, so the playing film underneath never has to be re-filtered each frame. The
+   light is behind the camera (the window), so the shadow is soft and barely offset: it separates the camera from the
+   view without implying a lamp in front (9 December 2026). */
+.body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .2vw 1.8vw #000a); }
+.screen { position: absolute; left: 36.12%; top: 39.26%; width: 55.89%; height: 50.89%; overflow: hidden; background: #000; }
+.screen > :global(button) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glass {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  /* Glossy cover glass: a broad soft reflection from the window, a narrow streak, and the bezel's inner shadow. */
+  background:
+    linear-gradient(128deg, #ffffff1f 0%, #ffffff0a 22%, transparent 34%),
+    linear-gradient(128deg, transparent 52%, #ffffff0d 55%, transparent 59%);
+  box-shadow: inset 0 0 .5vw #000c, inset .15vw .15vw 0 #ffffff12;
+}

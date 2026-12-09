@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { getProject } from "@/content/projects";
 import { selectedProjectSlugs } from "@/content/project-collections";
 import { experienceEntries } from "@/components/tab-viewer/entries/experience-entries";

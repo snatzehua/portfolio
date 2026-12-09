@@ -1,0 +1,93 @@
+/* Noren for 05 Japan. Phase variables come from .japan in japan.module.css:
+   --a gathers the fabric (0 hanging flat, 1 bunched against the jambs), --b carries the doorway past the
+   camera. Both default to 1, so with reduced motion the doorway is already behind you.
+
+   Performance: every strip is painted once (its slice of the shared artwork, positioned by --x0) and
+   only transformed afterwards: scaleX narrows it into a pleat, translateX closes it up against the jamb
+   by the width the strips nearer the jamb have lost (--lost, summed in noren.tsx). The doorway then
+   grows past the camera and fades only once it is mostly out of frame, so it never ghosts over the
+   courtyard. Layers are promoted only while the chapter is active. */
+.noren {
+  --fade: clamp(0, calc((var(--b, 1) - .4) / .6), 1);
+  position: absolute; inset: 0; z-index: 40; pointer-events: none;
+  transform-origin: 50% 42%;
+  transform: scale(calc(1 + var(--b, 1) * 1.4));
+  opacity: calc(1 - var(--fade));
+}
+:global([data-active]) .noren, :global([data-active]) .strip, :global([data-active]) .side { will-change: transform; }
+
+/* ---------- Cedar doorway ---------- */
+.lintel {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: 4.6svh;
+  background:
+    linear-gradient(90deg, #ffffff12, transparent 40%, #0000001f),
+    linear-gradient(#755539, #583d28 70%, #3f2b1c);
+  box-shadow: inset 0 1px #ffffff26, inset 0 -2px #2a1c12, 0 6px 12px -4px #0006;
+}
+.jamb {
+  position: absolute; top: 0; bottom: 0; z-index: 2; width: max(12px, 2.6vw);
+  background: linear-gradient(90deg, #6e5038, #5a3f2b 60%, #4a3322);
+}
+.jambLeft { left: 0; }
+.jambLeft::after { /* inner face turned away from the light */
+  content: ""; position: absolute; top: 0; bottom: 0; right: -.6vw; width: .6vw; background: linear-gradient(90deg, #3a281a, #2b1d12);
+}
+.jambRight { right: 0; background: linear-gradient(90deg, #7d5c40, #634631 60%, #523a27); }
+.jambRight::before { /* inner face catching the light */
+  content: ""; position: absolute; top: 0; bottom: 0; left: -.6vw; width: .6vw; background: linear-gradient(90deg, #9a7553, #85613f);
+}
+
+/* ---------- Rod and panels ---------- */
+.hang {
+  container-type: inline-size;
+  position: absolute; top: 4.6svh; left: calc(max(12px, 2.6vw) + .6vw); right: calc(max(12px, 2.6vw) + .6vw); height: 74svh;
+}
+.rod {
+  position: absolute; left: -1.7cqw; right: -1.7cqw; top: .7svh; height: max(8px, 1.3svh); border-radius: 99px;
+  background: linear-gradient(#c3a374, #9c7b4f 45%, #6f5434);
+}
+.side {
+  position: absolute; inset: 0;
+  transform-origin: 50% 0;
+  /* the hem swings out as the fabric is pushed aside, then settles */
+  transform: skewX(calc(var(--dir) * var(--a, 1) * (1 - var(--a, 1)) * 4 * 5deg));
+}
+.side[data-side="left"] { --dir: -1; }
+.side[data-side="right"] { --dir: 1; }
+.strip {
+  position: absolute; top: 0; height: 100%;
+  left: calc(var(--x0) * 1cqw); width: calc((var(--w) + .3) * 1cqw); /* overlaps its neighbour so no seam shows */
+  background-color: #233a55;
+  background-image:
+    /* fold shading: lit faces turn to the front-left light, shade faces turn away */
+    var(--fold),
+    /* dyed ring across the centre split, left undyed (cream) */
+    radial-gradient(min(13cqw, 19svh) min(13cqw, 19svh) at 50% 40%, transparent 83.5%, #e6dfcb 84.5% 98.6%, transparent 99.6%),
+    /* two undyed lines above the hem */
+    linear-gradient(180deg, transparent 86.6%, #e3dbc6 86.6% 87.3%, transparent 87.3% 88.5%, #e3dbc6 88.5% 89.2%, transparent 89.2%),
+    /* sleeve round the rod at the top, turned hem at the bottom */
+    linear-gradient(180deg, #00000047, #ffffff1a 2.2%, #00000014 4%, #0000003d 5.3%, #ffffff17 5.6%, transparent 6.4%, transparent 94.6%, #0000001c 95.1%, #ffffff1a 95.4%, transparent 96%, #00000024 99%, #0000004d),
+    /* a slight sheen on heavy cotton, lit from the front left */
+    radial-gradient(55% 45% at 28% 32%, #ffffff14, transparent 70%),
+    linear-gradient(90deg, #ffffff14, transparent 40%, #00000024);
+  background-size: 100% 100%, 100cqw 100%, 100cqw 100%, 100cqw 100%, 100cqw 100%, 100cqw 100%;
+  background-position: 0 0, calc(var(--x0) * -1cqw) 0, calc(var(--x0) * -1cqw) 0, calc(var(--x0) * -1cqw) 0, calc(var(--x0) * -1cqw) 0, calc(var(--x0) * -1cqw) 0;
+  background-repeat: no-repeat;
+  transform: translateX(calc(var(--lost) * var(--dir) * 1cqw)) scaleX(calc(1 - var(--g) * .8));
+}
+.side[data-side="left"] .strip { transform-origin: 0 0; }
+.side[data-side="right"] .strip { transform-origin: 100% 0; }
+.strip[data-face="lit"] { --fold: linear-gradient(90deg, #0000001f, #ffffff05 30%, #ffffff12 80%, #ffffff1c); }
+.strip[data-face="shade"] { --fold: linear-gradient(90deg, #ffffff10, #0000000d 20%, #00000024 70%, #00000038); }
+.strip::before { /* running stitch under the sleeve and above the hem */
+  content: ""; position: absolute; left: 0; right: 0; top: calc(5.6% + 3px); bottom: calc(5.4% - 4px);
+  background:
+    linear-gradient(90deg, #d9cfb53a 0 3px, transparent 3px) 0 0 / 7px 1px repeat-x,
+    linear-gradient(90deg, #d9cfb530 0 3px, transparent 3px) 0 100% / 7px 1px repeat-x;
+}
+.strip[data-edge="start"] { box-shadow: inset 1px 0 #ffffff26; }
+.strip[data-edge="end"] { box-shadow: inset -1px 0 #0000004d; }
+
+@media (max-width: 700px) {
+  .hang { height: 70svh; }
+}

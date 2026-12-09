@@ -25,8 +25,12 @@
   .project-quick-nav-mobile summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 12px 0; color: var(--accent); font-size: 14px; cursor: pointer; list-style: none; }
   .project-quick-nav-mobile summary::-webkit-details-marker { display: none; }
   .project-quick-nav-mobile[open] summary { border-bottom: 1px solid var(--line); }
+  .project-quick-nav-mobile summary > span { transition: transform var(--motion-base, 220ms) var(--motion-ease, ease); }
   .project-quick-nav-mobile[open] summary > span { transform: rotate(180deg); }
   .project-quick-nav-mobile ol { padding-block: 8px; }
   .project-quick-nav-mobile a { display: block; min-height: 44px; padding: 10px 12px; color: var(--muted); font-size: 14px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
   .project-quick-nav-mobile a:is(:hover, [aria-current="location"]) { color: var(--accent); background: #244f3e09; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-quick-nav-mobile summary > span { transition: none; }
 }

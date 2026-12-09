@@ -10,10 +10,19 @@ const { parse } = require("next/dist/compiled/node-html-parser");
 const root = path.resolve(__dirname, "..");
 const src = path.join(root, "src");
 
+// next-view-transitions ships ESM that imports "next/link" without an extension, which
+// Node cannot load here. Its Link only adds a click handler to next/link, so the
+// rendered hrefs this test checks are the same with next/link itself.
+const viewTransitions = {
+  Link: require("next/link").default,
+  ViewTransitions: ({ children }) => children,
+};
+
 // Run real page components in this process without starting a dev server or using .next.
 function compileLocal(module, filename) {
   const requireFromModule = module.require.bind(module);
-  module.require = (id) => requireFromModule(id.startsWith("@/") ? path.join(src, id.slice(2)) : id);
+  module.require = (id) => id === "next-view-transitions" ? viewTransitions
+    : requireFromModule(id.startsWith("@/") ? path.join(src, id.slice(2)) : id);
   const { outputText } = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,

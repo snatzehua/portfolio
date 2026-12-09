@@ -39,6 +39,10 @@ const entries: BookshelfEntry[] = [
   { title: "Siri AI is now open to all developers", url: "https://developer.apple.com/news/?id=gdk2umrf", source: "Apple Developer", type: "article", category: "software", addedAt: "2026-12-02" },
   { title: "British fintech Revolut slashes AI coding costs 10x by cutting out Claude and going self-hosted", url: "https://www.theregister.com/ai-and-ml/2026/11/03/british-fintech-revolut-slashes-ai-coding-costs-10x-by-cutting-out-claude-and-going-self-hosted/5307345", source: "The Register", type: "article", category: "software", addedAt: "2026-12-02" },
   { title: "Working with academic communities to build scientific understanding", url: "https://openai.com/index/building-scientific-understanding-with-academic-communities/", source: "OpenAI", type: "article", category: "ai-ml", addedAt: "2026-12-02" },
+  { title: "nanolize Code with Agents", url: "https://nvlabs.github.io/nanolize/", source: "NVlabs", type: "tool", category: "ai-ml", addedAt: "2026-12-08" },
+  { title: "Evaluating Open-Weight E-Commerce Agents with Environment-Grounded Verification", url: "https://arxiv.org/abs/2609.16093", source: "Nimit Shah and Haitz Sáez de Ocáriz Borde, arXiv", type: "paper", category: "ai-ml", addedAt: "2026-12-08" },
+  { title: "Careless Whisper: Exploiting Silent Delivery Receipts to Monitor Users on Mobile Instant Messengers", url: "https://arxiv.org/abs/2411.11194", source: "Gabriel K. Gegenhuber et al., arXiv", type: "paper", category: "software", addedAt: "2026-12-08" },
+  { title: "Device Activity Tracker", url: "https://github.com/gommzystudio/device-activity-tracker", source: "gommzystudio on GitHub", type: "tool", category: "software", addedAt: "2026-12-08" },
 ];
 
 export const bookshelfEntries: BookshelfEntry[] = [...entries].sort((a, b) => b.addedAt.localeCompare(a.addedAt));

@@ -1,0 +1,70 @@
+/* Ema rack for 05 Japan. Positioned by .rackSpot in japan.module.css. Sized in its own width (cqi): the
+   frame image's viewBox is 100 wide, so its units are cqi, and the plaques are placed with the same
+   numbers (bar top, tier spacing, plaque width), which ema-rack.tsx passes in as unitless properties.
+   The frame and every plaque are static SVG images drawn on the server, shadows included, so nothing
+   here is filtered or repainted while scrolling.
+
+   Settling: each plaque seeks a paused keyframe with --k (from --c on .japan, staggered by --at), so the
+   draft from the parting noren sets the plaques swinging and turning and scroll lets them come to rest.
+   Only transform changes, on plaques promoted to their own layer while the chapter is active. The
+   animation fills backwards only, so once a plaque has settled its base style applies: a slight resting
+   tilt for plain plaques and transform: none for photo plaques, so at rest nothing around a photo is
+   transformed. With reduced motion no animation is applied at all. */
+.rack { container-type: inline-size; position: relative; width: 100%; }
+.body {
+  --W: var(--wD); --tier: var(--tD);
+  position: relative; height: calc(var(--hD) * 1cqi);
+}
+.frame { position: absolute; left: -1cqi; top: -1cqi; width: 102cqi; background: 0 0 / 100% 100% no-repeat; }
+.framePhone { display: none; }
+
+/* ---------- Plaques ---------- */
+.hang {
+  --X: var(--x); --T: var(--t);
+  --k: clamp(0, calc((var(--c, 1) - var(--at)) / .55), 1);
+  position: absolute; z-index: 2;
+  top: calc((var(--bar0) + var(--T) * var(--tier)) * 1cqi);
+  left: calc((var(--X) - var(--W) / 2 - var(--W) * var(--pad)) * 1cqi);
+  width: calc(var(--W) * var(--img) * 1cqi);
+  background: 0 0 / 100% 100% no-repeat;
+  transform-origin: var(--origin);
+  transform: rotate(var(--rest));
+  animation: emaSettle 1s linear backwards paused;
+  animation-delay: calc(var(--k) * -1s);
+}
+:global([data-active]) .hang:not([data-photo]) { will-change: transform; }
+.hang[data-back] { z-index: 1; }
+.hang[data-photo] { z-index: 3; transform: none; animation-name: emaSettlePhoto; }
+.pic { position: absolute; }
+.pic::after { /* the photo sits into the wood: a fine inked edge and a little shade at its top */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 1px #2a1a0e66, inset 0 2px 3px -1px #0000004d;
+}
+@keyframes emaSettle { /* still, caught by the draft, then a damped swing and turn back to rest */
+  0% { transform: rotate(var(--rest)); }
+  14% { transform: perspective(60cqi) rotate(calc(var(--dir) * 9deg)) rotateY(calc(var(--dir) * -32deg)); }
+  36% { transform: perspective(60cqi) rotate(calc(var(--dir) * -5deg)) rotateY(calc(var(--dir) * 18deg)); }
+  58% { transform: perspective(60cqi) rotate(calc(var(--dir) * 2.5deg)) rotateY(calc(var(--dir) * -8deg)); }
+  80% { transform: perspective(60cqi) rotate(calc(var(--dir) * -1deg + var(--rest))) rotateY(calc(var(--dir) * 3deg)); }
+  100% { transform: rotate(var(--rest)); }
+}
+@keyframes emaSettlePhoto { /* the same swing, but it starts and ends untransformed */
+  0% { transform: none; }
+  14% { transform: perspective(60cqi) rotate(calc(var(--dir) * 9deg)) rotateY(calc(var(--dir) * -32deg)); }
+  36% { transform: perspective(60cqi) rotate(calc(var(--dir) * -5deg)) rotateY(calc(var(--dir) * 18deg)); }
+  58% { transform: perspective(60cqi) rotate(calc(var(--dir) * 2.5deg)) rotateY(calc(var(--dir) * -8deg)); }
+  80% { transform: perspective(60cqi) rotate(calc(var(--dir) * -1deg)) rotateY(calc(var(--dir) * 3deg)); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hang { animation: none; }
+  :global([data-active]) .hang:not([data-photo]) { will-change: auto; }
+}
+
+@media (max-width: 700px) {
+  .body { --W: var(--wM); --tier: var(--tM); height: calc(var(--hM) * 1cqi); }
+  .frameDesk { display: none; }
+  .framePhone { display: block; }
+  .hang { --X: var(--xm); --T: var(--tm); }
+  .hang:not([data-phone]) { display: none; }
+}

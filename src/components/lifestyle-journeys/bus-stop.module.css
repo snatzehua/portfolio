@@ -1,0 +1,382 @@
+/*
+ * Bus shelter for the Camino chapter (bus-stop.tsx), positioned by .shelter in spain.module.css: the two-pane seating
+ * area fills the box (the ad display was removed, author request, 7 December 2026). Seen from just above with light
+ * from the front left: the roof's top shows as a shallow plane, the bench's as a thin lit strip, left edges carry the
+ * highlight, cast shadows fall back and to the right. Lengths are shares of the shelter's box.
+ */
+.stop {
+  /* Ground contact shadow shared by the shelter and the bench, matched to the waymarker's. */
+  --ground: radial-gradient(closest-side, #00000038, #00000014 70%, transparent);
+  --metal: linear-gradient(90deg, #6e7476, #4b5052 45%, #313537);
+  /* The seating area's ends, 1% in from each side of the box (the roof overhangs to the box's edges). The rules
+     below were written for a box that also held the ad display: --gl is the left end, --pw + 3.4% the right. */
+  --gl: 1%; --pw: -2.4%; --sh: 0px;
+  /* How far each side wall reaches out from its end post, foreshortened (seen almost head-on). */
+  --side-width: 2.4%;
+  /* Seen slightly from above, as the waymarker: anything at the front of the shelter sits this much lower on screen than
+     its rear counterpart (the side walls' edges, the roof's front lip, the front posts and their feet). */
+  --drop: .8svh;
+  /*
+   * Slim rectangular steel tube posts, almost head-on: a front face with a fine lit arris on its left (light from the
+   * front left) and a narrow side face. Posts left of centre show their right-hand face, in shade; posts right of
+   * centre their left-hand face, catching the light.
+   */
+  --post-l: linear-gradient(90deg, #a7aeb0 0 1px, #737a7c 1px, #5d6365 calc(100% - 2px), #35393b calc(100% - 2px));
+  --post-r: linear-gradient(90deg, #7c8385 0 2px, #a7aeb0 2px 3px, #6a7072 3px, #53585a);
+  position: absolute; inset: 0;
+}
+
+/*
+ * Back panels, after the author's photograph of the shelter at Abegondo (6 June 2026): ribbed translucent
+ * polycarbonate in a dark grey steel frame with a rail across a little below the middle, greenery blurred through it. The roof's shadow falls across the top.
+ */
+.glass {
+  position: absolute; top: 4.6%; bottom: 15%; left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px));
+  border-block: 6px solid #4b5052; border-top-color: #3d4143;
+  background:
+    linear-gradient(#00000030, transparent 10%),
+    /* weathering: streaks run down from the roof, grime and splash gather low, a few fine scratches */
+    repeating-linear-gradient(90deg, transparent 0 37px, #5f5a4f10 37px 39px, transparent 39px 83px, #ffffff1a 83px 84px, transparent 84px 131px) top / 100% 30% no-repeat,
+    linear-gradient(transparent 72%, #7b6d5426 90%, #6a5c4440),
+    linear-gradient(160deg, transparent 48%, #ffffff4d 49% 51%, transparent 52%) 18% 74% / 46px 14px no-repeat,
+    linear-gradient(20deg, transparent 48%, #ffffff40 49% 51%, transparent 52%) 76% 82% / 34px 10px no-repeat,
+    linear-gradient(170deg, transparent 48%, #ffffff33 49% 51%, transparent 52%) 58% 88% / 28px 6px no-repeat,
+    /* the post between the two panels, and the low rail */
+    linear-gradient(90deg, transparent calc(50% - 3px), #4b5052 calc(50% - 3px) calc(50% + 3px), transparent 0),
+    linear-gradient(transparent 62%, #555a5c 62% calc(62% + 2px), #43484a 0 calc(62% + 6px), transparent 0),
+    /* the ribs */
+    repeating-linear-gradient(90deg, #ffffff26 0 1px, transparent 1px 3px, #00000010 3px 4px),
+    /* greenery and sky through the plastic */
+    radial-gradient(40% 30% at 22% 70%, #6f855a66, transparent 70%),
+    radial-gradient(35% 28% at 82% 76%, #7a8f6255, transparent 70%),
+    radial-gradient(50% 30% at 55% 92%, #5f744c55, transparent 70%),
+    linear-gradient(#e6e8e5, #d6dad5 55%, #bfc6b8);
+  box-shadow: inset 0 1px 0 #ffffff40;
+}
+
+/*
+ * Paper on the panels so the shelter looks used, put up the way people do: at eye level (roughly the upper third of the
+ * panels), gathered where people stand, near the posts, overlapping older sheets, with glue residue left from ones torn
+ * down. None of it is legible: printing is grey bars of varied length, so no times, routes or names are invented.
+ * Realism comes from a few cues only: paper lies flat on the plastic (a tight shadow), takes the front-left light (a
+ * faint sheen top left, slightly shaded bottom right), one corner lifts a little, tape is translucent with ragged ends,
+ * and old paper is sun-faded. Placed in the panels' own box (two panes: 0–50%, 50–100%; the rail at 62%); the
+ * open credential covers most of it. Earlier sheets come first in the markup, so later ones overlap them.
+ */
+.notices { position: absolute; top: calc(4.6% + 6px); bottom: calc(15% + 6px); left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px)); }
+.notices > i { position: absolute; display: block; box-shadow: 0 0 0 .5px #0000001a, .5px 1px 1.5px #00000029; }
+/* Light on the paper, and the lifted bottom-right corner. */
+.notices > i:not(.residue)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(135deg, #ffffff2e, transparent 35%, transparent 70%, #0000000d),
+    linear-gradient(315deg, #00000024 0 5%, #ffffff40 5.5% 6.5%, transparent 7%);
+}
+/* Tape: translucent, ends torn ragged. .taped is one strip across the top; .corners two short ones on the top corners. */
+.taped::before, .corners::before { content: ""; position: absolute; z-index: 1; pointer-events: none; }
+.taped::before {
+  left: 32%; top: -3px; width: 36%; height: 7px; rotate: -2deg;
+  background: linear-gradient(#f6f1dfa6, #ece5cc99);
+  clip-path: polygon(0 10%, 8% 0, 92% 0, 100% 20%, 96% 50%, 100% 85%, 90% 100%, 6% 100%, 0 80%, 4% 45%);
+}
+.corners::before {
+  left: -5%; right: -5%; top: -2px; height: 7px;
+  background: linear-gradient(#f6f1dfa6, #ece5cc99) left / 24% 100% no-repeat, linear-gradient(#f6f1dfa6, #ece5cc99) right / 24% 100% no-repeat;
+  clip-path: polygon(0 20%, 3% 0, 24% 0, 22% 100%, 1% 100%, 76% 100%, 78% 0, 97% 0, 100% 25%, 99% 100%, 76% 100%);
+}
+
+/* Glue and paper left behind where sheets were torn off, as on the real shelter. */
+.residue {
+  left: 32.51%; top: 15%; width: 7.5%; aspect-ratio: 1; box-shadow: none !important; opacity: .7;
+  background:
+    radial-gradient(30% 22% at 30% 30%, #fffdf4, transparent 70%),
+    radial-gradient(26% 30% at 66% 52%, #f7f2e4, transparent 70%),
+    radial-gradient(18% 14% at 40% 76%, #fffdf4, transparent 70%);
+}
+
+/* Right pane, the cluster by the post. An old, sun-faded poster, its lower corner ripped away; newer sheets go over it. */
+.poster {
+  left: 55.76%; top: 20%; width: 9.75%; aspect-ratio: 4 / 5; rotate: -1.2deg;
+  background:
+    linear-gradient(#c27a6e 0 0) 50% 8.89% / 80% 10% no-repeat,
+    linear-gradient(150deg, #dcb3a6, #cfa394) 50% 38.71% / 80% 38% no-repeat,
+    linear-gradient(#b3a196 0 0) 23.81% 69.82% / 58% 2.6% no-repeat,
+    linear-gradient(#b3a196 0 0) 17.86% 75.98% / 44% 2.6% no-repeat,
+    linear-gradient(#efe3d6, #e7d8c9);
+  clip-path: polygon(0 0, 100% 1%, 99% 58%, 93% 63%, 96% 70%, 86% 76%, 88% 84%, 74% 88%, 70% 97%, 52% 94%, 40% 100%, 0 100%);
+}
+/* The timetable, squarely in its holder by the post: a header band, then rows of times in four columns, every other row tinted. */
+.timetable {
+  left: 81.25%; top: 14%; width: 11.25%; aspect-ratio: 5 / 7;
+  background:
+    linear-gradient(#2f5e86 0 0) 50% 5.38% / 84% 7% no-repeat,
+    linear-gradient(#5b6066 0 0) 14.81% 15.37% / 46% 2.4% no-repeat,
+    repeating-linear-gradient(transparent 0 5px, #6f747a 5px 6px, transparent 6px 8px) 9.52% 75% / 16% 64% no-repeat,
+    repeating-linear-gradient(transparent 0 5px, #6f747a 5px 6px, transparent 6px 8px) 36.9% 75% / 16% 64% no-repeat,
+    repeating-linear-gradient(transparent 0 5px, #6f747a 5px 6px, transparent 6px 8px) 64.29% 75% / 16% 64% no-repeat,
+    repeating-linear-gradient(transparent 0 5px, #6f747a 5px 6px, transparent 6px 8px) 91.67% 56.25% / 16% 52% no-repeat,
+    repeating-linear-gradient(#e9eef2 0 8px, transparent 8px 16px) 0 75% / 100% 64% no-repeat,
+    linear-gradient(#fcfcf9, #f2f1ec);
+  outline: 2px solid #4b5052; outline-offset: 2px; /* the holder's frame */
+}
+/* An event poster: a photograph (a sky over hills) above a bold title and a few lines. */
+.event {
+  left: 66.25%; top: 17%; width: 10.5%; aspect-ratio: 1 / 1.414; rotate: .7deg;
+  background:
+    radial-gradient(60% 30% at 30% 100%, #3d6b4f, transparent 70%) 0 0 / 100% 46% no-repeat,
+    linear-gradient(#9cc1d0, #d7e5e4 60%, #57825f 61%, #3f6a4c) 0 0 / 100% 46% no-repeat,
+    linear-gradient(#23292b 0 0) 50% 55.91% / 80% 7% no-repeat,
+    linear-gradient(#c0392b 0 0) 15.62% 63.15% / 36% 3.4% no-repeat,
+    linear-gradient(#8d9196 0 0) 50% 70.7% / 80% 2.4% no-repeat,
+    linear-gradient(#8d9196 0 0) 35.71% 75.82% / 72% 2.4% no-repeat,
+    linear-gradient(#8d9196 0 0) 45.45% 80.94% / 78% 2.4% no-repeat,
+    linear-gradient(#5b6066 0 0) 14.29% 92.86% / 30% 2% no-repeat,
+    linear-gradient(#fbfaf5, #f2f0e8);
+}
+/* A small handwritten note in blue ink, taped at both corners over the poster's edge. */
+.note {
+  left: 71.5%; top: 37%; width: 6.3%; aspect-ratio: 3 / 4; rotate: -1.8deg;
+  background:
+    linear-gradient(#4a5a78 0 0) 30.00% 16.97% / 60% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 50.00% 24.34% / 76% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 40.00% 31.70% / 70% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 23.08% 39.06% / 48% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 42.86% 46.42% / 72% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 27.27% 53.78% / 56% 2.2% no-repeat,
+    linear-gradient(#4a5a78 0 0) 17.14% 61.15% / 30% 2.2% no-repeat,
+    linear-gradient(#fdfcf6, #f4f2e9);
+}
+/* Tear-off flyer beside the waymark: headline, picture, a few lines, then a fringe of tabs, the third one taken. */
+.flyer {
+  left: 6.26%; top: 21%; width: 6.75%; aspect-ratio: 3 / 4; rotate: -1.4deg;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), #b9a95a calc(12.5% - 1px) 12.5%) 0 121.95% / 100% 18% no-repeat,
+    linear-gradient(#4b4a40 0 0) 50% 7.53% / 76% 7% no-repeat,
+    linear-gradient(#4b4a40 0 0) 25% 17.62% / 52% 3.5% no-repeat,
+    linear-gradient(150deg, #e0a54a, #c98a2e) 50% 36.11% / 76% 28% no-repeat,
+    linear-gradient(#8a8466 0 0) 50% 61.35% / 76% 2.2% no-repeat,
+    linear-gradient(#8a8466 0 0) 31.58% 66.46% / 62% 2.2% no-repeat,
+    linear-gradient(#f8e585, #f0d763);
+  clip-path: polygon(0 -10%, 100% -10%, 100% 100%, 37.5% 100%, 37.5% 82%, 25% 82%, 25% 100%, 0 100%);
+}
+/* A second notice under the flyer. */
+.notice2 {
+  left: 9.26%; top: 31%; width: 6.6%; aspect-ratio: 1 / 1.414; rotate: .9deg;
+  background:
+    linear-gradient(#3c4144 0 0) 50% 8.51% / 72% 6% no-repeat,
+    linear-gradient(#8d9196 0 0) 50% 22.59% / 72% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 41.18% 28.75% / 66% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 46.67% 34.91% / 70% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 33.33% 41.07% / 58% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 50% 47.23% / 72% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 25% 53.39% / 44% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 38.89% 59.55% / 64% 2.6% no-repeat,
+    linear-gradient(#8d9196 0 0) 20% 65.71% / 30% 2.6% no-repeat,
+    linear-gradient(#fbfaf6, #f0eee6);
+}
+
+/*
+ * Side walls: the same ribbed polycarbonate running forward from each rear corner post to a front post, seen almost
+ * head-on and slightly from above, so each is a narrow parallelogram whose front (outer) edges, top and bottom, sit
+ * --drop lower than its back edges, mirrored left and right. Each <i> is the translucent plastic, so the rear post shows
+ * through it, milky and ribbed, where it covers it; ::before and ::after are the steel rails along its top and bottom
+ * edges. The ribs crowd towards the back. We see the inner faces: the left one faces away from the front-left light (a
+ * touch shaded), the right one towards it. The front posts cover the outer edges, leaving a narrow strip of plastic
+ * between the posts.
+ */
+.sides { position: absolute; top: 4.6%; bottom: 15%; left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px)); }
+.sides i {
+  position: absolute; top: 0; bottom: calc(-1 * var(--drop)); left: calc(-1 * var(--side-width)); width: var(--side-width);
+  clip-path: polygon(0 var(--drop), 100% 0, 100% calc(100% - var(--drop)), 0 100%);
+  background:
+    linear-gradient(90deg, var(--face, #0000001a), transparent),
+    linear-gradient(#00000030, transparent 10%),
+    linear-gradient(transparent 72%, #7b6d5426 90%, #6a5c4440),
+    /* the low rail, as on the back panels */
+    linear-gradient(transparent 62%, #555a5c 62% calc(62% + 2px), #43484a 0 calc(62% + 5px), transparent 0),
+    /* ribs, crowding towards the back edge */
+    repeating-linear-gradient(90deg, #ffffff30 0 1px, transparent 1px 2.5px, #00000014 2.5px 3px) 0 0 / 55% 100% no-repeat,
+    repeating-linear-gradient(90deg, #ffffff30 0 1px, transparent 1px 2px) 100% 0 / 45% 100% no-repeat,
+    /* milky and translucent: what stands behind shows through, softened */
+    linear-gradient(#e2e5e1bf, #d1d6d0c4 55%, #bac2b4cc);
+}
+/* Mirrored, so the right wall's inner face takes the front-left light. */
+.sides i:last-child { --face: #ffffff1f; left: auto; right: calc(-1 * var(--side-width)); scale: -1 1; }
+/* Rails along the top and bottom edges, following the same slope. */
+.sides i::before, .sides i::after {
+  content: ""; position: absolute; left: 0; right: 0; height: calc(var(--drop) + 6px);
+  clip-path: polygon(0 var(--drop), 100% 0, 100% 6px, 0 100%);
+  background: linear-gradient(90deg, #5a6062, #4b5052 30%, #3d4143);
+}
+.sides i::before { top: 0; }
+.sides i::after { bottom: 0; }
+
+/* The two rear corner posts, from the roof to the ground. */
+.posts {
+  position: absolute; top: 4.6%; bottom: 8%; left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px));
+  /* The post between the panels carries on below their bottom rail (at 15%) down to its base plate: 7% of the
+     shelter's height out of this box's 87.4%. */
+  background: linear-gradient(90deg, #6a7072 0 1px, #4b5052 1px, #3d4143) 50% 100% / 6px calc(8.01% + 1px) no-repeat;
+}
+.posts::before, .posts::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8px; box-shadow: 2px 0 3px -1px #0003; }
+.posts::before { left: -4px; background: var(--post-l); }
+.posts::after { right: -4px; background: var(--post-r); }
+/* The two front posts at the side walls' front edges, nearer, so a touch wider; from under the roof's end segments to
+   feet --drop lower than the rear ones. The top tucks under the sloping segment. */
+.front {
+  position: absolute; top: calc(4.6% + var(--drop) - 3px); bottom: calc(8% - var(--drop));
+  left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px));
+}
+.front::before, .front::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9px; box-shadow: 2px 0 3px -1px #00000038; }
+.front::before { left: calc(-1 * var(--side-width) - 4px); background: var(--post-l); }
+.front::after { right: calc(-1 * var(--side-width) - 4px); background: var(--post-r); }
+/*
+ * Base plates bolted down under the posts, seen from just above with light from the front left, the same build front
+ * and rear: a lit top face drawn as a trapezoid (its back edge narrower, as the waymarker's top), two bolt heads on it,
+ * the post's foot standing in its middle with a hairline of shadow where it meets the plate and a short cast shadow to
+ * its right, a lit front arris over a short shaded front edge, and a tight contact shadow falling right. The plate
+ * paints over the post's last few pixels and redraws its foot, so the post always ends on the top face. --pimg is the
+ * post's own face (left or right of centre), --post its width, --top the top face's depth.
+ */
+.plates { position: absolute; bottom: 7.4%; left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px)); height: 7px; }
+.plates i { --pimg: var(--post-l); --post: 8px; --top: 4px; position: absolute; bottom: 0; width: 22px; height: 7px; translate: -50% 0; }
+.plates i::before {
+  content: ""; position: absolute; left: 1px; right: -4px; bottom: -2px; height: 4px; border-radius: 50%;
+  background: radial-gradient(closest-side, #00000066, #00000029 60%, transparent); filter: blur(.6px);
+}
+.plates i::after {
+  content: ""; position: absolute; inset: 0;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% var(--top), 100% 100%, 0 100%, 0 var(--top));
+  background:
+    /* the post's foot, the hairline where it meets the plate, and its shadow across the top face */
+    var(--pimg) 50% 0 / var(--post) calc(var(--top) - 1.5px) no-repeat,
+    linear-gradient(#1c1f21 0 0) 50% calc(var(--top) - 1.5px) / calc(var(--post) + 1px) 1px no-repeat,
+    linear-gradient(90deg, #00000040, transparent) calc(50% + var(--post) / 2 + 2.5px) 0 / 5px calc(var(--top) - .5px) no-repeat,
+    /* hex bolt heads, lit top left */
+    radial-gradient(circle at 42% 38%, #d6dbdc 0 .45px, #5d6366 .8px, #26292b 1.3px, transparent 1.7px) left 2.5px top .3px / 4px 3.5px no-repeat,
+    radial-gradient(circle at 42% 38%, #d6dbdc 0 .45px, #5d6366 .8px, #26292b 1.3px, transparent 1.7px) right 2.5px top .3px / 4px 3.5px no-repeat,
+    /* the lit front arris, then the short front edge in shade, darker away from the light */
+    linear-gradient(#cdd3d4 0 0) 0 var(--top) / 100% 1px no-repeat,
+    linear-gradient(90deg, #7d8486, #575d5f 55%, #3e4345) 0 100% / 100% calc(100% - var(--top)) no-repeat,
+    /* the top face, catching the light from the front left */
+    linear-gradient(100deg, #c4cacb, #a6adaf 60%, #8e9597);
+}
+/* Right of centre the posts show their lit left face; the middle post is the panels' flat steel. */
+.plates i:nth-child(3), .plates i:nth-child(5) { --pimg: var(--post-r); }
+.plates i:nth-child(2) { --pimg: linear-gradient(90deg, #6a7072 0 1px, #4b5052 1px, #3d4143); --post: 6px; width: 18px; }
+/* The shelter's own contact shadow along its foot, matching the waymarker's (soft, offset a little right, away from the front-left light). */
+.plates::before { content: ""; position: absolute; left: calc(-1% - var(--side-width)); right: calc(-4% - var(--side-width)); bottom: -.6svh; height: 1.2svh; border-radius: 50%; background: var(--ground); filter: blur(2px); }
+.plates i:nth-child(1) { left: 0; }
+.plates i:nth-child(2) { left: 50%; }
+.plates i:nth-child(3) { left: 100%; }
+/* The front feet, under the front posts: lower on screen, and a little larger for being nearer. */
+.plates i:nth-child(n + 4) { --post: 9px; --top: 4.5px; bottom: calc(-1 * var(--drop)); width: 26px; height: 8px; }
+.plates i:nth-child(4) { left: calc(-1 * var(--side-width) + .5px); }
+.plates i:nth-child(5) { left: calc(100% + var(--side-width) - .5px); }
+
+/*
+ * Bench: a timber seat of slats on two steel legs, filling the bay between the corner posts. The box spans the seating
+ * area, as .posts does, and is a size container so 2.4cqw is the side walls' reach (--side-width), as in .roof. Depth
+ * runs from the rear posts (0) to the front posts (1): a post's inside face at depth t sits 4px in from x = -t * reach,
+ * and t * --drop lower. The seat runs from depth .15 to .85, so its top is a foreshortened trapezoid .7 --drop deep whose
+ * ends slope out as the side walls do, kept --clear inside the posts; its front face drops straight. The feet stand at
+ * depth .5 (.5 --drop below the rear posts' feet); the box grows by the same amount, so the seat top stays at 29%.
+ */
+.bench {
+  position: absolute; left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px));
+  bottom: calc(8% - .5 * var(--drop)); height: calc(21% + .5 * var(--drop));
+  container-type: inline-size;
+  --reach: 2.4cqw; --clear: 5px; --seat-top: calc(.7 * var(--drop)); --seat: calc(var(--seat-top) + 13%);
+  /* clip-path on the seat clips its own shadow, so the shadow is cast from the whole bench */
+  filter: drop-shadow(1px 2px 2px #00000038);
+}
+.bench::before {
+  content: ""; position: absolute; top: 0; height: var(--seat);
+  left: calc(4px + var(--clear) - .85 * var(--reach)); right: calc(4px + var(--clear) - .85 * var(--reach));
+  clip-path: polygon(calc(.7 * var(--reach)) 0, calc(100% - .7 * var(--reach)) 0, 100% var(--seat-top), 100% 100%, 0 100%, 0 var(--seat-top));
+  /* Three timber slats on the lit top with dark gaps between them, a little grain, the front slat's face in shade with a lit left end. */
+  background:
+    linear-gradient(90deg, #f0d3ad 0 1px, transparent 1px) 0 100% / 100% calc(100% - var(--seat-top)) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 23px, #6f4f311f 23px 24px, transparent 24px 61px, #fff1d61a 61px 62px, transparent 62px 97px),
+    linear-gradient(#d7b386 0 28%, #3a271880 28% 40%, #c9a174 40% 60%, #3a271880 60% 72%, #d2ab7d 72%) 0 0 / 100% var(--seat-top) no-repeat,
+    linear-gradient(#96693f, #7a5534);
+}
+.bench i { position: absolute; top: var(--seat); bottom: 0; width: 6px; background: var(--post-l); }
+/* Each leg: a bracket under the seat and a level foot plate, lit on top like the posts' base plates. */
+.bench i::before { content: ""; position: absolute; top: 0; left: -7px; right: -7px; height: 5px; background: linear-gradient(#3b4042, #2b2f31); }
+.bench i::after {
+  content: ""; position: absolute; bottom: 0; left: -5px; right: -5px; height: 3px;
+  background: linear-gradient(#cdd3d4 0 .5px, #a6adaf .5px 1.5px, #575d5f 1.5px); box-shadow: 1px 1px 1.5px #0004;
+}
+.bench i:first-child { left: 11%; }
+.bench i:last-child { right: 11%; background: var(--post-r); }
+/* Contact shadow on the ground. */
+.bench::after { content: ""; position: absolute; left: 4%; right: 0; bottom: -.6svh; height: 1.2svh; border-radius: 50%; background: var(--ground); filter: blur(2px); }
+
+/*
+ * Roof: one continuous canopy of corrugated translucent polycarbonate over the seating area, pitched up towards the
+ * back so that, seen from just above, its top shows as a shallow foreshortened plane. Its back edge sits over the rear
+ * posts at the top of the box; its front edge, wider for being nearer, runs out past the front posts, so the plane is
+ * a trapezoid whose sloping sides carry a thin steel edge channel. Under the front edge, a short dark steel lip with
+ * bolts and a drip edge sits on the front posts' tops and casts the roof's shadow onto the panels. The rear posts run
+ * up under the sheet and show through it faintly, as do the two purlins it rests on.
+ *
+ * The box spans the seating area, as .sides does; it is a size container so the canopy can turn the side walls' reach
+ * (--side-width, 2.4% of this width) into lengths for its clip-path and backgrounds: 2.4cqw is the same distance.
+ * --rear and --fx are the overhangs past the rear and front post centres; --lip the lip's height. The bottom of the
+ * box is the front posts' tops (4.6% + --drop, less the 3px they tuck under).
+ */
+.roof {
+  position: absolute; top: 0; height: calc(4.6% + var(--drop)); left: calc(var(--gl) - var(--sh, 0px)); right: calc(var(--pw) + 3.4% + var(--sh, 0px));
+  container-type: inline-size;
+  --rear: 10px;
+  --fx: calc(2.4cqw + 11px);
+  --lip: 8px;
+}
+.canopy {
+  --in: calc(var(--fx) - var(--rear));
+  position: absolute; top: 0; bottom: calc(var(--lip) - 1px); left: calc(-1 * var(--fx)); right: calc(-1 * var(--fx));
+  clip-path: polygon(var(--in) 0, calc(100% - var(--in)) 0, 100% 100%, 0 100%);
+  background:
+    /* the back edge's thickness, a dark hairline */
+    linear-gradient(#5d6365 0 1px, transparent 1px),
+    /* grime and leaf litter caught along the high back edge, and a few streaks washed forward down the valleys */
+    linear-gradient(#6b5d4633, transparent 28%),
+    repeating-linear-gradient(90deg, transparent 0 58px, #7a6f5a17 58px 61px, transparent 61px 133px, #7a6f5a12 133px 135px, transparent 135px 197px),
+    /* through the sheet: the rear posts rising under the back edge, and the two purlins */
+    linear-gradient(#0000000d, #00000026) calc(var(--fx) - 4px) 0 / 8px 100% no-repeat,
+    linear-gradient(#0000000d, #00000026) calc(100% - var(--fx) + 4px) 0 / 8px 100% no-repeat,
+    linear-gradient(transparent 2px, #0000001f 2px 5px, transparent 5px),
+    linear-gradient(transparent calc(55% - 1px), #00000014 calc(55% - 1px) calc(55% + 2px), transparent calc(55% + 2px)),
+    /* sky light on the sheet, stronger at the left (front-left light), hazier towards the far back edge */
+    linear-gradient(100deg, #ffffff38, transparent 45%, #0000000f),
+    linear-gradient(#ffffff26, transparent 45%, #0000000d),
+    /* the corrugation: ribs running front to back, each crest lit on its left flank and shaded on its right */
+    repeating-linear-gradient(90deg, #fbfcf8 0 1px, #eceee9 1px 3px, #d6dad3 3px 5px, #bcc2b9 5px 7px, #cdd1ca 7px 9px);
+}
+/* The edge channels along the sloping sides, the left one catching the light. */
+.canopy::before, .canopy::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--in) + 5px); }
+.canopy::before {
+  left: 0; clip-path: polygon(var(--in) 0, calc(var(--in) + 5px) 0, 5px 100%, 0 100%);
+  background: linear-gradient(90deg, #dfe3e3, #a3aaac 45%, #6f7678);
+}
+.canopy::after {
+  right: 0; clip-path: polygon(0 0, 5px 0, 100% 100%, calc(100% - 5px) 100%);
+  background: linear-gradient(90deg, #5f6668, #8b9294 55%, #b4babb);
+}
+/* The front lip: dark steel, a lit top arris where the sheet folds over it, bolts, and the drip edge's highlight. */
+.lip {
+  position: absolute; bottom: 0; height: var(--lip); left: calc(-1 * var(--fx)); right: calc(-1 * var(--fx)); border-radius: 0 0 1px 1px;
+  background:
+    radial-gradient(circle at 42% 38%, #9ea5a7 0 .5px, #3a3e40 .9px 1.2px, transparent 1.6px) 24px 45% / 48px 4px repeat-x,
+    linear-gradient(transparent calc(100% - 3px), #8a9092 calc(100% - 3px) calc(100% - 2px), #222527 calc(100% - 2px)),
+    linear-gradient(90deg, #ffffff1f, transparent 25%, transparent 75%, #00000024),
+    linear-gradient(#9aa1a3 0 1px, #474c4e 1px, #383c3e 60%, #2d3133);
+  box-shadow: 0 7px 9px -6px #0000008c;
+}
+/* The open ends of the sheet's valleys along the lip's top, one per rib. */
+.lip::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 3px;
+  background: radial-gradient(3px 3px at 50% 100%, #3a3f41 0 55%, transparent 75%) 1px 0 / 9px 3px repeat-x;
+  opacity: .7;
+}

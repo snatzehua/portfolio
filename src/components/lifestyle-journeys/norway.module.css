@@ -1,0 +1,204 @@
+/*
+ * 01 Norway, inside the A-frame cabin at Svolvær (norway-scene.tsx). .norway is the <section> (journey-scroller sets --p
+ * on it); every phase is 1 at rest, so reduced motion shows the finished composition. Only transform and opacity move.
+ *   --cf .02 → .08   the article cutting fades out (1 → 0) as the chapter settles; 0 at rest, so it never shows with reduced motion
+ *   --a  .02 → .22   the title fades in
+ *   --x  .04 → .90   the view outside pans slowly from right to left
+ *   --g  .30 → .44   the green aurora fades in over the red
+ *   --k  .60 → .74   the pink aurora fades in over the green
+ *   --cm .74 → .90   the camera rises from below the screen, turning upright, playing the film
+ */
+.norway {
+  --cf: calc(1 - clamp(0, calc((var(--p) - .02) / .06), 1));
+  --a: clamp(0, calc((var(--p) - .02) / .2), 1);
+  --x: clamp(0, calc((var(--p) - .04) / .86), 1);
+  --g0: clamp(0, calc((var(--p) - .3) / .14), 1);
+  --k0: clamp(0, calc((var(--p) - .6) / .14), 1);
+  --g: calc(var(--g0) * var(--g0) * (3 - 2 * var(--g0)));
+  --k: calc(var(--k0) * var(--k0) * (3 - 2 * var(--k0)));
+  --cm0: clamp(0, calc((var(--p) - .74) / .16), 1);
+  --cm: calc(var(--cm0) * var(--cm0) * (3 - 2 * var(--cm0)));
+}
+.stage {
+  color: #fff4e2; background: #120c07;
+  /* The window's size and top (see .window), and the A-frame built round it (a-frame.tsx): its apex 10 hundredths of
+     the window above the window's (--ay; GAP there), its rafters parallel to the window's heads (42 down for every 50 across). The
+     window stands on the floor line at 87svh (raised from 93svh on 7 December 2026 so enough floor shows for the
+     light the panes cast on it). */
+  --W: min(62vw, calc(80svh / .92));
+  --wt: calc(87svh - var(--W) * .92);
+  --u: calc(var(--W) / 100); /* a hundredth of the window: the boards' unit, and the A-frame drawing's */
+  --ay: calc(var(--wt) - var(--u) * 10);
+  /* Where the rafters' undersides meet the gable wall, at the apex: the room's shade stops there (see .shade). */
+  --aw: calc(var(--ay) + var(--u) * 8.32);
+  /* The floor line, and the eye: the vanishing point the floorboards and roof boards run to, half way up the window. */
+  --fy: 87svh;
+  --vy: calc(var(--wt) + var(--W) * .5);
+  --fd: calc(var(--fy) - var(--vy));
+  /* Pine grain, drawn once as a noise texture: long dark streaks along the board (and a version turned for the floor). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0024 .15' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .04 0 0 0 0 .02 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='640'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.15 .0024' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .04 0 0 0 0 .02 1.5 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* The gable wall: horizontal tongue-and-groove pine (the boards and knots come from norway-scene.tsx), with a plain
+   skirting board along the floor. The room has no light of its own (author request, 7 December 2026): what light there
+   is comes through the window (.spill), so away from it everything falls almost to black. */
+.wall {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    linear-gradient(transparent calc(var(--fy) - 2.6svh), #00000080 calc(var(--fy) - 2.6svh - 1px), #7a5a3a40 calc(var(--fy) - 2.6svh), #3a2512 calc(var(--fy) - 2.4svh), #2c1b0c calc(var(--fy) - 2px), #000 var(--fy)),
+    var(--knots),
+    var(--grain) 0 0 / 640px 160px,
+    var(--boarding),
+    #3d2814;
+}
+
+/* The floor: boards running away from you towards the gable, so they meet at the eye's vanishing point; a dark line
+   where they meet the skirting. */
+.floor {
+  position: absolute; z-index: 0; left: 0; right: 0; top: var(--fy); bottom: 0;
+  background:
+    linear-gradient(#000000cc, #00000059 .6svh, transparent 2svh),
+    var(--floorboards), /* equal-width boards to the vanishing point (norway-scene.tsx) */
+    var(--grain-v) 0 0 / 160px 640px,
+    linear-gradient(#3b2613, #33200f);
+}
+
+/*
+ * The light from outside. .shade darkens the whole room towards black away from the window. Over it, one layer per
+ * aurora photo, in its colour, crossfading with the view (red, then green, then pink; only opacity changes): a faint
+ * glow round the upper window, and on the floor (::before) the light the lower glazing lets in. Only the glass passes
+ * light, and it falls at an angle, so the pool is the panes' cast shape: it starts a little way out from the wall (the
+ * floor against the sill is in the frame's shadow), each pane throws its own patch spreading towards you along the
+ * floorboards, and the jambs, mullions and meeting stiles cast fully dark stripes that run back to their feet. The
+ * patches widen and soften with distance, are brightest near the wall and fade; the floorboards' joints show through.
+ * Nothing glows where the timber meets the floor or wall (author request, 7 December 2026).
+ */
+.shade, .spill { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+/* The shade covers the gable wall, the window's surround and the whole floor; the A-frame drawing carries its own
+   darkness above the line where the rafters meet the wall. The polygon follows that line down to the floor line (on wide
+   screens it reaches the floor before the screen's sides) and spans the full width below it. */
+.shade {
+  --run: calc((var(--fy) - var(--aw)) / .84);
+  clip-path: polygon(50% var(--aw), calc(50% + var(--run)) var(--fy), 300% var(--fy), 300% 300%, -200% 300%, -200% var(--fy), calc(50% - var(--run)) var(--fy));
+  background: radial-gradient(calc(var(--W) * .86) calc(var(--W) * .74) at 50% calc(var(--wt) + var(--W) * .52), #0000003d 0, #000000a8 55%, #000000ed 90%, #000000fa); }
+.spill {
+  --c: #ff5f6e;
+  /* The pool's angles at the vanishing point: --pa is the window's half-width; each stop is measured from 2° outside its
+     right edge, at a fraction of the window's width from its centre line. Pane edges: the jambs' inner faces at .477,
+     the mullions' faces at .181 and .153, the meeting stiles' at .007. */
+  --pa: atan2(calc(var(--W) * .5), var(--fd));
+  --L: color-mix(in srgb, var(--c) 40%, transparent);
+  background: radial-gradient(calc(var(--W) * .62) calc(var(--W) * .5) at 50% calc(var(--wt) + var(--W) * .4), color-mix(in srgb, var(--c) 14%, transparent), color-mix(in srgb, var(--c) 4%, transparent) 55%, transparent 88%);
+}
+.spill::before {
+  content: ""; position: absolute; left: 0; right: 0; top: var(--fy); bottom: 0;
+  --r0: calc(var(--pa) + 2deg);
+  background: conic-gradient(from calc(180deg - var(--r0)) at 50% calc(var(--vy) - var(--fy)),
+    transparent calc(var(--r0) - atan2(calc(var(--W) * .477), var(--fd))),
+    var(--L) calc(var(--r0) - atan2(calc(var(--W) * .461), var(--fd))),
+    var(--L) calc(var(--r0) - atan2(calc(var(--W) * .196), var(--fd))),
+    transparent calc(var(--r0) - atan2(calc(var(--W) * .181), var(--fd))),
+    transparent calc(var(--r0) - atan2(calc(var(--W) * .153), var(--fd))),
+    var(--L) calc(var(--r0) - atan2(calc(var(--W) * .138), var(--fd))),
+    var(--L) calc(var(--r0) - atan2(calc(var(--W) * .021), var(--fd))),
+    transparent calc(var(--r0) - atan2(calc(var(--W) * .007), var(--fd))),
+    transparent calc(var(--r0) + atan2(calc(var(--W) * .007), var(--fd))),
+    var(--L) calc(var(--r0) + atan2(calc(var(--W) * .021), var(--fd))),
+    var(--L) calc(var(--r0) + atan2(calc(var(--W) * .138), var(--fd))),
+    transparent calc(var(--r0) + atan2(calc(var(--W) * .153), var(--fd))),
+    transparent calc(var(--r0) + atan2(calc(var(--W) * .181), var(--fd))),
+    var(--L) calc(var(--r0) + atan2(calc(var(--W) * .196), var(--fd))),
+    var(--L) calc(var(--r0) + atan2(calc(var(--W) * .461), var(--fd))),
+    transparent calc(var(--r0) + atan2(calc(var(--W) * .477), var(--fd))));
+  /* The panes' cast shape along the floor, clear but not cut out (author, 7 December 2026): the frame's shadow leaves a
+     dark gap about 5.5 hundredths of the window deep, then each patch blends in over a moderate penumbra, dims a little
+     with distance and fades out over a short far edge (about 11–13). The side edges soften with distance on their own,
+     since they are angles at the vanishing point. The floorboards' joints darken the light. */
+  mask-image:
+    linear-gradient(#0000 0, #0000 calc(var(--u) * 5.1), #0000004d calc(var(--u) * 5.8), #000000c7 calc(var(--u) * 6.5), #000 calc(var(--u) * 7.1), #000000b8 calc(var(--u) * 10.6), #00000059 calc(var(--u) * 11.7), #0000 calc(var(--u) * 12.9)),
+    var(--floor-joints);
+  mask-composite: intersect;
+}
+.spillR { opacity: calc(1 - var(--g)); }
+.spillG { --c: #6dffa8; opacity: calc(var(--g) * (1 - var(--k))); }
+.spillP { --c: #e38bd0; opacity: var(--k); }
+/* Their own layers while the chapter is on screen, so the crossfades only recomposite. */
+:global([data-active]) .spill { will-change: opacity; }
+
+/*
+ * The A-frame (a-frame.tsx): the rafters, the tie beam and the boarded roof slopes running back towards you, one static
+ * SVG drawn in the window's units round the rafters' apex. Its box spans 260 either side of the centre line and from
+ * 160 above the apex to 110 below it, enough to reach the edges of any screen; the stage clips the rest.
+ */
+.aframe {
+  position: absolute; z-index: 2; pointer-events: none;
+  left: calc(50% - var(--u) * 260); top: calc(var(--ay) - var(--u) * 160);
+  width: calc(var(--u) * 520); height: calc(var(--u) * 270);
+}
+.norwayLabel { left: 6vw; top: 12svh; opacity: var(--a); }
+
+/*
+ * The gable window, after the author's frame: a pentagon 100 wide and 92 tall (the gable 42, the glazed wall below it
+ * 50), centred and as large as the room allows (author request, 7 December 2026), standing just above the floor.
+ */
+.window {
+  position: absolute; z-index: 10; width: var(--W); aspect-ratio: 100 / 92;
+  left: calc(50vw - var(--W) / 2); top: var(--wt);
+}
+.view, .glass { position: absolute; inset: 0; clip-path: polygon(0 100%, 0 45.65%, 50% 0, 100% 45.65%, 100% 100%); }
+.view { background: #05070b; }
+/* Each view is 16% wider than the window so it can pan; the original photos are never drawn wider than their pixels. */
+.view > a { position: absolute; top: 0; bottom: 0; left: -8%; right: -8%; translate: calc((.5 - var(--x)) * 12%) 0; }
+.view > a > span { position: absolute; inset: 0; height: 100%; }
+/* The photo on top is the one the viewer opens: a layer comes forward once it is more than half faded in. */
+.v0 { z-index: 1; }
+.v1 { opacity: var(--g); z-index: calc(2 * round(var(--g), 1)); }
+.v2 { opacity: var(--k); z-index: calc(3 * round(var(--k), 1)); }
+/* The glass, just visible: a faint grey film, two soft diagonal reflections and a fine bright edge where it meets the frame. */
+.glass {
+  z-index: 4; pointer-events: none;
+  background:
+    linear-gradient(116deg, transparent 18%, #ffffff0c 23%, #ffffff05 27%, transparent 31%),
+    linear-gradient(116deg, transparent 60%, #ffffff08 64%, transparent 69%),
+    #c8d2e006;
+}
+
+/* The timber (gable-window.tsx), backlit by the sky. */
+.frame { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/*
+ * The article cutting (author request, 7 December 2026): flat, centred, just below the top of the stage, lit as the page.
+ * It arrives with the chapter and fades quickly once the stage pins (--cf). Fully faded it scales to nothing, so it no
+ * longer takes clicks; keyboard focus brings it back.
+ */
+.cutting {
+  position: absolute; z-index: 25; left: 50%; top: 4svh; width: clamp(280px, 24vw, 440px); display: block; padding: 6px;
+  background: #fff; box-shadow: 0 2px 4px #0006, 0 14px 32px -8px #000c;
+  opacity: var(--cf); translate: -50% calc((1 - var(--cf)) * -1.5svh); scale: round(up, var(--cf), 1);
+}
+.cutting img { display: block; width: 100%; height: auto; }
+.cutting:focus-visible { opacity: 1; scale: 1; outline: 2px solid currentColor; outline-offset: 4px; }
+
+/*
+ * The camera (vlog-camera.tsx), held upright: it rises from below the screen's bottom edge, turning upright from a tilt,
+ * and comes to rest large and centred in front of the window, still turned slightly (author request, 7 December 2026).
+ */
+.cameraSpot {
+  position: absolute; z-index: 20; left: 50%; top: 6svh; height: 88svh; aspect-ratio: 526 / 1006;
+  transform-origin: 50% 100%;
+  translate: calc(-50% + (1 - var(--cm)) * 5vw) calc((1 - var(--cm)) * 100svh);
+  rotate: calc((1 - var(--cm)) * 20deg - 3deg);
+}
+/* Its own layer while the chapter is on screen: the rise is then only moved, and the drawing is never repainted. */
+:global([data-active]) .cameraSpot { will-change: translate, rotate; }
+
+@media (max-width: 700px) {
+  .norwayLabel { top: 8svh; }
+  .stage { --W: 88vw; --wt: 19svh; }
+  /* The window stands high in the wall here, far above the floor: no pool of light reaches the bottom of the screen. */
+  .spill::before { content: none; }
+  /* Full width less the margins, below the title. */
+  .cutting { top: 19svh; width: calc(100% - 40px); }
+  .cameraSpot { left: auto; right: 5vw; top: auto; bottom: 3svh; height: 36svh; translate: none; rotate: none; }
+}

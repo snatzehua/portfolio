@@ -86,6 +86,8 @@ export default function HomeBookshelf({ entries: newest, total = newest.length }
             aria-label={`${entry.title}, ${entry.source}, ${bookshelfTypeLabels[entry.type]}, ${bookshelfCategoryLabels[entry.category]} (opens in a new tab)`}
             onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onBlur={() => setActive(null)}>
             <span className="shelf-item-top" aria-hidden="true" />
+            {/* A leaning object turns its back cover towards the viewer; scrolls are cylinders and need no face. */}
+            {i === leaning && entry.type !== "other" && <span className="shelf-item-side" aria-hidden="true" />}
             {entry.type === "other" && scrollStripStyles.map((stripStyle, k) => <span key={k} className="scroll-strip" style={stripStyle} aria-hidden="true" />)}
             {entry.type !== "other" && <span className="shelf-item-label" aria-hidden="true">
               <span className="shelf-item-title">{entry.title}</span>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import PortfolioShell from "@/components/portfolio/portfolio-shell";
 
 export default function NotFound() {

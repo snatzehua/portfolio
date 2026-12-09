@@ -17,7 +17,7 @@
 .writing-section-side h3 { font-size: 28px; margin-bottom: 12px; }
 .writing-section-side :is(article, .writing-preview) > p:not(.writing-idea-meta) { color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 8px; }
 .writing-preview { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; color: inherit; text-decoration: none; }
-.writing-preview h3 { transition: color .18s; }
+.writing-preview h3 { transition: color var(--motion-fast, 160ms); }
 .writing-preview:is(:hover, :focus-visible) h3 { color: var(--accent); }
 .writing-section-puzzles { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; padding-block: 24px; border-block: 1px solid var(--line); margin-top: 32px; font-size: 15px; }
 .writing-section-puzzles p { color: var(--ink); }
@@ -130,7 +130,7 @@
 .drawn-shelf-books { display: flex; align-items: flex-end; gap: 2px; min-height: 204px; margin: 0; padding: 0 18px 0 8px; list-style: none; background: linear-gradient(180deg, #0000 62%, #272b280c); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .drawn-shelf-books > li { display: flex; align-items: flex-end; flex: none; }
 .drawn-shelf-plank { height: 12px; border-radius: 1px 1px 3px 3px; background: linear-gradient(180deg, #ebe5d8 0 3px, #ddd4c2 3px, #d1c7b3); box-shadow: inset 0 1px 0 #fff9, 0 10px 12px -8px #272b2866; }
-.shelf-item { position: relative; display: flex; justify-content: center; width: var(--item-w); height: var(--item-h); background-color: var(--item-bg); color: #f7f5ef; text-decoration: none; transform-origin: bottom center; transition: transform .25s ease, filter .25s ease; outline-offset: 3px; }
+.shelf-item { position: relative; display: flex; justify-content: center; width: var(--item-w); height: var(--item-h); background-color: var(--item-bg); color: #f7f5ef; text-decoration: none; transform-origin: bottom center; transition: transform var(--motion-base, 220ms) var(--motion-ease, ease), filter var(--motion-base, 220ms) var(--motion-ease, ease); outline-offset: 3px; }
 .shelf-item-label { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; height: 100%; min-height: 0; overflow: hidden; }
 /* English spines read top to bottom. */
 .shelf-item-title, .shelf-item-source { writing-mode: vertical-rl; text-orientation: sideways; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; }
@@ -199,17 +199,113 @@
 .shelf-item-paper .shelf-item-top { background: linear-gradient(180deg, #0000004d, #ffffff1f 30%, #00000040) 0 0 / 100% 14px no-repeat, linear-gradient(var(--item-accent, #272b28), var(--item-accent, #272b28)) 0 0 / 100% 14px no-repeat, linear-gradient(180deg, #0000 55%, #00000026), repeating-linear-gradient(90deg, #f6f1e4 0 1px, #e0d8c6 1px 2px); }
 .shelf-item-tool { --item-d: 66px; --board: 4px; }
 /* Video case: a solid plastic top. */
-.shelf-item-video .shelf-item-top { --item-d: 50px; background: linear-gradient(180deg, #ffffff26, #0000 70%), var(--item-bg); }
+.shelf-item-video { --item-d: 50px; }
+.shelf-item-video .shelf-item-top { background: linear-gradient(180deg, #ffffff26, #0000 70%), var(--item-bg); }
 /* Cassette case: clear plastic over the coloured card. */
-.shelf-item-podcast .shelf-item-top { --item-d: 44px; background: linear-gradient(180deg, #ffffffb3, #ffffff59), var(--item-bg); box-shadow: inset 0 0 0 1px #dfe3e0; }
+.shelf-item-podcast { --item-d: 44px; }
+.shelf-item-podcast .shelf-item-top { background: linear-gradient(180deg, #ffffffb3, #ffffff59), var(--item-bg); box-shadow: inset 0 0 0 1px #dfe3e0; }
 /* Scroll: the rolled end, a spiral of paper around a hollow core. */
 .shelf-item-other .shelf-item-top { --item-d: var(--item-w); border-radius: 50%;
   background: radial-gradient(circle, #5a4a30 0 8%, #0000 9%), repeating-radial-gradient(circle, var(--item-bg) 0 1.5px, #b9a77f 1.5px 2.5px); }
 /* The last item leans right against the bookend, pivoting on its bottom-right corner so it never dips into the
-   plank. Its upper edge meets the bookend top at 96px x tan(8deg), about 13px, hence the gap. */
-.drawn-shelf-leaning { margin-right: 13px; }
-.drawn-shelf-leaning .shelf-item { transform: rotate(8deg); transform-origin: bottom right; }
-.drawn-shelf-leaning .shelf-item:is(:hover, :focus-visible) { transform: rotate(8deg) rotateX(-24deg); }
+   plank. Its upper edge meets the bookend top at 96px x tan(8deg), about 13px, hence the gap. Like a real leaning
+   book it also turns a little on its vertical axis (rotateY, about the same corner, so the contact with the bookend
+   is unchanged), which brings its back cover (.shelf-item-side) into view in the wedge it opens on its left. */
+.drawn-shelf-leaning { --lean: rotate(8deg) rotateY(18deg); margin-right: 13px; }
+.drawn-shelf-leaning .shelf-item { transform: rotateX(0deg) var(--lean); transform-origin: bottom right; }
+.drawn-shelf-leaning .shelf-item:is(:hover, :focus-visible) { transform: rotateX(-24deg) var(--lean); }
+/* Layering. Every li is its own stacking context (perspective), so the browser cannot sort the turned cover against
+   its neighbours in 3D; paint order decides. The cover lies behind the neighbour it is turned towards, so the leaning
+   item always paints beneath the other items, hovered or not, and the neighbour hides the cover's lower part as a real
+   neighbour would. Hover must not lift it (the general li:hover z-index would draw the cover over the neighbour). Only
+   the bookend it leans on goes beneath it while it is tipped, so the tipped top comes forward over the bookend; the
+   bookend comes back up only after the tip has settled (delayed z-index), so it never cuts across the returning item.
+   Nothing here depends on the lean direction: an item leaning left would take the same rules with its bookend on the
+   left. The list is isolated so the negative z-indices stay above the shelf's own background. */
+.drawn-shelf-books { isolation: isolate; }
+.drawn-shelf-books > li.drawn-shelf-leaning { position: relative; z-index: -1; }
+.drawn-shelf-leaning + li { position: relative; z-index: 0; transition: z-index 0s var(--motion-base, 220ms); }
+.drawn-shelf-leaning:is(:hover, :focus-within) + li { z-index: -2; transition: none; }
+/* Back cover: a plane hinged on the spine's left edge and folded back into the shelf, the side counterpart of
+   .shelf-item-top. Its right end meets the spine; its left end is the back of the object, shaded away from the light.
+   It faces left, towards the front-left light, but sits in the gap beside the neighbour, so it is slightly dimmer than
+   the spine and darkens towards the back and the foot (--side-shade, also laid over each face's printed details).
+   Seen turned 18deg the face is foreshortened to about a third of its depth, so patterns are bold across and finer
+   along the height. Generic designs only: no text or logos. Per-type faces follow; scrolls have none. */
+.shelf-item-side { position: absolute; top: 0; left: calc(var(--item-d, 60px) * -1); width: var(--item-d, 60px); height: 100%; transform-origin: right center; transform: rotateY(-90deg); backface-visibility: hidden; pointer-events: none;
+  --side-shade: linear-gradient(90deg, #00000047, #0000001a 55%, #ffffff14 calc(100% - 2px), #0000002e calc(100% - 2px)), linear-gradient(180deg, #0000 50%, #00000029);
+  background: var(--side-shade), var(--item-bg); }
+.shelf-item-side::before, .shelf-item-side::after { content: none; position: absolute; pointer-events: none; }
+/* Hardback: book cloth (a fine weave) on the board, with the hinge groove beside the spine, a blind-stamped double
+   frame with dot ornaments in its corners, and a small stamped lozenge at the centre. Blind stamping is pressed, not
+   inked: a darker edge with a faint lit edge below it. */
+.shelf-item-book .shelf-item-side { border-radius: 2px 0 0 2px; background:
+    linear-gradient(90deg, #0000 calc(100% - 8px), #00000047 calc(100% - 8px) calc(100% - 6px), #ffffff1a calc(100% - 6px) calc(100% - 5px), #0000 calc(100% - 5px)),
+    var(--side-shade),
+    repeating-linear-gradient(0deg, #ffffff0d 0 1px, #0000 1px 2px), repeating-linear-gradient(90deg, #00000014 0 1px, #0000 1px 2px),
+    var(--item-bg); }
+.shelf-item-book .shelf-item-side::before { content: ""; inset: 9px 13px 9px 7px; border: 1.5px solid #0000004d; border-radius: 1px; box-shadow: 0 1px 0 #ffffff1a, inset 0 1px 0 #ffffff14; outline: 1px solid #00000033; outline-offset: -5px;
+  background: radial-gradient(circle at 8px 8px, #00000047 0 1.5px, #0000 2px), radial-gradient(circle at calc(100% - 8px) 8px, #00000047 0 1.5px, #0000 2px),
+    radial-gradient(circle at 8px calc(100% - 8px), #00000047 0 1.5px, #0000 2px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #00000047 0 1.5px, #0000 2px); }
+.shelf-item-book .shelf-item-side::after { content: ""; top: calc(42% - 8px); left: calc(50% - 9px); width: 12px; height: 16px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: radial-gradient(circle, #ffffff1f 0 1.5px, #0000 2px), radial-gradient(circle, #0000 0 3.5px, #00000033 4px), #00000047; }
+/* Paperback: a printed abstract cover in the publisher colour: a disc, an offset ring, a band of diagonal hatching and
+   a closing rule, under the head rule. */
+.shelf-item-essay .shelf-item-side { background:
+    linear-gradient(180deg, var(--item-accent, #b5653f) 0 4px, #0000 4px),
+    var(--side-shade),
+    linear-gradient(#272b2899, #272b2899) 50% 86% / 64% 1.5px no-repeat,
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--item-accent, #b5653f) 70%, transparent) 0 3px, #0000 3px 7px) 50% 70% / 64% 14% no-repeat,
+    radial-gradient(circle at 58% 50%, #0000 0 9px, #272b28a6 9px 10.5px, #0000 11px),
+    radial-gradient(circle at 42% 34%, var(--item-accent, #b5653f) 0 15px, #0000 15.5px),
+    var(--item-bg); }
+/* Paper stack: no cover, so the last sheet shows: ruled lines below a clear head, a margin rule, and the clip on top. */
+.shelf-item-paper .shelf-item-side { background:
+    linear-gradient(180deg, var(--item-accent, #272b28) 0 12px, #0000 12px),
+    var(--side-shade),
+    linear-gradient(90deg, #0000 calc(76% - 1px), #c0675a8c calc(76% - 1px) 76%, #0000 76%),
+    linear-gradient(180deg, var(--item-bg) 0 24px, #0000 24px calc(100% - 12px), var(--item-bg) calc(100% - 12px)),
+    repeating-linear-gradient(180deg, #0000 0 5px, #6f8fa866 5px 6px), var(--item-bg); }
+/* Magazine: a glossy back cover with a blank masthead band, a photograph made of soft blocks of light and shade, and a
+   barcode turned on its side (bars across, so they survive the foreshortening) in a white box near the foot. */
+.shelf-item-article .shelf-item-side { background: linear-gradient(115deg, #ffffff2e, #0000 40%), var(--side-shade),
+    linear-gradient(#ffffff40, #ffffff40) 50% 7% / 76% 6% no-repeat, var(--item-bg); }
+.shelf-item-article .shelf-item-side::before { content: ""; top: 18%; height: 46%; left: 12%; right: 12%; box-shadow: 0 0 0 1px #ffffff2e;
+  background: var(--side-shade), linear-gradient(115deg, #ffffff33, #0000 45%),
+    radial-gradient(ellipse 60% 34% at 50% 100%, #00000066, #0000),
+    radial-gradient(circle at 34% 30%, #fff4d6b3 0 14%, #0000 34%),
+    linear-gradient(180deg, #0000 0 58%, color-mix(in srgb, var(--item-bg) 55%, #272b28) 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--item-bg) 45%, #ffffff), color-mix(in srgb, var(--item-bg) 80%, #272b28)); }
+.shelf-item-article .shelf-item-side::after { content: ""; bottom: 7%; height: 22px; left: 22%; width: 46%; border: 3px solid #f4f1e8; background: var(--side-shade),
+    repeating-linear-gradient(180deg, #1d1f1e 0 1px, #f4f1e8 1px 2px, #1d1f1e 2px 4px, #f4f1e8 4px 5px, #1d1f1e 5px 6px, #f4f1e8 6px 8px, #1d1f1e 8px 9.5px, #f4f1e8 9.5px 11px); }
+/* Video case: moulded plastic with ridged grips at head and foot and a clear sleeve on the face holding a printed insert
+   (blocks of the label colour), with the sleeve's gloss over it. */
+.shelf-item-video .shelf-item-side { border-radius: 2px 0 0 2px; background: var(--side-shade),
+    repeating-linear-gradient(180deg, #ffffff24 0 1px, #00000040 1px 2px, #0000 2px 4px) 0 4px / 100% 12px no-repeat,
+    repeating-linear-gradient(180deg, #ffffff24 0 1px, #00000040 1px 2px, #0000 2px 4px) 0 calc(100% - 4px) / 100% 12px no-repeat,
+    var(--item-bg); }
+.shelf-item-video .shelf-item-side::before { content: ""; inset: 20px 5px 20px 5px; border-radius: 1px; box-shadow: 0 0 0 1px #ffffff1f, inset 0 0 0 1px #0000004d;
+  background: var(--side-shade), linear-gradient(115deg, #ffffff38, #ffffff0a 30%, #0000 31% 72%, #ffffff17 73%, #0000),
+    linear-gradient(180deg, #0000 0 64%, #272b28 64% 66%, #0000 66%),
+    radial-gradient(circle at 50% 40%, #0000 0 7px, color-mix(in srgb, var(--item-accent, #f4efe2) 55%, #b5653f) 7px 12px, #0000 12.5px),
+    linear-gradient(160deg, var(--item-accent, #f4efe2) 0 48%, color-mix(in srgb, var(--item-accent, #f4efe2) 70%, #272b28) 48% 100%); }
+/* Audio cassette: the J-card behind the clear case, printed with stripes in shades of its own colour below a darker
+   block, seen through the case's tinted plastic and moulded rim. */
+.shelf-item-podcast .shelf-item-side { box-shadow: inset 0 0 0 2px #dfe3e0, inset 0 0 0 3px #ffffff66; background:
+    linear-gradient(115deg, #ffffff66, #ffffff1f 40%, #ffffff0d 70%, #ffffff33), var(--side-shade),
+    linear-gradient(180deg, #0000 0 52%, color-mix(in srgb, var(--item-bg) 70%, #272b28) 52% 57%, #0000 57% 59%,
+      color-mix(in srgb, var(--item-bg) 55%, #b5653f) 59% 64%, #0000 64% 66%, color-mix(in srgb, var(--item-bg) 60%, #244f3e) 66% 71%, #0000 71%),
+    linear-gradient(180deg, #0000 0 12%, color-mix(in srgb, var(--item-bg) 60%, #272b28) 12% 34%, #0000 34%) 50% 0 / 70% 100% no-repeat,
+    var(--item-bg); }
+/* Binder: a grained board with a blank clear label holder and the riveted ring mechanism near the spine. */
+.shelf-item-tool .shelf-item-side { border-radius: 3px 0 0 3px; background:
+    radial-gradient(circle at calc(100% - 9px) 22%, #f3f5f3 0 .8px, #b9bebb 1.2px 2.2px, #4f5552 2.6px, #0000 3px),
+    radial-gradient(circle at calc(100% - 9px) 78%, #f3f5f3 0 .8px, #b9bebb 1.2px 2.2px, #4f5552 2.6px, #0000 3px),
+    var(--side-shade),
+    repeating-linear-gradient(45deg, #ffffff0d 0 1px, #0000 1px 3px), repeating-linear-gradient(-45deg, #00000012 0 1px, #0000 1px 3px),
+    var(--item-bg); }
+.shelf-item-tool .shelf-item-side::before { content: ""; top: 14%; height: 24%; left: 14%; right: 26%; border-radius: 2px; box-shadow: inset 0 0 0 1px #00000033, 0 0 0 1.5px #ffffff26;
+  background: var(--side-shade), linear-gradient(115deg, #ffffff66, #ffffff14 45%, #0000 46%), #ebe7dc; }
 .drawn-shelf-bookend { position: relative; display: block; width: 5px; height: 96px; margin-left: 8px; border-radius: 2px 2px 0 0; background: linear-gradient(90deg, #4a4f4c, #272b28); }
 .drawn-shelf-bookend::after { content: ""; position: absolute; bottom: 0; left: 0; width: 16px; height: 3px; background: #272b28; }
 .drawn-shelf-leaning + li .drawn-shelf-bookend { margin-left: 0; }
@@ -220,7 +316,7 @@
 .drawn-shelf-caption { display: grid; gap: 2px; min-height: 44px; margin-top: 14px; color: var(--ink); font-size: 14px; line-height: 1.45; }
 .drawn-shelf-caption strong { font-weight: 550; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drawn-shelf-caption span { color: var(--muted); font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { .shelf-item { transition: none; } .shelf-item:is(:hover, :focus-visible) { transform: none; } .drawn-shelf-leaning .shelf-item:is(:hover, :focus-visible) { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .shelf-item { transition: none; } .shelf-item:is(:hover, :focus-visible) { transform: none; } .drawn-shelf-leaning .shelf-item:is(:hover, :focus-visible) { transform: rotateX(0deg) var(--lean); } .drawn-shelf-leaning + li { transition: none; } }
 .drawn-shelf-hint-touch { display: none; }
 @media (hover: none) { .drawn-shelf-hint-hover { display: none; } .drawn-shelf-hint-touch { display: inline; } }
 /* Phones: the shelf scrolls sideways; fade the right edge so the overflow reads as more on the shelf. */

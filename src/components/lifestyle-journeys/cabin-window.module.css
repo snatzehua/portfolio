@@ -1,0 +1,40 @@
+/* Cabin window (cabin-window.tsx). Lengths in cqi of .window, so it scales as one piece; positioned by .windowSpot in
+   norway.module.css. Light from the front left: lit top and left edges, shaded right and bottom, cast down and right. */
+.window { container-type: inline-size; position: relative; width: 100%; }
+
+/* Oiled oak: fine grain along the members, a broad left-to-right fall of light, 1px arrises. */
+.frame {
+  position: relative; padding: 3.4cqi; border-radius: .6cqi;
+  background:
+    linear-gradient(135deg, #ffffff1c, transparent 35%, transparent 65%, #00000030),
+    repeating-linear-gradient(90deg, transparent 0 3px, #0000000f 3px 4px, transparent 4px 11px, #ffffff0b 11px 12px, transparent 12px 19px, #00000009 19px 20px, transparent 20px 33px),
+    linear-gradient(#ab8762, #96734f);
+  box-shadow:
+    inset 1px 1px 0 #d4b08b, inset -1px -1px 0 #4a3424,
+    1px 2px 1px #000b, 1.6cqi 2.4cqi 3.6cqi -1cqi #000c;
+}
+.opening { position: relative; aspect-ratio: var(--ar); overflow: hidden; background: #05070b; }
+/* Media fill the opening. A film sits 2px in, on black, so its antialiased edges never meet the frame. */
+.opening > :global(a), .opening > :global(a) > span { position: absolute; inset: 0; height: 100%; }
+.opening > :global(button) { position: absolute; inset: 2px; width: auto; height: auto; }
+
+/* Chamfer round the inner edge: top and left bevels face down into shade, bottom and right face up to the light. */
+.chamfer {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border: max(2px, .7cqi) solid; border-color: #5c4330 #c9a581 #d6b48f #6e523b;
+  box-shadow: inset 0 0 0 1px #1a110b99, inset 0 1.2cqi 1.6cqi -1cqi #0009;
+}
+.glass {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(115deg, #ffffff14, #ffffff04 26%, transparent 38%, transparent 62%, #ffffff08 68%, transparent 74%);
+}
+
+/* Sill: a lit top face seen from just above, a darker front edge, and its shadow on the wall. */
+.sill {
+  position: relative; display: block; height: 2.6cqi; margin: 0 -2.4cqi; border-radius: .4cqi .4cqi .3cqi .3cqi;
+  background:
+    linear-gradient(#0000 0 58%, #6f523a 58%, #5d4430),
+    repeating-linear-gradient(90deg, transparent 0 7px, #0000000d 7px 8px, transparent 8px 23px, #ffffff0a 23px 24px, transparent 24px 47px),
+    linear-gradient(#a8865f, #bb9873);
+  box-shadow: inset 0 1px 0 #dcbb95, 1px 2px 1px #000a, 1cqi 2cqi 3cqi -1cqi #000b;
+}

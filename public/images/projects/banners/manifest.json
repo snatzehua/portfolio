@@ -13,7 +13,7 @@
     "notebook": "Palatino,Georgia,serif"
   },
   "recipeSha256": {
-    "scripts/generate-project-covers.mjs": "4fff311e78764ebd3be616512ae8d16e8338591cffb7bd4a1aaaec35a43d27c4",
+    "scripts/generate-project-covers.mjs": "b2788b62fdb7d2fc974fa24da082a8b0626f2951894e7879e2651a1e77e5d87d",
     "scripts/lib/banner-layout.mjs": "5c8ecbc60a06bc12e6f4f038fa1b96653a01b66e38fa8715a81ed66eb6b2a83d"
   },
   "sourceSnapshotSha256": "f369c6a0df32f654a679fd08543fd123687227961606a2fa2ea688439edea2fd",
@@ -154,22 +154,22 @@
       "src": "/images/projects/banners/autonomous-robot.webp",
       "width": 1600,
       "height": 600,
-      "bytes": 57810,
-      "sha256": "5473420e48b52ab37abc7e9a30f4a2b881729f29dd27fb78e34a564c50a54fd0",
-      "alt": "The team’s mBot maze robot photographed in the middle of its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, with the faint red readings to the left of the photo and the green and blue readings beside the tile names on the right, each channel’s columns tinted in its colour and every reading inked darker the higher it is.",
-      "basis": "Existing public/images/robot.png (original project photograph, 661×635), cropped to a 490×600 window (x 88–578, y 18–618) at native resolution, unfiltered, placed at x 350 so the robot sits inside the card crop. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered; the R channel (runs C1–C6) is set left of the photo and the G and B channels interleaved by run on the right, rows aligned across the photo. Card crops show the photo, labels and runs C1–C2 with part of C3. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.",
-      "artDirection": "Photo and table diptych, reflowed for card crops: the original photograph at native resolution in the centre-left, the faint red-channel runs bleeding left and the green and blue runs interleaved beside the row labels on the right, channel-tinted columns and value-coloured numbers."
+      "bytes": 57600,
+      "sha256": "8ce96a6739ba2f65805d051ce483ba535939eb1db7774545bf3fdd5ecf803712",
+      "alt": "The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is.",
+      "basis": "Existing public/images/robot.png (original project photograph, 661×635), left 45 px enclosure bar trimmed and cropped to 560×600 at native resolution. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.",
+      "artDirection": "Photo and table diptych: the original photograph at native resolution beside the six colour-calibration runs, channel-tinted columns and value-coloured numbers."
     },
     {
       "slug": "please-help-me",
       "src": "/images/projects/banners/please-help-me.webp",
       "width": 1600,
       "height": 600,
-      "bytes": 53926,
-      "sha256": "09fb6dcff4f4937af86ce42949649f377e4073676ebf8bed3c013e04858691dc",
-      "alt": "Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on off-white.",
-      "basis": "Illustrative composition (seed 6), approved by the author on 1 December 2026: an interpretation of the scheduler splitting tasks into sessions before their deadlines. No scheduler output, task or calendar data is drawn.",
-      "artDirection": "Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on off-white."
+      "bytes": 52886,
+      "sha256": "5f0487ef33062ac1d240ee05f392db937bc0b5b145dc4e514c4fd2f0d3809ffd",
+      "alt": "Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on sand.",
+      "basis": "Illustrative composition (seed 6), approved by the author on 1 December 2026: an interpretation of the scheduler splitting tasks into sessions before their deadlines. No scheduler output, task or calendar data is drawn. Ground is the site sand #EDEAE0, shared with StashPA (4 December 2026).",
+      "artDirection": "Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on sand."
     },
     {
       "slug": "room",
@@ -187,11 +187,11 @@
       "src": "/images/projects/banners/travlah.webp",
       "width": 1600,
       "height": 600,
-      "bytes": 203618,
-      "sha256": "3077525dc59b1960621ef1df0b58dbe44b650493f19ccf0c41f9c2c9c5b70d2b",
-      "alt": "The Travlah! wordmark rebuilt as lit amber dots across the centre row of a charcoal dot-matrix board, like a departure display; the rows above and below are unlit.",
-      "basis": "bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); resampled to a 108-dot-wide grid (8 px pitch, x 368–1232 so it reads whole in the 1.6:1 card crop), a dot lit where the mark covers over 40%. The surrounding unlit rows, housing seams and amber glow are decorative board texture, not data. Original mark, no invented content.",
-      "artDirection": "Dot-matrix wordmark: the original wordmark resampled into lit amber dots on the centre row of a charcoal departure board, sized to the card crop, with unlit rows above and below."
+      "bytes": 10196,
+      "sha256": "6eb4eb765b420fe05410b47ed50dae7d2e115fdc6a6bbedd884c60451a12f7b4",
+      "alt": "The Travlah! wordmark in black, with a tick through the v, centred on a plain sand banner.",
+      "basis": "bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); enlarged 2x (lanczos) with the anti-aliased edge re-sharpened, centred on the site sand #EDEAE0, shared with StashPA and Please Help Me. Original mark, no invented content.",
+      "artDirection": "Original wordmark: the Travlah! logo, enlarged 2x with a re-sharpened edge, centred on sand."
     },
     {
       "slug": "hack4good-marketplace",

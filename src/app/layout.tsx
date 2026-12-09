@@ -1,4 +1,5 @@
 import "./globals.css";
+import { ViewTransitions } from "next-view-transitions";
 import PortfolioFrame from "@/components/portfolio/portfolio-frame";
 import { navigation } from "@/content/navigation";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    <ViewTransitions>
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${reenieBeanie.variable} antialiased`}
@@ -47,5 +49,6 @@ export default function RootLayout({
         <Analytics />
       </body>
     </html>
+    </ViewTransitions>
   );
 }
