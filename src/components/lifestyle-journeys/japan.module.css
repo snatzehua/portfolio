@@ -1,0 +1,57 @@
+/* 05 Japan: Shibuya Crossing at dusk. .japan is the <section> (scroll vars); .stage adds to the shared sticky stage.
+   The city is a static SVG (shibuya-city.ts) drawn in world units; .world maps those units to the stage the same
+   way the SVG's viewBox does (xMidYMid meet), so the HTML screens land on the drawing at every size:
+     scale --s = min(stage width / viewBox width, stage height / viewBox height)
+     a world point (x, y) sits at 50% + (x - --cx) * --s, 50% + (y - --cy) * --s  (--cx/--cy: the viewBox centre).
+   Keep the numbers in step with FRAMES, BILLBOARD and SCREENS in shibuya-city.ts.
+   Portrait stages (aspect below .95) use the narrower "tall" window: QFRONT's screen, the street and the
+   rounded corner with the film, with the sky above them left clear for the title.
+
+   Sequence over --p (defaults to 1, so reduced motion shows the finished night):
+   --l  .04–.54  dusk turns to night: the night drawing fades in over the dusk one (opacity only). */
+.japan { --l: clamp(0, calc((var(--p) - .04) / .5), 1); }
+.stage { color: #ffedcf; background: #161b22; }
+
+.view { position: absolute; inset: 0; container: shibuya / size; }
+.world {
+  position: absolute; inset: 0;
+  --s: min(calc(100cqw / 1600), calc(100cqh / 1040));
+  --cx: 800; --cy: 480;
+  --dusk: var(--dusk-wide); --night: var(--night-wide);
+}
+.dusk, .night { position: absolute; inset: 0; background: var(--dusk) center / 100% 100% no-repeat; }
+.night { background-image: var(--night); opacity: var(--l); }
+.japan[data-active] .night { will-change: opacity; }
+
+/* Anything placed in world units: set --x, --y (top left) and --w. */
+.at {
+  position: absolute; z-index: 10;
+  left: calc(50cqw + (var(--x) - var(--cx)) * var(--s));
+  top: calc(50cqh + (var(--y) - var(--cy)) * var(--s));
+  width: calc(var(--w) * var(--s));
+}
+
+/* The film on the rounded corner's tall screen: exactly 9:16, never transformed; its cabinet is in the drawing. */
+.billboard { --x: 1078; --y: 150; --w: 207; aspect-ratio: 9 / 16; background: #000; box-shadow: 0 0 0 2px #000; }
+
+/* QFRONT's landscape screen across its upper glass: the four photos as a 2 × 2 wall, square to the viewer. */
+.screens {
+  --x: 352; --y: 252; --w: 326;
+  display: grid; grid-template-columns: 1fr 1fr; gap: calc(4 * var(--s)); padding: calc(4 * var(--s));
+  background: #0b0e13; box-shadow: inset 0 1px #6a747f, inset 1px 0 #4c5560, 3px 5px 10px #0007;
+}
+.screen { background: #000; }
+.screen:focus-visible { outline: 2px solid #ffedcf; outline-offset: 2px; }
+
+.japanLabel { left: 6%; top: 7.5%; max-width: 46cqw; text-shadow: 0 2px 14px #10141c99; }
+.japanLabel h2 { font-size: clamp(36px, 5.2cqw, 76px); white-space: nowrap; }
+
+@container shibuya (aspect-ratio < 19 / 20) {
+  .world {
+    --s: min(calc(100cqw / 1010), calc(100cqh / 1720));
+    --cx: 835; --cy: 420;
+    --dusk: var(--dusk-tall); --night: var(--night-tall);
+  }
+  .japanLabel { top: 4%; max-width: 88%; }
+  .japanLabel h2 { font-size: clamp(30px, 8.8cqw, 48px); }
+}

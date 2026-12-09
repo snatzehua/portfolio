@@ -1,0 +1,150 @@
+/*
+ * 02 Best Idea: Spain on foot, told by the author's pilgrim credential (credential.tsx). .spain is the <section> (the
+ * scroller sets --p on it); .stage adds to the shared sticky stage. Every phase is 1 at rest, so reduced motion shows the
+ * credential fully open. Only transforms change while scrolling.
+ * The shelter is already in place when the chapter arrives; the closed credential and the folded route map lie on the
+ * bench (author requests, 7 December 2026). The map goes first, then the credential rises over it.
+ *   --m   .00 → .10   the folded map lifts off the bench and stands up over the shelter
+ *   --ms  .00 → .08   meanwhile it eases 5.5vw left, in place before the first fold opens
+ *   --mu  .08 → .22   it unfolds
+ *   --mr  .22 → .32   the route draws in, stop by stop
+ *   --r   .32 → .44   the credential lifts off the bench, straightens and grows into place beside the title, over the map
+ *   --c   .46 → .60   the cover opens
+ *   --u3  .62 → .74   page 3 swings out
+ *   --u4  .76 → .88   page 4 swings out (its back, the back cover, turning past); then it holds, open
+ *   --ph  .50 → .68   while the credential unfolds, the phone rises from the bottom of the screen, turning upright
+ *                     (author request, 7 December 2026)
+ */
+@media (prefers-reduced-motion: no-preference) { section.spain { height: 480svh; } }
+.spain {
+  --m0: clamp(0, calc(var(--p) / .1), 1);
+  --m: calc(var(--m0) * var(--m0) * (3 - 2 * var(--m0)));
+  --mu: clamp(0, calc((var(--p) - .08) / .14), 1);
+  --mr: clamp(0, calc((var(--p) - .22) / .1), 1);
+  --r0: clamp(0, calc((var(--p) - .32) / .12), 1);
+  --r: calc(var(--r0) * var(--r0) * (3 - 2 * var(--r0)));
+  --c0: clamp(0, calc((var(--p) - .46) / .14), 1);
+  --c: calc(var(--c0) * var(--c0) * (3 - 2 * var(--c0)));
+  --u30: clamp(0, calc((var(--p) - .62) / .12), 1);
+  --u3: calc(var(--u30) * var(--u30) * (3 - 2 * var(--u30)));
+  --u40: clamp(0, calc((var(--p) - .76) / .12), 1);
+  --u4: calc(var(--u40) * var(--u40) * (3 - 2 * var(--u40)));
+  --ph0: clamp(0, calc((var(--p) - .5) / .18), 1);
+  --ph: calc(var(--ph0) * var(--ph0) * (3 - 2 * var(--ph0)));
+}
+/* A plain linen table under warm light. */
+.stage {
+  color: #3b2618;
+  background: radial-gradient(80vw 70svh at 40% 45%, #f6efe2, transparent 75%), linear-gradient(#ece3d3, #e0d4bf);
+}
+.spainLabel { left: 6vw; top: 12svh; z-index: 30; }
+
+/*
+ * The bus shelter (bus-stop.tsx) and the waymarker beside it, centred as a group (author request, 7 December 2026, when
+ * the ad display was removed): the marker (36svh tall, so 13.58svh wide), a 4vw gap, then the shelter, --sw wide.
+ * --gx is the group's left edge and --benchX the shelter's (and bench's) middle.
+ */
+.spain {
+  --sw: 50vw;
+  --gx: calc((100vw - 13.58svh - 4vw - var(--sw)) / 2);
+  --benchX: calc(var(--gx) + 13.58svh + 4vw + var(--sw) / 2);
+  --packLeft: calc(var(--benchX) - var(--sw) * .47 + 6vw);
+  --credentialWidth: min(15.5vw, 33svh);
+  /* Centre of the folded credential on the seat above the duffel. */
+  --credentialStartX: calc(var(--packLeft) + 7svh);
+}
+
+/*
+ * The route map (camino-map.tsx), folded, lying on the bench to the right of the credential; it lifts and stands up
+ * centred over the shelter's panels, unfolds and draws its route, and the credential then rises over it (it comes first
+ * in .table, so the credential paints on top). The folded packet is the sheet's left-middle panel, so it pivots there
+ * (25% 50%). At rest it is 30% of its size and tipped back nearly flat onto the seat.
+ */
+.mapSpot {
+  --W: 54svh;
+  /* Half the folded credential and map widths, plus a sliver of bench between them. */
+  --mapStartX: calc(var(--credentialStartX) + var(--credentialWidth) * .1 + var(--W) * .075 + 1px);
+  position: absolute; width: var(--W); left: calc(var(--benchX) - var(--W) / 2); top: calc(50svh - var(--W) * .745);
+  --unfold: var(--mu); --route: var(--mr);
+  --map-tilt: calc(var(--m) * 14deg);
+  /* As it lifts it eases 5.5vw left of the shelter's centre, arriving there as the first fold opens (--mu starts at
+     .08); the folded start on the bench is unchanged. */
+  --ms0: clamp(0, calc(var(--p) / .08), 1);
+  --ms: calc(var(--ms0) * var(--ms0) * (3 - 2 * var(--ms0)));
+  transform-origin: 25% 50%;
+  /* Folded, it lies on the seat (author request, 7 December 2026: it had hovered just above it). */
+  translate: calc((1 - var(--m)) * (var(--mapStartX) - var(--benchX) + var(--W) * .25) - 5.5vw * var(--ms)) calc((1 - var(--m)) * 26svh);
+  /* Turn the folded paper in its own plane before tipping that plane onto the seat. */
+  transform: rotateX(calc((1 - var(--m)) * 86deg))
+    rotateZ(calc((1 - var(--m)) * 4deg)) scale(calc(1 - .7 * (1 - var(--m))));
+  /* In front of the credential until it has fully risen (--r reaches 1), then behind it. */
+  z-index: calc(2 - 2 * clamp(0, (var(--r) - .999) * 1000, 1));
+}
+.shelter { position: absolute; z-index: 5; left: calc(var(--benchX) - var(--sw) / 2); width: var(--sw); top: 26svh; bottom: 4svh; }
+
+/*
+ * The author's pack (pack.tsx), on the ground at the bench's left end, the duffel clear of the shelter's post. Its
+ * lid stands just above the seat's front edge, about 16svh up (author requests, 7 December 2026; the seat is 14.7svh
+ * above the ground, which is 9.6svh up; the drawing's ground is 3/190 of its height above its box, and the lid's top
+ * 172/190 of it above the ground). It paints behind the map and the credential at all times (z 9, under .table at 10)
+ * and in front of the shelter (5) and waymarker (8) (author request, 7 December 2026). Set slightly lower (bottom
+ * 8.7svh) so it sits on the ground rather than floating, and 5vw further right (author requests, 7 December 2026).
+ */
+.pack {
+  position: absolute; pointer-events: none; bottom: 8.7svh; height: 17.7svh;
+  z-index: 9;
+  left: var(--packLeft);
+}
+
+/* The Camino waymarker, at the left of the centred group, behind the credential. Its foot is level with the shelter's. */
+.waymarker { position: absolute; z-index: 8; bottom: 8.8svh; height: 36svh; left: var(--gx); }
+
+/*
+ * The credential: one page is --w wide; open, its four pages run from the title's left edge to short of the phone. It
+ * starts closed on the left, the same size as when open, and opens rightwards, its left edge held at the title's (--keep).
+ */
+.table { position: absolute; inset: 0; z-index: 10; pointer-events: none; perspective: 2600px; perspective-origin: 50% 40%; }
+.credential {
+  --w: var(--credentialWidth);
+  --keep: calc(var(--w) * -1 * var(--c));
+  --sc: 6vw;
+  --sf: 6vw;
+  --grow: 0; /* the same size closed and open: no zoom (author request, 7 December 2026) */
+  top: calc(56svh - var(--w) * .74);
+  pointer-events: auto; z-index: 1;
+  /*
+   * Lying on the bench before --r: about a quarter of its size, tipped back all but flat onto the seat (seen from just above), in
+   * the space above the duffel (the seat top is 75.7svh down). Scale and tilt pivot on the element's left middle.
+   */
+  --s0: .2;
+  /* The scale also shrinks the credential's own 6vw offset (it applies before its transform), hence s0 × (6vw + w / 2). */
+  translate: calc((1 - var(--r)) * (var(--credentialStartX) - var(--s0) * (6vw + var(--w) / 2))) calc((1 - var(--r)) * 20.2svh);
+  rotate: x calc((1 - var(--r)) * 89.6deg);
+  /* Flattened further at rest (author requests): its depth on the seat squashed to 70% and the folded leaves' gaps narrowed. */
+  --sr: calc(1 - (1 - var(--s0)) * (1 - var(--r)));
+  scale: var(--sr) calc(var(--sr) * (1 - .3 * (1 - var(--r)))) calc(1 - .6 * (1 - var(--r)));
+}
+
+/*
+ * The phone (iphone.tsx), held: it rises from below the screen's bottom edge, turning upright from a tilt as if
+ * taken out of a pocket, and comes to rest at the right, in front of the shelter.
+ */
+.phoneSpot {
+  position: absolute; z-index: 20; top: 16svh;
+  /* Place the phone just beyond the four open pages, with room for its frame on narrower screens. */
+  left: calc(6vw + 4 * var(--credentialWidth) + clamp(12px, 1vw, 18px));
+  height: min(74svh, 60vw); aspect-ratio: 71.6 / 147.6;
+  transform-origin: 50% 100%;
+  translate: calc((1 - var(--ph)) * 6vw) calc((1 - var(--ph)) * 95svh);
+  rotate: calc((1 - var(--ph)) * 24deg);
+}
+
+/* Phones: the credential on top, two pages at a time, sliding along so the newest are in view; the ad panel below. */
+@media (max-width: 700px) {
+  .spainLabel { top: 8svh; }
+  /* Phones: no shelter, marker or map; the phone, in place, under the credential. */
+  .shelter, .waymarker, .mapSpot, .pack { display: none; }
+  .phoneSpot { right: auto; left: 50%; top: auto; bottom: 4svh; height: 42svh; translate: -50% 0; rotate: none; }
+  /* No bench on phones: the credential is simply in place. */
+  .credential { --w: 45vw; --keep: initial; --sc: 50vw; --sf: 50vw; --grow: 0; --step: 1; top: 18svh; translate: none; rotate: none; scale: none; }
+}

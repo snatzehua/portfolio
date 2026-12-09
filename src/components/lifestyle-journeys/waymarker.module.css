@@ -1,0 +1,16 @@
+/* Camino waymarker (waymarker.tsx). Sized by its positioning class; the SVG fills it. Colours from the reference photo. */
+.marker { display: block; aspect-ratio: 80 / 212; }
+.marker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.shadow { fill: #00000038; }
+.arrisLit { fill: #f6f4ee; opacity: .45; }
+.arrisShade { fill: #8f897d; opacity: .45; }
+.top { fill: #eeebe4; }
+.grain { fill: #5d574e; opacity: .3; }
+.grainLight { fill: #fffefa; opacity: .45; }
+.recess { fill: #cfccc4; }
+.recessShade { fill: #a9a59c; }
+.tileWear { opacity: .35; }
+.gold { fill: #e5c63a; }
+.arrowEdge { fill: #8f7a24; }
+.kmFrame { fill: #c9c3b0; }
+.km { fill: #6e604a; }

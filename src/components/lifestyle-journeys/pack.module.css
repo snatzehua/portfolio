@@ -1,0 +1,3 @@
+/* The pack (pack.tsx). Sized by its positioning class; the SVG fills it. */
+.pack { display: block; aspect-ratio: 372 / 190; }
+.pack svg { display: block; width: 100%; height: 100%; overflow: visible; }

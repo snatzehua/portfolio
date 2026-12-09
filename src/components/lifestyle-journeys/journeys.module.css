@@ -9,7 +9,7 @@
 .masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: clamp(24px, 4vw, 48px); }
 .masthead > header { margin: 0; }
 
-.card, .ema, .hang {
+.hang {
   animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both;
   animation-play-state: paused; animation-delay: calc(var(--k, 1) * -1s);
 }
@@ -48,63 +48,18 @@
   transition: scale var(--motion-fast, .16s) var(--ease);
 }
 .film:is(:hover, :focus-visible) .filmPlay { scale: 1.06; }
+@container gallery-film (max-width: 120px) {
+  .filmPlay { left: 4px; bottom: 4px; width: 24px; height: 24px; justify-content: center; padding: 0; gap: 0; font-size: 0; }
+}
 .film:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .filmDialog { width: min(1100px, 95vw); }
 .filmPlayer { display: block; width: 100%; height: auto; max-height: 78dvh; margin: 12px auto 0; background: #000; }
 
-/* ---------- 01 Norway: a cabin window opens, then you pass through it ---------- */
-.norway {
-  --a: clamp(0, calc((var(--p) - .04) / .3), 1);
-  --b: clamp(0, calc((var(--p) - .36) / .34), 1);
-  --c: clamp(0, calc((var(--p) - .74) / .22), 1);
-}
-.norway .stage {
-  display: grid; place-items: center; perspective: 1500px; color: #fff9e9;
-  background:
-    radial-gradient(1.2px 1.2px at 12% 18%, #fffc, transparent), radial-gradient(1px 1px at 28% 66%, #fff9, transparent),
-    radial-gradient(1.4px 1.4px at 71% 22%, #fffd, transparent), radial-gradient(1px 1px at 86% 58%, #fff9, transparent),
-    radial-gradient(1px 1px at 44% 12%, #fffa, transparent), radial-gradient(1.2px 1.2px at 60% 84%, #fff8, transparent),
-    radial-gradient(120% 80% at 50% 115%, #1a2b40 0%, #070a10 58%, #030406 100%);
-}
-.windowHint { position: absolute; top: 9svh; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: calc(.7 - var(--a) * 1.4); }
-.window {
-  --ww: min(54vw, 118svh); --wh: calc(var(--ww) * .6);
-  --grow: calc(1 + var(--b) * var(--b) * 2.9); --frame: calc(16px * var(--grow));
-  position: relative; width: calc(var(--ww) * var(--grow)); height: calc(var(--wh) * var(--grow));
-  transform-style: preserve-3d; border-radius: 3px;
-  background: linear-gradient(135deg, #7a573c, #4d3424 48%, #3a271a);
-  box-shadow: inset 2px 2px 0 #9a7253, inset -3px -3px 0 #24170e, 0 40px 70px -24px #000;
-}
-/* The sill: its top surface is visible from just above. */
-.window::after {
-  content: ""; position: absolute; left: -5%; right: -5%; top: 100%; height: calc(28px * var(--grow));
-  background: linear-gradient(#8c6446, #5a3c28 60%, #3d2a1c); clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
-}
-.view { position: absolute; inset: var(--frame); overflow: hidden; background: #000; box-shadow: inset 0 0 0 2px #1d130c; }
-.viewPhoto, .viewPhoto .shot { position: absolute; inset: 0; height: 100%; }
-.sash {
-  position: absolute; top: var(--frame); bottom: var(--frame); width: calc(50% - var(--frame));
-  border: calc(10px * var(--grow)) solid #5c3e2a; box-shadow: inset 0 0 0 1px #2a1b11, 2px 2px 0 #7d5a3f;
-  background:
-    radial-gradient(circle at 0 0, #eef4ffd9, transparent 24%), radial-gradient(circle at 100% 100%, #eef4ffb3, transparent 20%),
-    radial-gradient(circle at 100% 0, #eef4ff80, transparent 14%), linear-gradient(160deg, #d8e8ff2e, #d8e8ff0d 45%, #ffffff1f);
-}
-.sash::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(8px * var(--grow)); translate: 0 -50%; background: #5c3e2a; box-shadow: 0 1px 0 #7d5a3f; }
-.sashLeft { left: var(--frame); transform-origin: left center; transform: rotateY(calc(var(--a) * 108deg)); }
-.sashRight { right: var(--frame); transform-origin: right center; transform: rotateY(calc(var(--a) * -108deg)); }
-.sashRight::after { content: ""; position: absolute; left: 6px; top: 46%; width: 6px; height: 18px; border-radius: 3px; background: linear-gradient(90deg, #e3c27a, #9b7a3c); }
-.norwayLabel { left: 6vw; bottom: 11svh; opacity: var(--c); translate: 0 calc((1 - var(--c)) * 18px); text-shadow: 0 1px 14px #000a; }
-.frost { position: absolute; right: 6vw; bottom: 9svh; z-index: 30; display: flex; align-items: end; gap: clamp(12px, 2vw, 26px); }
-.frost > a { width: clamp(118px, 13vw, 210px); opacity: var(--c); filter: blur(calc((1 - var(--c)) * 12px)); }
-.frost > a:first-child { rotate: -4deg; }
-.frost > a:last-child { rotate: 3deg; translate: 0 -14px; }
 
-/* ---------- 02 Amsterdam → Rome: ticket, route and coach window ---------- */
+/* ---------- 03 Worst idea, Amsterdam → Rome (route-scene.tsx): two leg tickets and the seatback screen ---------- */
 .route {
-  --a: clamp(0, calc((var(--p) - .02) / .24), 1);
-  --b: clamp(0, calc((var(--p) - .12) / .42), 1);
-  --t: clamp(0, calc((var(--p) - .5) / .16), 1);
-  --c: clamp(0, calc((var(--p) - .64) / .3), 1);
+  /* No entrance: the tickets and seats are already in place when the chapter arrives (author request, 7 December 2026). */
+  --a: 1;
 }
 .route .stage {
   color: #fff6df; perspective: 1200px;
@@ -112,20 +67,19 @@
   background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px), radial-gradient(90% 70% at 30% 30%, #24463f, transparent);
   background-size: 48px 48px, 48px 48px, 100% 100%;
 }
-.map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.routeLine { fill: none; stroke: #f0c46a; stroke-width: 3; stroke-dasharray: 10 9; stroke-linecap: round; }
-.routeReveal { fill: none; stroke: #fff; stroke-width: 18; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--b)); }
-.stop { --s: clamp(0, calc((var(--b) - var(--at)) / .08), 1); opacity: var(--s); transform-box: fill-box; transform-origin: center; scale: calc(1.7 - .7 * var(--s)); }
-.stop circle { fill: #f0c46a; }
-.stop .stopRing { fill: none; stroke: #f0c46a99; stroke-width: 2; }
-.stop text { fill: #fff6df; font: italic 22px Georgia, serif; }
 .routeLabel { left: 6vw; top: 12svh; opacity: var(--a); }
-.ticketWrap { position: absolute; left: 6vw; bottom: 11svh; z-index: 20; perspective: 900px; }
+/* Two leg tickets in one grid cell, slightly overlapped: Amsterdam → Milano behind and higher, Milano → Roma in front,
+   lower right; the stubs stay attached. (--in, 1 now, would raise each in.) Text stays sharp: the tickets are only
+   rotated in 2D (no rotateX, no filter) and their offsets are rounded to whole pixels. */
+.ticketWrap { position: absolute; left: 6vw; bottom: 9svh; z-index: 20; display: grid; }
 .ticket {
-  display: flex; width: min(420px, 34vw); color: #28302c; transform-style: preserve-3d;
-  transform: rotateX(20deg) rotateZ(-5deg); filter: drop-shadow(0 18px 16px #0007);
-  translate: 0 calc((1 - var(--a)) * 70svh); rotate: calc((1 - var(--a)) * -12deg);
+  grid-area: 1 / 1; display: flex; width: min(380px, 29vw); color: #28302c; border-radius: 7px;
+  box-shadow: 0 1px 2px #0003, 0 18px 22px -10px #000a;
+  rotate: calc(var(--tilt) + (1 - var(--in)) * -12deg);
+  translate: round(var(--dx), 1px) round(calc(var(--dy) + (1 - var(--in)) * 70svh), 1px);
 }
+.ticketFirst { --in: var(--a); --tilt: -7deg; --dx: 0%; --dy: -76%; }
+.ticketSecond { --in: 1; --tilt: -2deg; --dx: 24%; --dy: 0%; }
 .ticketMain { flex: 1; display: grid; gap: 10px; padding: 16px 18px; border-radius: 7px 0 0 7px; background: linear-gradient(#f6eedb, #efe4c9); }
 .ticketType { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55; }
 .ticketRoute { display: flex; align-items: baseline; gap: 10px; font-family: Georgia, serif; font-size: clamp(18px, 1.9vw, 26px); }
@@ -136,121 +90,21 @@
 .ticketStub {
   display: grid; align-content: space-between; width: 92px; padding: 14px 12px; border-left: 2px dashed #b4a582;
   border-radius: 0 7px 7px 0; background: linear-gradient(#f1e7cf, #e8dbbb); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55;
-  transform-origin: 0 100%; translate: calc(var(--t) * 36px) calc(var(--t) * 48px); rotate: calc(var(--t) * 17deg);
 }
 .barcode { height: 54px; background: repeating-linear-gradient(90deg, #28302c 0 2px, transparent 2px 4px, #28302c 4px 5px, transparent 5px 8px, #28302c 8px 11px, transparent 11px 13px); }
-.coach {
-  position: absolute; right: 6vw; top: 50%; z-index: 10; width: min(46vw, 680px); aspect-ratio: 16 / 9;
-  padding: 16px; border-radius: 44px / 38px; background: linear-gradient(#3d4543, #20262a);
-  box-shadow: inset 0 2px 0 #5d6663, inset 0 -4px 8px #0009, 0 40px 60px -22px #000c;
-  translate: calc((1 - var(--a)) * 46vw) -50%; transform: rotateY(-7deg);
+/* The seatback screen that holds the film lives in seatback.tsx / seatback.module.css. */
+/* Two seats side by side, a little below centre (the screen sits just under the middle; the seats run off the bottom): the film on the left seat, the next seat's screen off and running out of frame. */
+.seatSpot {
+  --seat: min(48vw, 740px, 94svh);
+  position: absolute; left: 39.5vw; top: calc(55svh - var(--seat) * .5); z-index: 10; display: flex; gap: 2.2vw; /* screen centre ≈ 55% down */
+  translate: calc((1 - var(--a)) * 62vw) 0;
 }
-.coach::before { /* a gathered curtain at the window's edge */
-  content: ""; position: absolute; z-index: 2; left: -10px; top: -14px; bottom: -14px; width: 46px; border-radius: 8px;
-  background: repeating-linear-gradient(90deg, #8e3a2c 0 6px, #6f2b20 6px 9px, #a4483a 9px 13px); box-shadow: 4px 0 10px #0006;
-}
-.coach .film { border-radius: 30px / 26px; }
-.worst { position: absolute; left: 44vw; right: 0; bottom: 6svh; z-index: 15; display: flex; align-items: center; gap: 18px; opacity: var(--c); font: italic 15px Georgia, serif; color: #f0e3c4; }
-.boots { display: flex; gap: 10px; }
-.boot { --s: clamp(0, calc((var(--c) - var(--at)) / .12), 1); width: 26px; fill: #f0e3c4; opacity: calc(var(--s) * .8); translate: 0 var(--lift); }
+.seatSpot > div { flex: none; width: var(--seat); } /* div: outranks .seatback's own width */
 
-/* ---------- 03 European favourites: postcards on a tablecloth ---------- */
-.europe .stage {
-  color: #253d35;
-  background-color: #e7dfcd;
-  background-image: repeating-linear-gradient(0deg, #6b5a3a0d 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #6b5a3a0b 0 1px, transparent 1px 3px), radial-gradient(80% 70% at 60% 50%, transparent 60%, #5a4a2a26);
-}
-.europe .label h2 { font-style: italic; }
-.europeLabel { left: 6vw; top: 14svh; }
-.table { position: absolute; inset: 12svh 5vw 8svh 36vw; }
-.card {
-  --k: clamp(0, calc((var(--p) - var(--at)) / .22), 1);
-  position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); perspective: 1400px;
-  animation-name: dealPostcard;
-}
-@keyframes dealPostcard {
-  0% { translate: var(--fx) 110svh; rotate: var(--fr); opacity: 0; }
-  70% { translate: 0 -2%; rotate: calc(var(--r) - 2deg); opacity: 1; }
-  100% { translate: 0 0; rotate: var(--r); opacity: 1; }
-}
-.cardInner { position: relative; aspect-ratio: 3 / 2; transform-style: preserve-3d; transition: transform .75s var(--ease), translate var(--motion-base, .22s) var(--ease); }
-.card[data-portrait] .cardInner { aspect-ratio: 9 / 16; }
-.card:hover .cardInner { translate: 0 -6px; }
-.card[data-flipped] .cardInner { transform: rotateY(180deg); }
-.cardFace { position: absolute; inset: 0; backface-visibility: hidden; background: #fbf8ef; box-shadow: 0 1px 3px #0002, 0 16px 26px -14px #0006; }
-.cardFront { padding: 3.5%; }
-.cardFront .photo, .cardFront .shot { height: 100%; }
-.cardBack { transform: rotateY(180deg); display: grid; grid-template-columns: 1.15fr 1fr; gap: 6%; padding: 7%; background: linear-gradient(#fcfaf2, #f3eedf); }
-.card[data-portrait] .cardBack { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-.cardNote { margin: 0; font-family: var(--font-reenie-beanie), cursive; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.05; color: #2b3a5e; border-right: 1px solid #c9bfa6; padding-right: 8%; }
-.card[data-portrait] .cardNote { order: 2; border: 0; padding: 0; }
-.cardAddress { position: relative; display: flex; flex-direction: column; justify-content: end; gap: 18%; }
-.stamp { /* perforated edge: a dotted paper rim around the printed face */
-  position: absolute; top: 0; right: 0; width: 34%; aspect-ratio: .84;
-  background: radial-gradient(circle at 50% 42%, #e9d9a8 0 18%, transparent 19%), linear-gradient(160deg, #2f6b56, #244f3e);
-  box-shadow: 0 0 0 4px #fbf8ef, 0 1px 3px 4px #0002; outline: 3px dotted #e6dfcc; outline-offset: 3px;
-}
-.postmark {
-  position: absolute; top: 6%; right: 24%; display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 50%;
-  border: 1.5px solid #3d4470a0; color: #3d4470b0; font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; rotate: -14deg;
-}
-.addressLine { height: 1px; background: #b9ae93; }
-.cardFlip {
-  position: absolute; right: -6px; bottom: -14px; z-index: 2; padding: 6px 11px; border: 0; border-radius: 999px;
-  background: #244f3e; color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px #0003;
-  rotate: calc(var(--r) * -1);
-}
-.cardFlip:focus-visible { outline: 2px solid #244f3e; outline-offset: 3px; }
 
-/* ---------- 04 Japan: a noren parts onto a warm room ---------- */
-.japan {
-  --a: clamp(0, calc((var(--p) - .04) / .36), 1);
-  --c: clamp(0, calc((var(--p) - .4) / .42), 1);
-}
-.japan .stage {
-  color: #2b2622; perspective: 1400px;
-  background-color: #efe5d1;
-  background-image: radial-gradient(70% 60% at 50% 40%, #fff6e0aa, transparent), linear-gradient(90deg, #a8946f40 2px, transparent 2px), linear-gradient(#a8946f40 2px, transparent 2px);
-  background-size: 100% 100%, 120px 160px, 120px 160px;
-}
-.japanLabel { left: 7vw; top: 22svh; }
-.phone {
-  position: absolute; left: 40vw; top: 50%; z-index: 10; height: min(76svh, 660px); aspect-ratio: 9 / 19;
-  padding: 9px; border-radius: 40px; background: #141414; box-shadow: inset 0 0 0 2px #3a3a3a, 0 40px 60px -26px #000b;
-  translate: -50% -50%; transform: rotateY(-14deg) rotateX(4deg);
-}
-.phone .film { border-radius: 32px; }
-.rail { position: absolute; right: 5vw; top: 20svh; z-index: 10; display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 22px; width: min(32vw, 440px); padding-top: 18px; perspective: 900px; }
-.rail::before { content: ""; position: absolute; left: -4%; right: -4%; top: 0; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a3d, #4a3322); box-shadow: 0 4px 6px #0003; }
-.ema {
-  --k: clamp(0, calc((var(--c) - var(--at)) / .45), 1);
-  position: relative; transform-origin: 50% -18px; filter: drop-shadow(0 8px 8px #0003);
-  animation-name: hangEma; transition: transform var(--motion-base, .22s) var(--ease);
-}
-.ema:nth-child(3) { grid-column: 1 / -1; width: 50%; justify-self: center; }
-.ema::before { content: ""; position: absolute; left: 50%; top: -18px; width: 2px; height: 22px; background: #b3392c; }
-.ema .photo { clip-path: polygon(50% 0, 100% 20%, 100% 100%, 0 100%, 0 20%); padding: 22% 9% 9%; background: linear-gradient(170deg, #e2c497, #c9a46f); }
-.ema:hover { transform: rotateY(18deg) rotateX(-8deg); }
-@keyframes hangEma {
-  0% { rotate: x -85deg; opacity: 0; }
-  60% { rotate: x 12deg; opacity: 1; }
-  100% { rotate: x 0deg; opacity: 1; }
-}
-.noren { position: absolute; inset: 0 0 auto; z-index: 40; display: flex; gap: 6px; height: 80svh; padding-top: 16px; pointer-events: none; perspective: 1200px; }
-.rod { position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(#7a5a3d, #3e2a1c); box-shadow: 0 4px 8px #0004; }
-.panel {
-  flex: 1; transform-origin: 50% 0;
-  background-color: #233a5c;
-  background-image:
-    radial-gradient(circle at var(--cx) 44%, #f1ece0 0 12vh, transparent calc(12vh + 1px)),
-    repeating-linear-gradient(90deg, transparent 0 9%, #0000001f 11%, transparent 13%),
-    repeating-linear-gradient(90deg, #ffffff07 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 -40px 50px -30px #0007;
-  transform: translateX(calc(var(--dir) * var(--a) * 62vw)) rotateY(calc(var(--dir) * var(--a) * -30deg)) rotate(calc(var(--dir) * var(--a) * 3deg));
-  opacity: calc(1 - var(--a) * var(--a) * .6);
-}
+/* ---------- 01 Norway lives in norway.module.css; 02 Best Idea (Spain) in spain.module.css; 04 European favourites in europe.module.css; 05 Japan in japan.module.css ---------- */
 
-/* ---------- 05 The forge: prints on a wire, lit from below ---------- */
+/* ---------- 06 The forge: prints on a wire, lit from below ---------- */
 .forge .stage {
   color: #f1e6d6;
   background-color: #1b1614;
@@ -358,25 +212,12 @@
   .masthead { align-items: start; flex-direction: column; gap: 16px; }
   .label { max-width: none; left: 6vw; right: 6vw; }
   .label h2 { font-size: clamp(32px, 10vw, 44px); }
-  .window { --ww: 82vw; --wh: calc(var(--ww) * 1.2); }
-  .norwayLabel { bottom: 34svh; }
-  .frost { left: 6vw; right: 6vw; bottom: 7svh; justify-content: center; }
-  .frost > a { width: 36vw; }
   .routeLabel { top: 8svh; }
-  .map { top: 63svh; height: 17svh; }
-  .coach { left: 6vw; right: 6vw; width: auto; top: 50%; padding: 10px; border-radius: 28px / 24px; }
-  .coach .film { border-radius: 20px / 18px; }
-  .ticketWrap { left: 8vw; bottom: 6svh; }
-  .ticket { width: 74vw; }
-  .worst { display: none; }
-  .europeLabel { top: 7svh; }
-  .table { inset: 30svh 6vw 5svh; }
-  .card { left: var(--mx); top: var(--my); width: var(--mw); }
-  .cardNote { font-size: 22px; }
-  .japanLabel { top: 9svh; }
-  .phone { left: 30vw; top: 62%; height: 54svh; }
-  .rail { right: 5vw; top: 38svh; width: 38vw; grid-template-columns: 1fr; gap: 26px; }
-  .ema:nth-child(3) { display: none; }
+  .seatSpot { left: 6vw; right: 6vw; top: 26svh; translate: calc((1 - var(--a)) * 62vw) 0; }
+  .seatSpot > div { width: 100%; }
+  .seatSpot > .seatOff { display: none; }
+  .ticketWrap { left: 6vw; bottom: 5svh; }
+  .ticket { width: 62vw; }
   .prints { gap: 4vw; top: 9svh; }
   .hang { width: 28vw; }
   .anvil { width: 58vw; }

@@ -1,0 +1,59 @@
+/*
+ * 05 Japan, station-platform prototype (platform-scene.tsx). .platform is the <section>; .stage adds to the shared
+ * sticky stage.
+ *
+ * World units as in the sports bar: a 1600 × 900 world (800 × 1700 on portrait stages), fitted to the stage with the
+ * drawing running on past its edges. A world point (x, y) sits at 50% + (x - W/2) * --s, 50% + (y - H/2) * --s.
+ *
+ * Sequence over --p (defaults to 1, so reduced motion shows the platform with the train gone):
+ *   --t  .04–.6  the train pulls out to the left (transform only), uncovering the adverts across the track.
+ */
+section.platform { --t: clamp(0, calc((var(--p) - .04) / .56), 1); }
+.stage { color: #f2f0ea; background: #0b0f18; }
+
+.view { position: absolute; inset: 0; container: platform / size; }
+.view > *, .view > * > * {
+  --W: 1600; --H: 900;
+  --s: min(calc(100cqw / 1600), calc(100cqh / 900));
+  --X: var(--x); --Y: var(--y); --Wd: var(--w);
+}
+
+.layer {
+  position: absolute; overflow: visible; pointer-events: none;
+  left: calc(50cqw - var(--W) * var(--s) / 2); top: calc(50cqh - var(--H) * var(--s) / 2);
+  width: calc(var(--W) * var(--s)); height: calc(var(--H) * var(--s));
+}
+.tall { display: none; }
+.back { z-index: 1; }
+.train { z-index: 3; translate: calc(var(--t) * -4300 * var(--s)) 0; }
+.train.tall { translate: calc(var(--t) * -7200 * var(--s)) 0; }
+.platform[data-active] .train { will-change: translate; }
+.front { z-index: 4; }
+
+.at {
+  position: absolute;
+  left: calc(50cqw + (var(--X) - var(--W) / 2) * var(--s));
+  top: calc(50cqh + (var(--Y) - var(--H) / 2) * var(--s));
+  width: calc(var(--Wd) * var(--s));
+}
+/* The adverts: photos in backlit boxes across the track, under the train. */
+.ad { z-index: 2; }
+.ad :global(a:focus-visible) { outline: 2px solid #f2f0ea; outline-offset: 3px; }
+/* The film fills the machine's portrait screen exactly, never transformed. */
+.screen { z-index: 5; aspect-ratio: 9 / 16; background: #000; box-shadow: 0 0 0 2px #000; }
+.title { z-index: 6; }
+section.platform .label { position: static; max-width: none; text-shadow: 0 2px 14px #05070dcc; }
+section.platform .label h2 { font-size: calc(76 * var(--s)); white-space: nowrap; }
+section.platform .label p { font-size: max(10px, calc(12 * var(--s))); }
+
+@container platform (aspect-ratio < 19 / 20) {
+  .view > *, .view > * > * {
+    --W: 800; --H: 1700;
+    --s: min(calc(100cqw / 800), calc(100cqh / 1700));
+    --X: var(--xm); --Y: var(--ym); --Wd: var(--wm);
+  }
+  .wide { display: none; }
+  .tall { display: block; }
+  section.platform .label h2 { font-size: calc(96 * var(--s)); }
+  section.platform .label p { font-size: max(10px, calc(20 * var(--s))); }
+}

@@ -1,0 +1,140 @@
+/*
+ * The Camino map: a printed sheet, folded in six. Drawn like the Bookshelf objects and the waymarker: lightly 3D and
+ * seen from just above (the sheet tilts away from the viewer), light from the front left, so the left panels catch it,
+ * the creases show a lit and a shaded side, and the contact shadow falls back and to the right.
+ * The scene drives --unfold (the folded packet opens panel by panel: right column, top row, bottom row) and then
+ * --route (the line draws itself in and each stop appears as the line reaches it). Base styles are the finished
+ * state: without those variables (reduced motion) the open sheet and the full route show.
+ */
+.map {
+  --uf: var(--unfold, 1);
+  --u1: clamp(0, calc(var(--uf) * 3), 1);
+  --u2: clamp(0, calc(var(--uf) * 3 - 1), 1);
+  --u3: clamp(0, calc(var(--uf) * 3 - 2), 1);
+  --r: var(--route, 1);
+  /* A container, so the perspective and the cast shadow scale with the sheet: the map is drawn at nearly the full
+     height of the screen and keeps the same gentle tilt at any size. */
+  container-type: inline-size; width: 100%; perspective: 400cqi;
+}
+.sheet {
+  /* The print keeps the screenshot's 458 × 710 proportions inside a 5.5% paper margin. */
+  /* Paper: fibre grain, a sheen top left, and age gathering towards the edges. */
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 180px 180px,
+    radial-gradient(120% 80% at 18% 12%, #fffaf0 0, #fffaf000 60%),
+    radial-gradient(130% 110% at 50% 50%, transparent 62%, #c9a86a33 100%),
+    linear-gradient(160deg, #f6eedb, #ecdfc2);
+  position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 1 / 1.49; padding: 5.5%;
+  transform-origin: 50% 100%; rotate: x var(--map-tilt, 14deg); transform: rotate(2.5deg); transform-style: preserve-3d;
+}
+/* The open sheet's shadow on what stands behind it (a tight contact edge and a soft cast down and to the right, away
+   from the light) and its front edge (the paper's thickness), arriving as the last row drops. Drawn in the sheet's own
+   tilted plane so it follows its outline. */
+.sheet::before {
+  content: ""; position: absolute; inset: 0; border-radius: 2px; opacity: calc(var(--u3) * var(--u3) * var(--u3));
+  box-shadow: 0 1.5px 0 #d9c7a2, 1px 1px 2px #3b261840, 3cqi 2.4cqi 6cqi -1cqi #3b261866;
+}
+/* The route layer: transparent, in the print area, a hair in front of the open panels so it never fights them. Ferrol's
+   marker (at 0 along the route) arrives with the first of the line rather than before it. */
+.print {
+  position: relative; display: block; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
+  transform: translateZ(1px); opacity: clamp(0, calc(var(--r) * 40), 1);
+}
+
+/*
+ * The sheet as six hinged panels in 3D, folded and open alike. Each face is a window (.page) onto a full-size copy of
+ * the sheet: the front onto the printed side (paper, the map --print and the crease shading), the back onto the plain
+ * outside with its own creases, so every visible face, folded or not, carries its registered slice. Folded flaps sit a
+ * pixel or two apart so they stack instead of fighting. Each crease eases open (smoothstep) and a flap darkens a little
+ * while it is edge-on to the light. Faces overlap their neighbours by --bleed so no hairline seam opens between the
+ * open panels; the window offsets subtract it again, so the slices stay in register.
+ */
+.fold { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.col { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; }
+.colL { left: 0; }
+.colR {
+  --e: calc(var(--u1) * var(--u1) * (3 - 2 * var(--u1)));
+  left: 50%; transform-origin: 0 50%;
+  transform: translateZ(calc(6px * (1 - var(--e)))) rotateY(calc(-180deg * (1 - var(--e))));
+}
+.panel { --e: 1; position: absolute; left: 0; width: 100%; height: 33.334%; transform-style: preserve-3d; }
+.top {
+  --e: calc(var(--u2) * var(--u2) * (3 - 2 * var(--u2)));
+  top: 0; transform-origin: 50% 100%;
+  transform: translateZ(calc(2px * (1 - var(--e)))) rotateX(calc(-180deg * (1 - var(--e))));
+}
+.mid { top: 33.333%; }
+.bot {
+  --e: calc(var(--u3) * var(--u3) * (3 - 2 * var(--u3)));
+  top: 66.666%; transform-origin: 50% 0;
+  transform: translateZ(calc(1px * (1 - var(--e)))) rotateX(calc(180deg * (1 - var(--e))));
+}
+.face {
+  --bleed: .4px;
+  position: absolute; inset: calc(-1 * var(--bleed)); overflow: hidden; backface-visibility: hidden;
+  background: #efe4c9;
+}
+.face::after { content: ""; position: absolute; inset: 0; background: #3b2618; opacity: calc(var(--e) * (1 - var(--e)) * .9); pointer-events: none; }
+.colR .face::after { opacity: calc(var(--e) * (1 - var(--e)) * .9 + var(--u1) * (1 - var(--u1)) * .6); }
+/*
+ * The window onto the full sheet: 2 × 3 panels, positioned by the face's column and row (--cx, --cy). A panel is the
+ * face less its bleed; padding 11% of a panel's width is the sheet's 5.5% margin round the print.
+ */
+.page {
+  --pw: calc(100% - 2 * var(--bleed));
+  position: absolute; box-sizing: border-box;
+  left: calc(var(--bleed) - var(--cx) * var(--pw)); top: calc(var(--bleed) - var(--cy) * var(--pw));
+  width: calc(2 * var(--pw)); height: calc(3 * var(--pw)); padding: calc(.11 * var(--pw));
+  background:
+    /* Creases: one vertical, two horizontal, each with a shaded and a lit lip; the left panels face the light. */
+    linear-gradient(90deg, #0000 0 49.2%, #5a3a1a1f 49.9%, #fff8 50.1%, #fff0 52.5%),
+    linear-gradient(90deg, #ffffff1a 0 50%, #6b4a2a0f 50% 100%),
+    linear-gradient(180deg, #0000 0 31.8%, #5a3a1a1a 33.2%, #ffffff80 33.45%, #fff0 35.5%,
+      #0000 64.6%, #ffffff66 66.5%, #5a3a1a1f 66.75%, #0000 68.6%),
+    var(--print) content-box 0 0 / 100% 100% no-repeat,
+    var(--paper);
+}
+/* The print area's fine edge (the print is 89% × 92.62% of the sheet: 5.5% of its width on every side). */
+.page::before { content: ""; position: absolute; inset: 3.691% 5.5%; border-radius: 1px; box-shadow: 0 0 0 1px #6b4a2a33; pointer-events: none; }
+/*
+ * The outside of the sheet: plain paper, a little darker, with a faint grain and age at the edges. Its creases fold the
+ * other way from the printed side's, so their lit and shaded lips are swapped; on the folded packet they run round its
+ * edges.
+ */
+.back {
+  transform: rotateY(180deg);
+  box-shadow: inset 0 0 0 1px #c9b48a66;
+}
+.back > .page {
+  padding: 0;
+  background:
+    linear-gradient(90deg, #0000 0 47.5%, #fff7 49.9%, #5a3a1a29 50.1%, #0000 50.9%),
+    linear-gradient(180deg, #0000 0 31.6%, #fff6 33.2%, #5a3a1a24 33.45%, #0000 34.2%,
+      #0000 65.9%, #5a3a1a24 66.5%, #fff6 66.75%, #0000 68.8%),
+    radial-gradient(130% 110% at 50% 50%, transparent 60%, #b08a4a2e 100%),
+    repeating-linear-gradient(115deg, #7a4a200a 0 1px, transparent 1px 4px),
+    linear-gradient(150deg, #f1e6cc, #e2d3b1);
+}
+.back > .page::before { content: none; }
+/* The folded packet's outside (the right column's middle panel, seen from behind): a lit top-left edge and its shadow. */
+.colR > .mid > .back { box-shadow: inset 0 0 0 1px #a88d5e99, inset 1px 1px 0 #fffaf0aa, 1px 1.5px 2px #3b261840, 6px -3px 14px -4px #3b261855; }
+
+
+/* The route: Camino yellow on a pale casing, dashed like a footpath, revealed by a solid mask stroke. */
+.reveal { fill: none; stroke: #fff; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--r)); }
+.casing { fill: none; stroke: #fffaf0; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.route { fill: none; stroke: #d99a12; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 6; }
+
+.stop {
+  --s: clamp(0, calc((var(--r) - var(--at)) / .05 + 1), 1);
+  opacity: var(--s); transform-box: fill-box; transform-origin: center; scale: calc(1.6 - .6 * var(--s));
+}
+.stop circle { fill: #f2c230; stroke: #1f4f97; stroke-width: 2.4; }
+.end circle:not(.ring) { fill: #1f4f97; stroke: #fffaf0; stroke-width: 2; }
+.stop .ring { fill: none; stroke: #1f4f97; stroke-opacity: .45; stroke-width: 1.6; }
+.place { fill: #3b2618; font: italic 21px Georgia, serif; paint-order: stroke; stroke: #f3ead6; stroke-width: 4px; stroke-linejoin: round; }
+
+
+/* Phones: the sheet is about half the screen wide, so the place names print larger to stay legible. */
+@media (max-width: 700px) {
+  .place { font-size: 30px; stroke-width: 5px; }
+}
