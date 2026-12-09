@@ -30,7 +30,6 @@ Open work, lasting decisions and completed changes.
 - Norway: await chapter copy.
 - Shelved Lifestyle chapters: European Favourites (sports bar), Japan, the forge and camera roll came off `/lifestyle` on 2026-12-09; components kept. Open: Paris flares football-night context; Budapest film's memorial card/dog footage from 112s; old photo-wall disposition; Japan platform kicker; Japan/forge copy; former ema scale; `IMG_3726` alt text; possible Japan photos `grid/photo10`-`16`; duplicate Paris-at-night photo in gallery/camera roll. Shibuya still needs browser review of title/frame/screen placement, media opening, reduced motion and console at desktop/phone sizes, including 375x667.
 - Bookshelf: await titles for two TikToks and one Instagram reel.
-- Tooling: `npm run test:links` (so `npm run validate`) has failed since `next-view-transitions` was added on 2026-12-02: its dist imports `next/link` without an extension, which Node's ESM loader rejects when the script loads site components. Typecheck, content and editor checks pass.
 - Project covers: finish outstanding author review from the November redesign; GDELT was kept provisionally and HMM marked "keep in view".
 - Project writing: author review and missing rationale remain in retained drafts, including Please Help Me's two gap markers; resolve public notes through P10.
 - Introduction: replacement copy/treatment for the rejected subtext remains undecided; clarify the trailing incomplete request from 2026-11-15.
@@ -52,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-09 — CI `validate` green again: `test:links` swaps `next-view-transitions` (ESM importing `next/link` without an extension, unloadable in Node since 2026-12-02) for a CommonJS stand-in on `next/link`; site code unchanged.
 - 2026-12-09 — Trimmed Lifestyle to Norway, Spain and Worst Idea; retained shelved components, extracted forge/camera roll, updated chapter counts/menu and removed Japan's platform preview.
 - 2026-12-09 — Norway's A-frame redrawn as one SVG (`a-frame.tsx`): deeper bolted rafters and both roof slopes boarded along the cabin in true perspective, the ceiling kept as dark as the room (a lighter trial was rejected); the gable window's joinery refined to match (mitres, visible inner faces down to the glass, glass line, per-member grain); ultrawide floor corners shaded.
 - 2026-12-09 — Norway's a6400 blended into the room, lightly (author request): a soft darkening over the body, deeper away from the window, the aurora rim redrawn over it, and a softer, barely offset shadow; geometry and film untouched.
