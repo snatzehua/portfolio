@@ -1,113 +1,37 @@
-# Local project inventory
+# Project evidence inventory
 
-Reviewed 30 October 2026. Sources are sibling checkouts under `Documents/GitHub`; commit IDs identify inspected snapshots, while local working files may be newer. External repository links come from configured remotes; remote visibility was not checked. This is a curated selection, excluding duplicate checkouts, exercises, and projects with unclear publication scope.
+Consolidated 9 December 2026 from this repository. External paths below are recorded provenance, not freshly inspected checkouts. Earlier commit IDs and import counts are superseded. Author/résumé statements are not independent verification; no research was rerun for this consolidation.
 
-The ten imported write-ups and revised GDELT page use their drafting date for `publishedAt`. Year-level `period` values describe the available project evidence, not a claim about exact start/end dates. Team entries describe the system; individual contributions still need the author's account. No experiments were rerun and no new performance figures were inferred.
+`src/content/projects/` contains 16 registered entries. `project-writeups.ts` exposes six full accounts: Strait, crop, Please Help Me, CareerSphere, GDELT and Room. Other bodies remain drafts available in source/editor; WIP describes the article. Homepage selection is crop, Room and Please Help Me.
 
-| Portfolio entry | Local checkout / snapshot | Evidence and remaining review |
-| --- | --- | --- |
-| CareerSphere | `careersphere`, `90918a8` | README and architecture diagram: React role sphere, FastAPI tools, DuckDB skills data. Team project; confirm personal contribution. Duplicate `pyconsg-hackathon` not imported separately. |
-| Systematic Portfolio | `systematic-portfolio`, `af13450` | README and Python implementation: fee-aware backtesting, next supplied close, synthetic examples. Synthetic examples are not investment results. |
-| State of the Strait | `state-of-the-strait`, `ef301cf` | README, optical scripts, and Sentinel-2 preview. Cloud false positives and detection validation remain open. |
-| Bank Account Fraud | `bt-4012-project-2026`, `34bac13` | Local README and `baf/` study/engineering code document temporal splits and consumed month-7 holdout. Current implementation is untracked locally, so no public code link is supplied. Confirm publication scope and ownership before adding one. |
-| Bitcoin Fraud Graph | `bt-4012-competition-2026`, `9d4d13c` | README, experiment code, graph figure: LightGBM/GraphSAGE comparison and rank blend. Final private-leaderboard selection remains unconfirmed; no numerical result asserted. |
-| JurAI | `techjam-2025`, `3b51e7c` | README, jury/critic/judge diagram, frontend and agent source. Team prototype; no legal reliability or speed claim. |
-| Travlah | `bt3103-travlah`, `3fcb05a` | Vue itinerary, expense/payment and Firebase source; existing portfolio image. Team contribution needs confirmation. |
-| Hack4Good Marketplace | `Hack4Good2025`, `da0790d` | User/admin routes and Python services: minimart, auctions, inventory and vouchers. No beneficiary identity or deployed impact inferred. |
-| Local Calendar Assistant | `claude-pa`, `eabb968` | Local README, terminal agent and calendar tools: provider interface, Google Calendar/Tasks, SQLite. Implementation is untracked locally, so no public code link is supplied. |
-| HMM POS Tagger | `pos-tagger`, `21e9893` | README, HMM/Viterbi code and probability/prediction artifacts. No measured accuracy supplied. |
-| GDELT Sentiment | `c-finance`, `f38d2c9` | Current README distinguishes exploratory results from causal out-of-sample confirmation. Updated conclusion: no robust timing edge under the tested design. This page summarizes existing records, not a new run. |
-| OpenClaw Network | Existing portfolio content | Retained ongoing exploration note; no matching local implementation inspected. |
+## Source map and remaining review
 
-Media provenance is recorded in `public/images/projects/README.md`. Before deepening these pages, ask for specific contributions, alternatives tried, failure cases, dates, and links suitable for public readers. See backlog P01/P04.
+| Entry | Evidence and limits to retain |
+| --- | --- |
+| **State of the Strait** | `state-of-the-strait` detection/model scripts, `bunker/` results and fixed repair package. Separate optical/radar measurement, history repairs, matched satellite additions and frozen October check. Private source; no general satellite advantage. Detailed sources and uncertainties: [evidence audit](writeup-source-audit-2026-11-19.md). |
+| **Satellite crop forecasting** | `crop-yield-research/maize/`, `multicrop/` and archived `phase1_package_v1`. Maize t/ha differs from production-change percentage points; revised-archive gains are retrospective. Phase one paused, no candidate promoted. Motive supplied; region choice, historical availability and generalisation remain unresolved. Source recorded private on 15 November. |
+| **Please Help Me** | `please-help-me` workflow/implementation documents and planning, scheduling, learning and persistence code. Six implemented heuristics; fixed-fixture improvement, unmeasured real-world benefit and failed assessor gate. Preserve dated 13/14 learning-test result. Habits, prior failure and alternatives need author input; integration acceptance remains pending. No public source link supplied. |
+| **CareerSphere** | `careersphere` README, decisions, ingestion/updater/crosswalk code and Dockerfile; author contribution note. Author owns ingestion/profile enrichment; teammate/team owns scoring, sphere and serving. Saved ~88k postings and author-supplied award are not validity measures. Cloud SQL→MotherDuck ingestion rationale remains open. `pyconsg-hackathon` is a duplicate, not another entry. |
+| **GDELT** | `c-finance` notebook, causal package and `research/wfo_v3` outputs. Negative confirmation stays separate from later 0.75/0.67 Sharpe exploration and reused-holdout uncertainty. Trigger, continuation and causal re-evaluation ownership remain open. Source confirmed private in the 23 November review. |
+| **Room** | Author account; hackathon README/submission at `db41d87d`, Network implementation `28201c2d`, network-model tests and synthetic 168-file fixture, linked in the current record. Author owns Network view and submission, not subsequent teammate development. Dependency highlights suggest inspection, not proven breakage; synthetic scale is not product usage. Third place is author-supplied; ambiguous historical counts remain omitted. |
+| **Bank Account Fraud** | `bt-4012-project-2026` README, `baf/`, saved study/report evidence; current record distinguishes matched-recency, F2 and separate notebook/policy branches. Synthetic benchmark, consumed month-7 holdout, assumed label availability and differing protocols constrain claims. Group/AI contribution split and reason for switching from a 1% review queue to F2 remain open. Implementation was untracked at initial inspection; recheck publication scope before linking. |
+| **Bitcoin Fraud Graph** | `bt-4012-competition-2026` experiments, logs, saved submissions and temporal audit figure; author competition note. Individual entry with AI assistance; selected blend's private ROC AUC 0.95113 is recorded, not deployment performance or the retrospectively best submission. Final pair/#18 rationale and author-versus-Claude modelling decisions remain open; leaderboard tuning is not independent validation. |
+| **Amazon recommendations** | `bt4222-project` sampling, baseline/NeuMF/sentiment notebooks and saved outputs; author note. Author led sentiment, but detailed team split is unresolved. MAP@10 0.454→0.697 and NDCG@10 0.534→0.704 use the all-users protocol with test sentiment from each held-out review itself; they do not establish unseen-item recommendation benefit. No paired sentiment leave-one-out test. Keep source collection separate from sampled data and unseeded-run variation. Sentiment/model choice and whether the original report acknowledged leakage need author input. |
+| **JurAI** | `techjam-2025` source, diagram, commits and stored workspaces. Author frontend/ingestion/loop contributions differ from team pipeline and later teammate changes. Code/diagram place legislation in vector search and past verdicts in LightRAG, contrary to README wording. Unreviewed reports become precedent; no legal-reliability or speed benchmark. Brief/motive, LightRAG choice and omitted human-review rationale remain open; submission did not place. |
+| **Travlah!** | Current record combines Orbital Travla's mobile app/poster and LMD branch with `bt3103-travlah` Vue/Firebase source and wordmark. Keep teams, years and stacks distinct. Author's app/itinerary/expense work is described; late MongoDB→Supabase rationale and the course-project pivot need input. Whole-copy/document saves can lose concurrent edits; no collaboration-safety claim. Recorded work stopped July 2024/April 2025. |
+| **Hack4Good Marketplace** | `Hack4Good2025` frontend routes, Python services and commit history. Working administrator operations do not establish working participant purchase/bidding writes. Brief, publicly shareable partner workflow, contribution beyond commit attribution, prioritisation and final demonstration/outcome remain open. No beneficiary identity or deployed impact inferred. Source lookup returned 404 in the 23 November review. |
+| **HMM POS tagger** | `pos-tagger` combined source, saved probabilities/predictions and shared-course history. Four-person team; individual folders/history do not settle the final contribution split. Current record reports reproduced development scores, not held-out accuracy; the same 99 tweets informed tuning. Hard-tag rules, dropped rules and course evaluation/grade remain open. The old accuracy screenshot lacks benchmark context. |
+| **StashPA** | Author/résumé account and implementation described in the current record: Telegram/Notion tools, link/video processing and historical AWS Lambda deployment. No usage, quality or cost evidence. Telegram choice, database consolidation, Lambda rationale and present hosting/stopping decision remain open. Private source is not linked. The abstract cover used no inspected source checkout. |
+| **Maze robot** | Author account, teammate-shared final code dated 20 November 2023, original photograph and six-run colour-calibration sheet captured 30 November 2026. Author owns overall logic/colour sensing; movement is shared. Near-100% applies only to the calibrated setup; sample size, final reference provenance, previous classifier and finale scoring/run remain open. Award is author-supplied. Do not infer a public source URL from the misleading remote. |
+| **OpenClaw Network** | Portfolio/author notes only; no matching implementation or saved output inspected. Archived. Motive, actual OpenClaw/Obsidian workflow, tool choice, tested steps and reason for stopping remain open. Illustrative cover establishes none of these. |
 
-## Editorial cleanup — 2 November 2026
+## Publication and interpretation
 
-All twelve project entries received a wording pass: shorter summaries, concrete implementation explanations, distinct outcomes, and project-specific limitations. Team work remains labelled as team work; no personal contribution or new measured result was inferred. Publication dates and project order remain unchanged.
+- Historical public links are not current visibility checks. Recheck ownership, access and publication suitability before adding links; configured remotes alone prove neither. Source buttons are omitted by the project route, but explicit article links can still render.
+- Preserve contextual `[missing …]` prompts until answered or explicitly removed by the author. Existing contribution accounts supersede blanket “ownership unknown” notes without resolving their narrower remaining gaps.
+- `publishedAt` orders write-ups; year-only `period` describes project evidence. Neither supplies exact start/end dates. Status is hidden metadata: Completed does not imply production readiness; In progress does not prove active maintenance.
+- Media sources/hashes: `public/images/projects/README.md`, `technical/sources.json`, `scripts/project-cover-data/` and the banner manifest. Figures, synthetic fixtures and conceptual covers have different evidential roles.
 
-The review used the current local READMEs for CareerSphere, Systematic Portfolio, State of the Strait, Bitcoin Fraud Detection, JurAI, the calendar assistant, and the POS tagger; the GDELT README and first BAF study findings were also consulted. Later BAF research has grown since the original import, but this is an editorial pass rather than a full audit or new execution of those experiments.
+## Retired entries
 
-The Travlah cover now comes from the Vue checkout. The previous poster depicts a different stack and is not suitable evidence for this entry. The POS accuracy screenshot has insufficient evaluation context for a benchmark; it is replaced by a labelled method illustration. Two source figures add context to the satellite-detection and BAF explanations. See the media manifest for exact provenance.
-
-Outstanding: first-hand contribution accounts, confirmed dates for OpenClaw, reproducible POS evaluation, final private competition selection, and public source visibility. These remain content follow-ups rather than facts to fill in automatically.
-
-## Status vocabulary — 2 November 2026
-
-Project status now uses only In progress, Completed, Paused, or Archived. The POS implementation, Bitcoin competition deliverables, and GDELT confirmatory study are marked Completed for their recorded scope; completion does not imply production readiness, a positive research finding, or a confirmed private leaderboard result. Unfinished prototypes, explorations, and ongoing implementations are mapped to In progress. This preserves their previous unfinished classification rather than asserting that every older project is actively maintained. No project is marked Paused or Archived without an explicit decision to put it on hold or retire it. The author can refine these assignments independently of project type and technologies.
-
-## Full-width cover sources — 3 November 2026
-
-The banner generation pass inspected the existing local repositories and retained source assets. It adds no new project outcomes or ownership claims. Saved synthetic backtest curves, BAF development prevalence, HMM transition estimates, a seeded layout of the actual anonymised Bitcoin graph, and the final GDELT model's documented OOS cost comparison provide deterministic plots. Logos, the existing Sentinel-2 scene, and clearly illustrative workflow graphics cover the remaining entries. OpenClaw still has no matching implementation checkout; its banner is explicitly a concept diagram. The checked-in cover-data README and output manifest record the full provenance and limitations.
-
-## Full-résumé update — 15 November 2026
-
-The author supplied `/Users/snatzehua/Documents/GitHub/resumes/full_resume/full_resume.tex` as the primary reference. Its active PROJECTS entries cover eleven projects. Supporting files under that résumé’s `projects/` directory supplied contribution splits, evaluation protocols and limits; brackets and open questions in those notes were not turned into invented personal motivations. Commented-out résumé entries were not treated as deletion instructions.
-
-The portfolio now has eighteen entries: six new pages and five revised pages, with the earlier seven unrelated pages preserved. Newly written or revised entries use 15 November 2026 as their write-up date, independently of their actual project periods. The approved visual design and homepage selection remain unchanged.
-
-| Résumé project | Portfolio slug | Update and evidence scope |
-| --- | --- | --- |
-| Room | `room` | New. Network dashboard and submission contribution; third-place hackathon result. The ambiguous team-size/count figures are omitted. Current teammate development is separated from the author’s hackathon work. |
-| CareerSphere | `careersphere` | Revised. June 2026 hackathon deliverable, first place in Jobs & Skills, team of two; author’s live job ingestion separated from teammate’s scoring and frontend. Roughly 88k postings describes the saved project snapshot. |
-| StashPA | `stashpa` | New. Link/video saving and historical Lambda deployment; no usage or retrieval-quality claims. Private source is not linked. |
-| Please Help Me | `please-help-me` | New. Web scheduling app, greedy allocation, preview/apply/undo. Compared with current `please-help-me/README.md`; live integration acceptance and learned planning remain distinct from implemented local scheduling. Earlier Python assistant kept separately. |
-| GDELT | `gdelt-sentiment` | Revised. 118M records and later 0.75 versus 0.67 Sharpe comparison, with −0.46 to +0.56 gap interval and reused-holdout caveat. Checked against `c-finance/research/wfo_v3/RESULTS.md`; negative confirmatory finding and old cover values retained as a different model/version. |
-| Bitcoin fraud | `bitcoin-fraud-graph` | Revised. Individual entry, 15-step recency window, GAT blend and selected private ROC AUC 0.95113 from the supporting competition note. Not a deployment benchmark or claim about the best retrospectively observed submission. |
-| JurAI | `jurai` | Revised. Next.js frontend and LightRAG ingestion contribution; team architecture remains team work. No legal-reliability benchmark inferred. |
-| State of the Strait | `state-of-the-strait` | Revised. Singapore test added to earlier Hormuz exploration. `bunker/README.md` and `bunker/results.csv` directly checked: 82 evaluation months, total-count MAPE about 4.70% versus 4.68%, subgroup result exploratory. Private repository link removed. |
-| Amazon recommender | `amazon-recommendation` | New. Sentiment contribution from résumé. MAP@10 0.454→0.697 and NDCG@10 0.534→0.704 retained with all-users protocol; no paired sentiment leave-one-out result supplied. Full dataset size distinguished from modelled samples. |
-| Orbital Travla | `travla` → merged into `travlah` on 30 November 2026 | New. May–July 2024, team of two, Apollo level. Originally separate from `travlah`, the Vue course app. Existing Orbital poster supplies actual screenshots and article image. |
-| Maze robot | `autonomous-robot` | New. Overall logic and colour-sensor contribution, calibrated near-100% colour result. Best-performing award is an author-supplied résumé claim, not independently verified here. Existing robot photograph preserved. No public code URL inferred from the misleading local remote. |
-
-No model training, financial backtests or competition evaluations were rerun. This pass uses recorded results and author-supplied experience. Covers for Room, StashPA, Please Help Me and Amazon are explicitly method illustrations; Travla and the robot use existing project imagery. Supporting private source notes are not copied into the public app.
-
-### Author-requested voice pass — 15 November 2026
-
-All eighteen project records received a prose pass using `.agents/skills/kieran-voice/SKILL.md`. Summaries, result lines, section titles and paragraphs were revised; identifiers, dates, periods, roles, lifecycle status, tags, repository URLs, covers, image captions and section/block structure were preserved. First-person contribution statements use the supplied résumé and author notes; legacy team projects retain team or system descriptions where individual ownership is unspecified. OpenClaw’s prose now matches its existing Archived status. This is an editorial draft for the author’s review, not an independently established match to the author’s voice.
-
-## Crop-yield research addition — 15 November 2026
-
-Added `crop-yield-research`, bringing the collection to nineteen projects. Sources: sibling `crop-yield-research`, snapshot `ae7edcd` plus current local working files; root README, `maize/README.md`, `WORKFLOW_ASSESSMENT.md` (14 November), `WEATHER_SPATIAL_COMPARISON.md`, `PILOT.md` and the active sequence progress record. The portfolio uses the latest annual grain-and-seed yield target rather than promoting the original pilot specification as current. July expanded-weather MAE is 0.808 versus 0.816 t/ha on 20 region-years, with a 2025-exclusion comparison, mixed all-checkpoint outcomes, and no promoted model or independent validation. All numbers summarize saved research, not new experiments. Public repository visibility was checked and is private; no source link added. One contextual author-input slot remains for personal motive; no origin story inferred. Homepage featured selection is unchanged.
-
-## Scheduler refresh — 16 November 2026
-
-Renamed the `please-help-me` portfolio entry to Calendar & Task Scheduler and made its source record the homepage copy authority. Inspected the current README, `docs/workflow.md`, `docs/implementation-map.md`, `shared/scheduler.ts`, `server/adaptive.ts` and the real local interface, at `d513c9b` plus working files. The page now describes six heuristic candidate strategies and lexicographic ranking by constraint errors, cumulative deadline shortfalls, total known unallocated work, supported preferences, disruption and session count. This is not a global-optimality claim. Preference evidence and assessment/training infrastructure are implemented; real-world follow-through and useful trained-assessor quality remain unestablished. Live voice-provider and Canvas acceptance remain pending. Existing author-input gaps are retained. An isolated sample-week screenshot replaces the abstract homepage illustration and appears in the article and generated cover; no personal calendar or model call was used.
-
-## Technical elaboration — 16 November 2026
-
-Expanded eighteen project accounts with implementation detail and added an explicit implementation-context gap to the archived OpenClaw exploration. Existing project dates, outcomes, images and ownership boundaries are preserved. The pages now describe concrete transformations, algorithms, state transitions or evaluation design alongside their existing problem statements. Material author-only gaps remain labelled rather than inferred from code.
-
-The scheduler received the deepest expansion: React/Vite/FullCalendar and Express/SQLite responsibilities; shared validation and time-zone handling; capacity interval operations; dependency-aware allocation; minimum-session fragment handling; the six-candidate ranking; transactional preview acceptance and guarded undo; recency-weighted preference groups; and the reviewed-assessment training/comparison boundary. Sources were the current package manifest, `shared/planning.ts`, `shared/scheduler.ts`, `server/plans.ts` and `docs/implementation-map.md` in the sibling `please-help-me` checkout. No private calendar records were read for this pass.
-
-Other sources were the existing project records, author-supplied résumé project notes, and local README/code evidence: CareerSphere profile/skill/job flow; Systematic Portfolio fee sizing and data contracts; Bitcoin temporal graph validation; Amazon NeuMF and sentiment inputs; JurAI retrieval paths and frontend contribution; Room's hackathon Network-view account; StashPA message/video processing; Travla's itinerary and sync representation; Travlah event-component updates; Hack4Good auction-service reads and separate writes; Python calendar tool dispatch and source-aware reads; POS probability estimation and Viterbi decoding; mBot sensing/control; BAF controlled comparisons and policy separation; GDELT causal data/signal/backtest flow; ship candidate detection and aggregation; and maize feature aggregation and trend/residual ridge modelling. These are explanations of inspected implementations and recorded research, not new experiments, end-to-end acceptance or additional personal ownership claims.
-
-## Implementation diagrams — 16 November 2026
-
-Added twenty responsive, text-based flow diagrams across eighteen project pages. The scheduler has separate application, candidate-generation and preview/apply/undo diagrams. Other flows cover role matching, fee-aware orders, model blending, sentiment input, jury/critic retrieval, dependency visualisation, media extraction, trip state/sync, itinerary edits, auction writes, tool execution, Viterbi decoding, sensor handoff, temporal fraud evaluation, causal signal timing, radar aggregation and yield modelling. Existing screenshots and source diagrams remain. OpenClaw has no implementation diagram because its implementation context is still missing.
-
-Diagram steps replace overlapping explanatory paragraphs rather than being appended to them. Captions preserve conditional routes, repeated stages, parallel inputs and empirical limits; they do not claim all components execute as independent services or convert research candidates into validated results. A shared server-rendered component uses ordered lists and selectable text, with horizontal flows on larger screens and vertical flows on phones. Content validation checks titles, captions and step content.
-
-## Reuse of original technical documents — 16 November 2026
-
-The scheduler’s three generic flow strips were replaced by the existing adaptive-planner implementation-map diagram, rendered directly from its Mermaid source. Its workflow document supplies the surrounding process/implementation qualifications. CareerSphere and JurAI now rely on their original team diagrams without an additional generic flow. The maize page uses the original forecast flow and detailed training/prediction example, with baseline-version and evaluation-scope captions. Bitcoin uses the project’s temporal data-audit figure in the validation section. Suitable source figures were not found in the inspected document locations for the other pages, whose explanatory flows remain. Full-size links make dense diagrams inspectable. Media provenance and exact hashes are recorded under `public/images/projects/technical/sources.json`.
-
-## Featured research/writeup refresh — 19 November 2026
-
-The current-state refresh supersedes the earlier source snapshots above where they differ. See
-[the source review](writeup-source-audit-2026-11-19.md) and
-[completion evidence](research-and-writing-progress.md).
-
-- State of the Strait now includes the fixed repair study, matched controls and a separately frozen
-  October check. Revised history MAPE is 3.896%; the selected petroleum candidate is 3.736% against
-  3.931% for its control on the inspected 82 months, but petroleum did not improve the additional
-  month. Original study results remain visible and no general satellite advantage is claimed.
-- Crop Yield Research now follows the legacy maize work through the broader all-crop production
-  track and the 18 November phase archive. Targets, cohorts, units, provisional outcomes and source
-  availability limitations stay distinct; metadata status is Paused to match the current source.
-- Calendar & Task Scheduler explains the complete workflow and separates implemented planning,
-  user-preference evidence, the synthetic assessor test and unmeasured real-world outcomes.
-- CareerSphere separates Kieran's ingestion work from teammate/team scoring and serving, and
-  describes the canonical MotherDuck store versus the deployed baked DuckDB snapshot.
-
-The requested writing uses short context-specific titles and connected matter-of-fact explanations.
-Manual factual metadata, original section IDs and all earlier article figures were retained.
+Systematic Portfolio was removed (`/projects/systematic-portfolio` → `/projects`); its synthetic backtests were never investment results. Local Calendar Assistant was removed as a duplicate portfolio entry (`/projects/local-calendar-assistant` → `/projects/please-help-me`). Travla merged into Travlah! on 30 November 2026 (`/projects/travla` → `/projects/travlah`); its separate cover was retired, while its mobile-project account remains distinct within the merged draft.
