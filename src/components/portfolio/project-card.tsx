@@ -5,15 +5,14 @@ import type { Project } from "@/content/types";
 import { projectCover } from "@/content/project-covers";
 import { hasFullProjectWriteup } from "@/content/project-writeups";
 
-// One card for the homepage and /projects. Every card image is 1.6:1; 8:3 covers are centre-cropped, so each
-// cover keeps its essential content inside the middle 960px (see docs/project-cover-designs.md).
+// One card for the homepage and /projects. Every card shows the full 8:3 cover, uncropped (author request,
+// 4 December 2026; cards were 1.6:1 centre crops from 1 December).
 // Satellite crop forecasting uses its Sentinel-2 context image on every card.
 const cardImageOverrides: Record<string, { src: string; alt: string; position?: string }> = {
   "crop-yield-research": { src: "/images/projects/crop-yield-satellite.png", alt: "Sentinel-2 view of fields and cloud cover around Haut-Rhin, Alsace, on 13 July 2023, used in the maize research project", position: "center 80%" },
 };
 
-// A 1.6:1 box shows an 8:3 cover at about 1.67x the card width.
-const coverSizes = "(max-width: 600px) 154vw, (max-width: 900px) 75vw, 600px";
+const coverSizes = "(max-width: 600px) 92vw, (max-width: 900px) 45vw, 360px";
 
 export type ProjectCardData = Pick<Project, "slug" | "title" | "summary" | "cover" | "coverAlt"> & Partial<Pick<Project, "period" | "role">>;
 

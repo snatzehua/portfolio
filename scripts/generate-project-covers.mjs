@@ -78,10 +78,10 @@ const artDirection = {
   'amazon-recommendation': 'Lettering made of data: AMZN centred within the card-safe area, picked out of an edge-to-edge grid of real review star ratings, stars inked by model sentiment.',
   'openclaw-network-mapping': 'Obsidian: faceted blue-black volcanic glass with glowing vertices joined by fine green threads (illustrative).',
   stashpa: 'Generative stack: a fanned pile of blank index cards with one saved card in green.',
-  'autonomous-robot': 'Photo and table diptych, reflowed for card crops: the original photograph at native resolution in the centre-left, the faint red-channel runs bleeding left and the green and blue runs interleaved beside the row labels on the right, channel-tinted columns and value-coloured numbers.',
-  'please-help-me': 'Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on off-white.',
+  'autonomous-robot': 'Photo and table diptych: the original photograph at native resolution beside the six colour-calibration runs, channel-tinted columns and value-coloured numbers.',
+  'please-help-me': 'Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on sand.',
   room: 'Glass rooms (illustrative): two translucent isometric rooms overlapping on a lit shared floor, with a small lowercase room. wordmark.',
-  travlah: 'Dot-matrix wordmark: the original wordmark resampled into lit amber dots on the centre row of a charcoal departure board, sized to the card crop, with unlit rows above and below.',
+  travlah: 'Original wordmark: the Travlah! logo, enlarged 2x with a re-sharpened edge, centred on sand.',
   'hack4good-marketplace': 'Reinstated identity: the original cart icon stacked above the Futura wordmark on teal, two fanned vouchers bleeding right and a third bleeding bottom left; card-safe inside x 360–1240.',
 };
 async function write(slug, input, alt, basis) {
@@ -332,41 +332,36 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     'Abstract seeded composition (seed 11) for StashPA; no source checkout was inspected and the cards carry no links, messages, summaries or personal data.');
 }
 
-// Photo and calibration table. The original photo at native resolution inside the card-safe area, the team's
-// six colour-calibration runs around it: the faint red channel bleeds off the left edge, the green and blue
-// readings (interleaved by run, so the card crop shows whole runs) follow the row labels on the right.
+// Photo and calibration table. The original photo at native resolution beside the team's six colour-calibration runs.
 {
   const photo = await source('public/images/robot.png');
-  // A 490×600 window of the 661×635 photo, cropped not enlarged; the robot sits at x ≈ 367–827.
-  const px = 350, pw = 490;
-  const crop = await sharp(photo).extract({ left: 88, top: 18, width: pw, height: H }).png().toBuffer();
+  const split = 560;
+  // Trim the 45 px enclosure-bar strip; the remaining 616×635 frame is cropped, not enlarged.
+  const crop = await sharp(photo).extract({ left: 45 + 28, top: 18, width: split, height: H }).png().toBuffer();
   const { runs, colours } = data.robotCalibration;
   const names = Object.keys(colours);
   // Swatches stand in for the tile names; the sheet holds sensor readings, not tile colours.
   const swatch = { White: '#ECE9E0', Black: '#1E2220', Red: '#C2483B', Green: '#3F7F55', Orange: '#DD8840', Purple: '#7559A0', Blue: '#3E6DAE' };
+  const x0 = split + 24, rowH = H / (names.length + 1), labelW = 134, cw = (W - x0 - labelW - 16) / (runs.length * 3);
+  const col = (ci, r) => x0 + labelW + (ci * runs.length + r + 0.5) * cw;
   // Each channel's columns sit on a tint of that channel; every number is inked on one shared 0–max scale
   // from pale to the channel's deep colour, so magnitudes compare across channels (red readings stay faint).
   const channel = ['#B23A2E', site.green, '#2D5B94'];
   const max = Math.max(...names.flatMap(n => colours[n].flat()));
   const ink = (v, ci) => mix('#C4C0B4', channel[ci], 0.12 + 0.88 * v / max);
-  const rowH = H / (names.length + 1);
-  const x0 = px + pw + 14, labelW = 128, cw = (W - x0 - labelW) / (runs.length * 2), rcw = (px - 10) / runs.length;
-  const cols = [];
-  runs.forEach((_, r) => cols.push({ x: (r + 0.5) * rcw, w: rcw, ci: 0, r }));
-  runs.forEach((_, r) => [1, 2].forEach((ci, k) => cols.push({ x: x0 + labelW + (r * 2 + k + 0.5) * cw, w: cw, ci, r })));
   let body = '';
-  cols.forEach(({ x, w, ci }) => { body += `<rect x="${x - w / 2}" y="0" width="${w}" height="${H}" fill="${channel[ci]}" fill-opacity="${ci === 1 ? .09 : .07}"/>`; });
-  cols.forEach(({ x, ci }) => { body += text(x, rowH * 0.62, 'RGB'[ci], 20, channel[ci], 700, 'middle', { family: fonts.mono }); });
+  channel.forEach((c, ci) => { body += `<rect x="${x0 + labelW + ci * runs.length * cw}" y="0" width="${runs.length * cw}" height="${H}" fill="${c}" fill-opacity="${ci === 1 ? .09 : .07}"/>`; });
+  ['R', 'G', 'B'].forEach((c, ci) => runs.forEach((_, r) => { body += text(col(ci, r), rowH * 0.62, r === 0 ? c : '·', 20, channel[ci], 700, 'middle', { family: fonts.mono }); }));
   names.forEach((n, i) => {
     const y = rowH * (i + 1);
-    body += line(0, y, W, y, site.ink, 1, 'stroke-opacity=".15"');
+    body += line(x0, y, W, y, site.ink, 1, 'stroke-opacity=".15"');
     body += `<rect x="${x0}" y="${y + 14}" width="14" height="${rowH - 28}" fill="${swatch[n]}" stroke="${site.ink}" stroke-opacity="${n === 'White' ? .3 : 0}"/>`;
     body += text(x0 + 26, y + rowH * 0.62, n, 22, site.ink, 700, 'start', { family: fonts.display });
-    cols.forEach(({ x, ci, r }) => { const v = colours[n][r][ci]; body += text(x, y + rowH * 0.62, String(v), 17, ink(v, ci), 700, 'middle', { family: fonts.mono }); });
+    colours[n].forEach((rgb, r) => rgb.forEach((v, ci) => { body += text(col(ci, r), y + rowH * 0.62, String(v), 17, ink(v, ci), 700, 'middle', { family: fonts.mono }); }));
   });
-  await write('autonomous-robot', await sharp(Buffer.from(svg(body))).composite([{ input: crop, left: px, top: 0 }]).png().toBuffer(),
-    'The team’s mBot maze robot photographed in the middle of its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, with the faint red readings to the left of the photo and the green and blue readings beside the tile names on the right, each channel’s columns tinted in its colour and every reading inked darker the higher it is.',
-    'Existing public/images/robot.png (original project photograph, 661×635), cropped to a 490×600 window (x 88–578, y 18–618) at native resolution, unfiltered, placed at x 350 so the robot sits inside the card crop. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered; the R channel (runs C1–C6) is set left of the photo and the G and B channels interleaved by run on the right, rows aligned across the photo. Card crops show the photo, labels and runs C1–C2 with part of C3. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.');
+  await write('autonomous-robot', await sharp(Buffer.from(svg(body))).composite([{ input: crop, left: 0, top: 0 }]).png().toBuffer(),
+    'The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is.',
+    'Existing public/images/robot.png (original project photograph, 661×635), left 45 px enclosure bar trimmed and cropped to 560×600 at native resolution. Readings from the author-supplied Google Sheet “CG1111A mBot Colour Calibration”, tabs Test C1–C6 (snapshot robotCalibration, retrieved 30 November 2026), typeset unaltered. Swatches are representative colours for the tile names, not measured tile colours. Column tints mark the R, G and B channels; number colour runs from pale to the channel colour on one shared 0–max scale, so red readings (0–17) stay faint.');
 }
 
 // Deadline streams (illustrative, approved 1 December 2026). Task ribbons enter wide from the left, split into
@@ -382,9 +377,9 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
       body += `<path d="M-20 ${a0} C ${end * 0.45} ${a0}, ${end * 0.6} ${ye - wEnd / 2}, ${end} ${ye - wEnd / 2} L ${end} ${ye + wEnd / 2} C ${end * 0.6} ${ye + wEnd / 2}, ${end * 0.45} ${a1}, -20 ${a1} Z" fill="${c}" fill-opacity=".72"/>`;
     }
   }
-  await write('please-help-me', svg(body, site.bg),
-    'Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on off-white.',
-    'Illustrative composition (seed 6), approved by the author on 1 December 2026: an interpretation of the scheduler splitting tasks into sessions before their deadlines. No scheduler output, task or calendar data is drawn.');
+  await write('please-help-me', svg(body, site.sand),
+    'Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on sand.',
+    'Illustrative composition (seed 6), approved by the author on 1 December 2026: an interpretation of the scheduler splitting tasks into sessions before their deadlines. No scheduler output, task or calendar data is drawn. Ground is the site sand #EDEAE0, shared with StashPA (4 December 2026).');
 }
 
 // Glass rooms (illustrative, approved 1 December 2026). Two translucent isometric rooms, Room blue and clay,
@@ -402,28 +397,18 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
     'Illustrative composition approved by the author on 1 December 2026: two agents’ workspaces as overlapping rooms. Blue #1F5BFF and navy #0B1B4A follow the Room logo; the room. wordmark is an author-requested title. No product output is drawn.');
 }
 
-// Dot-matrix wordmark. The original 432×92 wordmark resampled to a lit/unlit dot grid, sized to read whole
-// inside the 1.6:1 card crop (x 360–1240). The unlit board continues to every edge as stacked display rows,
-// the wordmark's row slightly warmer, with a soft amber glow behind the lit dots.
+// Original wordmark. The 432×92 Travlah! logo, unchanged in shape and colour, centred on the
+// site sand #EDEAE0, StashPA's ground (author request, 4 December 2026).
+// It is enlarged 2x and its anti-aliased edge re-sharpened so the mark stays crisp rather than soft.
 {
-  const pitch = 8, cols = W / pitch, rows = H / pitch, wc = 108, wr = Math.round(wc * 92 / 432);
-  const glyph = await sharp(await source('public/images/projects/travlah.webp')).resize(wc, wr).ensureAlpha().raw().toBuffer();
-  const c0 = Math.round((cols - wc) / 2), r0 = Math.round((rows - wr) / 2);
-  // Display rows: the wordmark row, framed by two housing seams, between blank (unlit) rows above and below.
-  const rowH = wr + 7, top0 = r0 - 4, seams = [top0, top0 + rowH];
-  const inWordRow = r => r > top0 && r < top0 + rowH;
-  const defs = `<radialGradient id="travlah-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F2B35B" stop-opacity=".16"/><stop offset="1" stop-color="#F2B35B" stop-opacity="0"/></radialGradient>`;
-  let body = `<ellipse cx="${W / 2}" cy="${(r0 + wr / 2) * pitch}" rx="560" ry="200" fill="url(#travlah-glow)"/>`;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (seams.includes(r)) continue;
-    const gc = c - c0, gr = r - r0, i = (gr * wc + gc) * 4;
-    const lit = gc >= 0 && gc < wc && gr >= 0 && gr < wr && glyph[i + 3] / 255 * (1 - (glyph[i] + glyph[i + 1] + glyph[i + 2]) / 765) > 0.4;
-    body += circle(c * pitch + pitch / 2, r * pitch + pitch / 2, lit ? 3.4 : 2.1, lit ? '#F2B35B' : inWordRow(r) ? '#3D3A31' : '#323733');
-  }
-  for (const r of seams) body += rect(0, r * pitch + 1, W, pitch - 2, '#141715');
-  await write('travlah', svg(body, '#1E2220', defs),
-    'The Travlah! wordmark rebuilt as lit amber dots across the centre row of a charcoal dot-matrix board, like a departure display; the rows above and below are unlit.',
-    'bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); resampled to a 108-dot-wide grid (8 px pitch, x 368–1232 so it reads whole in the 1.6:1 card crop), a dot lit where the mark covers over 40%. The surrounding unlit rows, housing seams and amber glow are decorative board texture, not data. Original mark, no invented content.');
+  const scale = 2, w = 432 * scale, h = 92 * scale;
+  const big = await sharp(await source('public/images/projects/travlah.webp')).resize(w, h, { kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer();
+  // Re-sharpen the alpha edge with a steep ramp around 50% coverage; colour stays the logo's own black.
+  for (let i = 3; i < big.length; i += 4) big[i] = Math.round(255 * Math.min(1, Math.max(0, (big[i] / 255 - 0.5) * 3 + 0.5)));
+  const mark = await sharp(big, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+  await write('travlah', await sharp(Buffer.from(svg('', site.sand))).composite([{ input: mark, left: Math.round((W - w) / 2), top: Math.round((H - h) / 2) }]).png().toBuffer(),
+    'The Travlah! wordmark in black, with a tick through the v, centred on a plain sand banner.',
+    'bt3103-travlah/public/travlah-logo.png, retained as travlah.webp (432×92); enlarged 2x (lanczos) with the anti-aliased edge re-sharpened, centred on the site sand #EDEAE0, shared with StashPA and Please Help Me. Original mark, no invented content.');
 }
 
 // Reinstated first-generation composition, refined (author's choice, 30 November 2026): the app's own cart icon,

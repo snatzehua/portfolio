@@ -160,7 +160,7 @@ const project: Project = {
     }
   ],
   "cover": "/images/projects/banners/autonomous-robot.webp",
-  "coverAlt": "The team’s mBot maze robot photographed in the middle of its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, with the faint red readings to the left of the photo and the green and blue readings beside the tile names on the right, each channel’s columns tinted in its colour and every reading inked darker the higher it is."
+  "coverAlt": "The team’s mBot maze robot photographed beside its colour-calibration table: six test runs of red, green and blue light-sensor readings for white, black, red, green, orange, purple and blue tiles, each channel’s columns tinted in its colour and every reading inked darker the higher it is."
 };
 
 export default project;

@@ -65,7 +65,7 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
 .text-link:hover { text-decoration: underline; }
 .selected-project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .project-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; min-width: 0; }
-.project-cover { position: relative; aspect-ratio: 1.6; border-radius: 5px; overflow: hidden; background: #e7e7df; }
+.project-cover { position: relative; aspect-ratio: 8 / 3; border-radius: 5px; overflow: hidden; background: #e7e7df; }
 .project-cover-image { object-fit: cover; transition: transform var(--motion-base) var(--motion-ease); }
 .project-card:is(:hover, :focus-visible) .project-cover-image { transform: scale(1.025); }
 .project-card:is(:hover, :focus-visible) :is(h2, h3) { color: var(--accent); }
@@ -248,8 +248,8 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
 .article-footer > a:last-child { font-size: 13px; color: var(--accent); }
 .article-hero { margin: 0 0 40px; }
 .article-hero img { width: 100%; height: auto; border-radius: 5px; }
-/* Column hero: every project cover cropped to the card's 1.6:1 shape, directly above the body text (1 December 2026). */
-.article-hero-column { position: relative; aspect-ratio: 1.6; max-width: 760px; margin: 0 auto 40px; overflow: hidden; border-radius: 5px; }
+/* Column hero: every project cover at its full 8:3 shape, directly above the body text (8:3 restored 4 December 2026). */
+.article-hero-column { position: relative; aspect-ratio: 8 / 3; max-width: 760px; margin: 0 auto 40px; overflow: hidden; border-radius: 5px; }
 .article-hero-column img { object-fit: cover; border-radius: 0; }
 .article-hero figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; }
 .not-found p { color: var(--muted); margin-bottom: 24px; }

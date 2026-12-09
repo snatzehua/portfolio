@@ -148,7 +148,7 @@ const project: Project = {
     }
   ],
   "cover": "/images/projects/banners/please-help-me.webp",
-  "coverAlt": "Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on off-white."
+  "coverAlt": "Illustrative deadline streams: nine coloured task ribbons enter wide from the left, split into thinner session strands and narrow as they run toward their deadlines, on sand."
 };
 
 export default project;

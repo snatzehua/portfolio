@@ -240,7 +240,7 @@ const project: Project = {
   ],
   "repository": "https://github.com/snatzehua/bt3103-travlah",
   "cover": "/images/projects/banners/travlah.webp",
-  "coverAlt": "The Travlah! wordmark rebuilt as lit amber dots across the centre row of a charcoal dot-matrix board, like a departure display; the rows above and below are unlit."
+  "coverAlt": "The Travlah! wordmark in black, with a tick through the v, centred on a plain sand banner."
 };
 
 export default project;
