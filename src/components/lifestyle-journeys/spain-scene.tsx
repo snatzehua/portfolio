@@ -23,7 +23,7 @@ export default function SpainScene() {
   return (
     <section {...scene(1, sp.spain)}>
       <div className={`${s.stage} ${sp.stage}`}>
-        <Label index={1} kicker="Spain · on foot" title="Best Idea" className={sp.spainLabel} />
+        <Label index={1} className={sp.spainLabel} />
         <BusStop className={sp.shelter} />
         <Pack className={sp.pack} />
         <div className={sp.table}>

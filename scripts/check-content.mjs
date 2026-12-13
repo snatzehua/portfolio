@@ -101,7 +101,9 @@ const bookshelfUrls = new Set();
 for (const entry of bookshelfEntries) {
   const label = entry?.title || entry?.url || JSON.stringify(entry);
   for (const field of ['title', 'url', 'source', 'type', 'category', 'addedAt']) assert(typeof entry[field] === 'string' && entry[field].trim(), `Bookshelf entry missing ${field}: ${label}`);
-  assert.deepEqual(Object.keys(entry).filter(key => !['title', 'url', 'source', 'type', 'category', 'addedAt'].includes(key)), [], `Unknown Bookshelf field: ${label}`);
+  assert.deepEqual(Object.keys(entry).filter(key => !['title', 'url', 'source', 'type', 'category', 'addedAt', 'highlight', 'spine'].includes(key)), [], `Unknown Bookshelf field: ${label}`);
+  assert(!('highlight' in entry) || entry.highlight === true, `Bookshelf highlight must be true when present: ${label}`);
+  assert(!('spine' in entry) || (typeof entry.spine === 'string' && entry.spine.trim() && entry.spine.length <= 60), `Bookshelf spine must be a short title of at most 60 characters: ${label}`);
   let url;
   try { url = new URL(entry.url); } catch { assert.fail(`Invalid Bookshelf URL: ${entry.url}`); }
   assert(url.protocol === 'https:' && url.hostname, `Bookshelf URL must be external https: ${entry.url}`);
@@ -112,6 +114,8 @@ for (const entry of bookshelfEntries) {
   assert(/^\d{4}-\d{2}-\d{2}$/.test(entry.addedAt) && !Number.isNaN(Date.parse(`${entry.addedAt}T00:00:00Z`)) && new Date(`${entry.addedAt}T00:00:00Z`).toISOString().startsWith(entry.addedAt), `Bookshelf addedAt must be a valid YYYY-MM-DD date: ${label}/${entry.addedAt}`);
 }
 assert(bookshelfEntries.every((entry, i) => i === 0 || entry.addedAt <= bookshelfEntries[i - 1].addedAt), 'Bookshelf must be newest first');
-console.log(`bookshelf: ${bookshelfEntries.length} entries; fields, https URLs, types, categories, dates and duplicates checked.`);
+const bookshelfHighlightCount = bookshelfEntries.filter(entry => entry.highlight).length;
+assert(bookshelfHighlightCount <= 12, `At most 12 Bookshelf highlights fit the homepage shelf (found ${bookshelfHighlightCount})`);
+console.log(`bookshelf: ${bookshelfEntries.length} entries (${bookshelfHighlightCount} highlights); fields, https URLs, types, categories, dates and duplicates checked.`);
 console.log(`Project periods: ${projects.length}/${projects.length} year-only; ${fullProjectWriteupSlugs.length} full writeups and ${projects.length - fullProjectWriteupSlugs.length} preserved drafts shown as WIP.`);
 await checkProjectCovers(projects.map(project => project.cover));

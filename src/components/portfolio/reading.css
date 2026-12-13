@@ -1,0 +1,33 @@
+/* The Reading page (/reading, reading-panel.tsx): the Bookshelf, its own section since 13 December 2026 (it was the last
+   part of /writing). The drawn shelves (drawn-shelf.css), then the list in columns of compact external links grouped by
+   field, with fine rules; whole rows are single links. */
+.bookshelf-columns { columns: 3; column-gap: 56px; margin-top: 22px; }
+.bookshelf-list { list-style: none; margin: 0; padding: 0; }
+.bookshelf-group { margin-bottom: 30px; }
+.bookshelf-group-title { display: flex; align-items: center; gap: 9px; margin: 0; padding-bottom: 2px; font-size: 13px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); break-after: avoid; }
+.bookshelf-group-count { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Each group heading carries a small drawing of its field's object, so the list doubles as the shelf's key. */
+.bookshelf-field-icon { flex: none; width: 9px; height: 15px; border-radius: 1px 1px 0 0; box-shadow: inset -2px 0 0 #00000030; }
+.bookshelf-field-icon.is-hardback { background: linear-gradient(#244f3e 0 3px, #ddc274 3px 4px, #244f3e 4px 10px, #f6f1e4 10px 13px, #244f3e 13px); }
+.bookshelf-field-icon.is-ledger { background: linear-gradient(#5b3a26 0 2px, #00000066 2px 3px, #5b3a26 3px 4px, #d9b45a 4px 10px, #5b3a26 10px); }
+.bookshelf-field-icon.is-binder { background: radial-gradient(circle at 50% 12px, #272b28 0 1.5px, #0000 2px), linear-gradient(90deg, #c7d2db 0 2px, #f6f1e4 2px 7px, #c7d2db 7px) 0 0 / 100% 9px no-repeat, #c7d2db; }
+.bookshelf-field-icon.is-paperback { background: linear-gradient(#9e5536 0 4px, #ede3cf 4px); }
+.bookshelf-list > li { break-inside: avoid; }
+.bookshelf-list > li + li { border-top: 1px solid var(--line); }
+.bookshelf-row { display: flex; flex-direction: column; gap: 4px; padding-block: 14px; color: inherit; text-decoration: none; }
+.bookshelf-row-title { font-size: 16px; font-weight: 550; line-height: 1.4; letter-spacing: -.01em; transition: color var(--motion-fast) var(--motion-ease); overflow-wrap: anywhere; }
+.bookshelf-row-title > span[aria-hidden] { color: var(--muted); font-weight: 400; transition: color var(--motion-fast) var(--motion-ease); }
+/* A row lights up when it is pointed at, and when its spine on the drawn shelf is (.is-active). */
+.bookshelf-row:is(:hover, :focus-visible, .is-active) .bookshelf-row-title, .bookshelf-row:is(:hover, :focus-visible, .is-active) .bookshelf-row-title > span[aria-hidden] { color: var(--accent); }
+.bookshelf-row:is(:hover, :focus-visible, .is-active) .bookshelf-row-title { text-decoration: underline; text-decoration-thickness: 1px; }
+.bookshelf-row-meta.meta-line { row-gap: 2px; line-height: 1.5; }
+.bookshelf-row-type { color: var(--accent); }
+.bookshelf-empty { color: var(--muted); font-size: 14px; line-height: 1.7; }
+@media (max-width: 1050px) {
+  .bookshelf-columns { columns: 2; column-gap: 48px; }
+}
+/* Phones: the list alone (spines are too narrow to tap), in one column. */
+@media (max-width: 700px) {
+  .reading-bookshelf .drawn-shelf { display: none; }
+  .bookshelf-columns { columns: 1; margin-top: 0; }
+}

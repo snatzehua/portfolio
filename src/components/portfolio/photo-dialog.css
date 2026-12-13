@@ -1,0 +1,20 @@
+/* Photo and film viewer (photo-gallery.tsx, lifestyle-journeys/film.tsx). */
+.photo-dialog { padding: 0; max-width: 95vw; max-height: 95dvh; width: 1000px; background: #19211b; color: white; border: 0; border-radius: var(--radius-media); overscroll-behavior: contain; }
+/* Dialog and backdrop fade in (and out) with a slight scale. */
+.photo-dialog { opacity: 0; transform: scale(.98); transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete; transition-behavior: allow-discrete; }
+.photo-dialog[open] { opacity: 1; transform: none; }
+.photo-dialog::backdrop { background: #10191200; transition: background-color var(--motion-base) var(--motion-ease), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete; transition-behavior: allow-discrete; }
+.photo-dialog[open]::backdrop { background: #101912de; }
+@starting-style {
+  .photo-dialog[open] { opacity: 0; transform: scale(.98); }
+  .photo-dialog[open]::backdrop { background: #10191200; }
+}
+/* The site's green ring all but vanishes on the dark surface. */
+.photo-dialog :focus-visible { outline-color: var(--paper); }
+.photo-dialog-content { padding: 16px; }
+.photo-dialog-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-size: 13px; }
+.photo-dialog-image { position: relative; height: min(70dvh, 700px); margin: 12px 0; }
+.photo-dialog-image img { object-fit: contain; }
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-shell .photo-dialog { transform: none; }
+}

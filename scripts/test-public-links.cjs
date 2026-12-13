@@ -51,11 +51,12 @@ function checkCards(document, selector, directory, entries) {
   const links = document.querySelectorAll(selector);
   assert(links.length > 0, `Missing ${directory} cards`);
   return links.map(link => {
-    const title = link.querySelector("h2,h3")?.textContent;
-    const entry = entries.find(item => item.title === title);
-    assert(entry, `Unrecognised ${directory} card title: ${title}`);
-    assert.equal(link.getAttribute("href"), `/${directory}/${projectUrlSlug(entry)}`, `Wrong link for “${title}”`);
-    return title;
+    // Puzzle cards head with the puzzle's name (the entry's subtitle); every other card heads with its title.
+    const heading = link.querySelector("h2,h3")?.textContent;
+    const entry = entries.find(item => item.title === heading) ?? entries.find(item => item.subtitle && item.subtitle === heading);
+    assert(entry, `Unrecognised ${directory} card title: ${heading}`);
+    assert.equal(link.getAttribute("href"), `/${directory}/${projectUrlSlug(entry)}`, `Wrong link for “${heading}”`);
+    return entry.title;
   });
 }
 
@@ -95,9 +96,17 @@ async function main() {
   }
 
   const home = render(React.createElement(require("../src/components/portfolio/home-overview").default));
-  const featured = checkCards(home, "a.project-card", "projects", projects);
+  const featured = checkCards(home, "a.home-projects-print", "projects", projects);
   assert.deepEqual(featured.sort(), projects.filter(entry => selectedProjectSlugs.includes(entry.slug)).map(entry => entry.title).sort());
   checkCards(home, "a.writing-preview", "writing", writingEntries);
+
+  // Reading (its own section since 13 December 2026): every Bookshelf entry is one row on /reading, and the homepage
+  // shelf leads there.
+  const { bookshelfEntries } = require("../src/content/bookshelf");
+  const reading = render(React.createElement(require("../src/components/tab-viewer/reading-panel").default));
+  const rows = reading.querySelectorAll("a.bookshelf-row").map(link => link.getAttribute("href"));
+  assert.deepEqual([...rows].sort(), bookshelfEntries.map(entry => entry.url).sort(), "Missing or duplicate Reading row");
+  assert(home.querySelector('a[href="/reading"]'), "The homepage shelf must link to /reading");
 
   const redirects = await config.redirects();
   for (const [oldSlug, newSlug] of [
@@ -109,7 +118,7 @@ async function main() {
     assert(rule?.permanent && rule.destination === `/writing/${newSlug}`, `Broken redirect from /writing/${oldSlug}`);
     assert(writingEntries.some(entry => entry.slug === newSlug), `Missing redirect destination /writing/${newSlug}`);
   }
-  console.log(`Verified index and homepage links, detail routes and legacy redirects for ${projects.length} projects and ${writingEntries.length} articles.`);
+  console.log(`Verified index and homepage links, detail routes and legacy redirects for ${projects.length} projects and ${writingEntries.length} articles, and ${rows.length} Reading rows.`);
 }
 
 main().catch(error => {

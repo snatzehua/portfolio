@@ -1,0 +1,28 @@
+/* The /writing page: essays and extras (puzzles) side by side. The Bookshelf is its own section, /reading (reading.css). */
+.writing-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 88px);
+  align-items: start;
+}
+.writing-side { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(24px, 4vw, 58px); }
+.writing-group > h2 { margin: 0 0 26px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.writing-card { display: block; color: inherit; text-decoration: none; }
+.writing-card + .writing-card { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.writing-card h3 { font-size: 28px; font-weight: 600; line-height: 1.3; letter-spacing: -.04em; margin: 8px 0; transition: color var(--motion-fast) var(--motion-ease); }
+.writing-card-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 60ch; }
+.writing-card .writing-puzzle-name { margin: 0; font-size: 19px; font-weight: 550; line-height: 1.35; letter-spacing: -.025em; }
+/* Puzzle cards: the puzzle's name, then the edition and read time on one meta line. */
+.writing-puzzle-meta { margin-top: 4px; }
+.writing-card:is(:hover, :focus-visible) h3 { color: var(--accent); }
+/* Extras (puzzles) fill the right column beside the essays. */
+.writing-extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px 48px; }
+.writing-extras-grid .writing-card + .writing-card { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Phones: writing, then extras. */
+@media (max-width: 700px) {
+  .writing-columns { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .writing-side { border-inline-start: 0; padding-inline-start: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .writing-card h3 { font-size: 24px; }
+}

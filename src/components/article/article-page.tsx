@@ -2,14 +2,18 @@ import { Link } from "next-view-transitions";
 import Image from "next/image";
 import { PaperHeader } from "@/components/portfolio/section-header";
 import ArticleBody, { RichText } from "./article-body";
-import type { ArticleSection } from "@/content/types";
+import { formatDate, type ArticleSection } from "@/content/types";
 import type { ReactNode } from "react";
 import ProjectQuickNav from "./project-quick-nav";
+import ExternalLink from "@/components/portfolio/external-link";
+import { readTimeLabel } from "@/content/writing-read-time";
 
-export default function ArticlePage({ kind, title, subtitle, intro, tags, sections, facts, links, cover }: {
+export default function ArticlePage({ kind, title, subtitle, published, intro, tags, sections, facts, links, cover }: {
   kind: "projects" | "writing";
   title: string;
   subtitle?: string;
+  /** Writing only: the publication date (YYYY-MM or YYYY-MM-DD), shown with the read time under the title. */
+  published?: string;
   intro: string;
   tags: string[];
   sections: ArticleSection[];
@@ -23,26 +27,29 @@ export default function ArticlePage({ kind, title, subtitle, intro, tags, sectio
   const hasQuickNav = isProject && sections.length > 1;
   // Project covers sit at the top of the reading column, beside the quick navigation (author's request, 1 December 2026),
   // at their full 8:3 shape (restored 4 December 2026).
-  const columnHero = cover ? <figure className="article-hero article-hero-column"><Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1050px) 94vw, 760px" quality={90} priority /></figure> : null;
+  const columnHero = cover ? <figure className="article-hero-column"><Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1050px) 94vw, 760px" quality={90} priority /></figure> : null;
   return (
     <article className={`detail-page ${isProject ? "project-detail" : "writing-detail"}${hasQuickNav ? " project-detail-with-navigation" : ""}`}>
       <PaperHeader className="article-header">
-        <Link href={backHref} className="back-link section-header-back">← Back to {label}</Link>
+        <Link href={backHref} className="back-link section-header-back"><span aria-hidden="true">←</span> Back to {label}</Link>
         <h1>{title}</h1>
         {subtitle && <p className="article-subtitle">{subtitle}</p>}
+        {/* Writing: date and read time, a fine rule, then the opening paragraph as the lead into the text; topics close the article. */}
+        {!isProject && <p className="meta-line article-meta">{published && <time dateTime={published}>{formatDate(published)}</time>}<span>{readTimeLabel({ body: intro, sections })}</span></p>}
         <p className="article-intro"><RichText text={intro} /></p>
-        {isProject ? (
+        {isProject && (
           <dl className="project-facts">
             {facts?.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             {!!tags.length && <div className="project-topics"><dt>Tools &amp; topics</dt><dd className="tag-list">{tags.map((tag) => <span key={tag}>{tag}</span>)}</dd></div>}
           </dl>
-        ) : <div className="tag-list">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
-        {!!links?.length && <div className="article-links">{links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</div>}
+        )}
+        {!!links?.length && <div className="article-links">{links.map((link) => <ExternalLink key={link.href} href={link.href} className={isProject ? "button" : undefined}>{link.label}</ExternalLink>)}</div>}
       </PaperHeader>
       <div className="article-layout">
         {hasQuickNav ? <div className="project-reading-layout"><ProjectQuickNav sections={sections.map(({ id, title, navTitle }) => ({ id, title, navTitle }))} /><div className="project-reading-column">{columnHero}<ArticleBody sections={sections} /></div></div> : <>{columnHero}<ArticleBody sections={sections} /></>}
       </div>
-      <footer className="article-footer"><Link href={backHref} className="back-link">← Back to {label}</Link><a href="#main-content">Back to top ↑</a></footer>
+      {!isProject && !!tags.length && <p className="tag-list article-topics"><span className="sr-only">Topics: </span>{tags.map((tag) => <span key={tag}>{tag}</span>)}</p>}
+      <footer className="article-footer"><Link href={backHref} className="back-link"><span aria-hidden="true">←</span> Back to {label}</Link></footer>
     </article>
   );
 }

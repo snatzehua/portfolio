@@ -6,7 +6,8 @@
    view without implying a lamp in front (9 December 2026). */
 .body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .2vw 1.8vw #000a); }
 .screen { position: absolute; left: 36.12%; top: 39.26%; width: 55.89%; height: 50.89%; overflow: hidden; background: #000; }
-.screen > :global(button) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A 2px black margin inside the glass, as on the seatback: every antialiased edge of the film sits on black. */
+.screen > :global(button) { position: absolute; inset: 2px; width: auto; height: auto; }
 .glass {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   /* Glossy cover glass: a broad soft reflection from the window, a narrow streak, and the bezel's inner shadow. */

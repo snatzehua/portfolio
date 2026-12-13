@@ -100,7 +100,7 @@ export default function NorwayScene() {
         <div className={`${no.spill} ${no.spillR}`} aria-hidden="true" />
         <div className={`${no.spill} ${no.spillG}`} aria-hidden="true" />
         <div className={`${no.spill} ${no.spillP}`} aria-hidden="true" />
-        <Label index={0} kicker="Norway" title="Exploits in Norway" className={no.norwayLabel} />
+        <Label index={0} className={no.norwayLabel} />
         {/* The article cutting, shown flat near the top as the chapter arrives, then fading as it settles (author request, 7 December 2026). */}
         <a className={no.cutting} href={article.href} target="_blank" rel="noopener noreferrer" aria-label={`CNN: ${article.headline} (opens in a new tab)`}>
           <Image src="/images/lifestyle/aurora-article.webp" alt="" width={1600} height={1098} sizes="(max-width: 700px) 92vw, 440px" />

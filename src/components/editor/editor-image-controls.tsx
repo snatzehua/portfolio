@@ -7,7 +7,8 @@ import type { ContentBlock } from "@/content/types";
 type ImageBlock = Extract<ContentBlock, { type: "image" }>;
 const existingImages = Object.keys(media).filter(src => src.startsWith("/images/")).sort();
 
-export function AddImage({ projectSlug, onAdd }: { projectSlug: string; onAdd: (image: ImageBlock) => void }) {
+/** `uploadUrl`: the upload route of the open project or article, e.g. /api/editor/writing/<slug>/images. */
+export function AddImage({ uploadUrl, onAdd }: { uploadUrl: string; onAdd: (image: ImageBlock) => void }) {
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -17,7 +18,7 @@ export function AddImage({ projectSlug, onAdd }: { projectSlug: string; onAdd: (
     if (file.size > 12 * 1024 * 1024) { setError("Choose a file of 12 MiB or less."); return; }
     setUploading(true);
     try {
-      const response = await fetch(`/api/editor/projects/${encodeURIComponent(projectSlug)}/images`, {
+      const response = await fetch(uploadUrl, {
         method: "POST",
         headers: { "Content-Type": file.type || "application/octet-stream" },
         body: file,

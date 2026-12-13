@@ -15,7 +15,7 @@ export default async function WritingPage({ params }: Props) {
   if (!entry) notFound();
   return (
     <PortfolioShell section="writing">
-      <ArticlePage kind="writing" title={entry.title} subtitle={entry.subtitle} intro={entry.body} tags={entry.tags} sections={entry.sections} />
+      <ArticlePage kind="writing" title={entry.title} subtitle={entry.subtitle} published={entry.publishedAt} intro={entry.body} tags={entry.tags} sections={entry.sections} />
     </PortfolioShell>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { projectCollections, selectedProjectSlugs } from "@/content/project-collections";
 import ProjectCard, { type ProjectCardData } from "./project-card";
 
@@ -18,11 +19,20 @@ export default function ProjectCollection({ projects }: { projects: ProjectCardD
     }),
   }));
   const resultCount = filter === "all" ? projects.length : groups.reduce((total, group) => total + group.projects.length, 0);
+  // Like the header's tabs: the current filter's underline glides to the new one through a view transition, while the
+  // collections crossfade. Without view transitions, or with reduced motion, the switch is instant.
+  function choose(next: Filter) {
+    if (next === filter) return;
+    const update = () => flushSync(() => setFilter(next));
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) update();
+    else document.startViewTransition(update);
+  }
+  const indicator = <span className="tab-indicator" aria-hidden="true" />;
 
   return <>
     <div className="project-filters" role="group" aria-label="Filter projects">
-      <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
-      {projectCollections.map(group => <button key={group.id} type="button" aria-pressed={filter === group.id} onClick={() => setFilter(group.id)}>{group.title}</button>)}
+      <button type="button" className="tab" aria-pressed={filter === "all"} onClick={() => choose("all")}>All{filter === "all" && indicator}</button>
+      {projectCollections.map(group => <button key={group.id} type="button" className="tab" aria-pressed={filter === group.id} onClick={() => choose(group.id)}>{group.title}{filter === group.id && indicator}</button>)}
     </div>
     <p className="sr-only" role="status">Showing {resultCount} projects{filter !== "all" ? ` in ${projectCollections.find(group => group.id === filter)?.title}` : ""}.</p>
     <div className="project-collections">
