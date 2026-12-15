@@ -234,10 +234,14 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 700px) {
-  .masthead { flex-wrap: wrap; gap: 16px; } /* the post-it stays beside the heading, wrapping below only when there is no room */
   .label { max-width: none; left: 6vw; right: 6vw; }
   /* The corner tag shows the count only: the chapter's label just below it gives the same name (still read out). */
   .tagName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Touch targets of at least 44px: the tag's button reaches above and below the drawn tag, and each menu row is as tall. */
+  .tag { top: 10px; }
+  .tagButton { display: flex; align-items: center; min-height: 44px; }
+  .tagList { top: calc(100% + 2px); }
+  .tagList a { align-items: center; min-height: 44px; }
   .label h2 { font-size: clamp(32px, 10vw, 44px); }
   .routeLabel { top: 8svh; }
   /* Label, seat and tickets from top to bottom, none over another. The seat starts under the label (its top, its height

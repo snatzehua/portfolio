@@ -6,9 +6,9 @@
    cables with grippers. A print is a charcoal moulding with mitred, shaded sides, a mat with a bevel-cut 8:3 opening
    (the lit bevels are the ones facing the light: right and bottom), and the cover, uncropped. Above each frame a brass
    picture light rises from behind the frame's top rail. Under it, a museum wall label on a thin mounted card: the title
-   (upright serif) with its year, the medium (the project's tools and topics), the credit line (the author's role), a note
-   while the write-up is in progress, then the summary as the label's text and "View project →". Frame and label are
-   one link.
+   (upright serif), its years on a small line under it, a "Write-up in progress" tag while it is, then the summary and "View project →"
+   (15 December 2026: the medium and credit lines were dropped at the author's request). Frame and label are one
+   link.
 
    A lit lamp adds light where it falls, strongest just under the lamp and falling off downwards: on the wall round the
    top of the frame (.print-pool, behind the frame and a little wider), on the frame's top rail (.print-frame-light), on
@@ -121,19 +121,18 @@
   right: calc(-1 * min(var(--seal) * .5 + var(--print-moulding) * .5 - var(--seal) * .3, var(--print-bleed) - 10px)); /* never past the window's edge */
   width: var(--seal); pointer-events: none; rotate: 3deg; }
 .print-wall .print-medal { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(.6px 1px .5px #16181673) drop-shadow(1.5px 2.5px 2px #16181638); }
-.print-wall .print-award { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-body); }
 
 /* The museum label, as wide as the frame above it (author request, 13 December 2026): a printed card mounted on thin board, its lit face edged top and left, the board's edge showing
-   right and below, a crisp contact shadow and a short cast shadow. The tombstone first (title with its year,
-   the medium, the credit line), then the label's text, set apart by space as museum labels are. */
+   right and below, a crisp contact shadow and a short cast shadow. The title, its years under it, the tag if any,
+   then the label's text. */
 .print-wall .print-label { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 24px; padding: 14px 16px 13px; border-radius: 1px; background: #fdfcf9;
   box-shadow: inset 1px 1px 0 #fff, 0 0 0 .5px #272b2826, 1px 1px 0 #e4e0d6, 2px 2px 0 #d3cec2, 2px 2px 0 .5px #272b2814, 3px 5px 6px -2px #272b282e, 6px 10px 12px -8px #272b283d; }
-.print-wall .print-tombstone { display: flex; flex-direction: column; gap: 1px; }
-.print-wall .print-heading { margin-bottom: 4px; font-family: var(--font-serif); font-size: 17px; line-height: 1.3; color: var(--ink); }
-.print-wall .print-heading h3 { display: inline; font: inherit; letter-spacing: -.005em; transition: color var(--motion-fast) var(--motion-ease); }
-.print-wall :is(.print-medium, .print-credit, .print-note) { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
-.print-wall .print-note { font-style: italic; }
-.print-wall .print-text { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-body); }
+.print-wall .print-heading { margin: 0; font-family: var(--font-serif); font-size: 17px; font-weight: 400; line-height: 1.3; letter-spacing: -.005em; color: var(--ink); transition: color var(--motion-fast) var(--motion-ease); }
+/* The years, under the title in the shared metadata style (author, 15 December 2026; they followed the title on its line). */
+.print-wall .print-period { margin: 2px 0 4px; font-size: 12px; }
+/* The work-in-progress tag: a small outlined chip under the title, in the label's muted ink. */
+.print-wall .print-tag { margin-top: 2px; padding: 1px 7px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); font-size: 11px; line-height: 1.6; letter-spacing: .01em; }
+.print-wall .print-text { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-body); }
 .print-wall .print-label .card-action { padding-top: 10px; font-size: 13px; }
 
 /* Hover and keyboard focus look the same: the label's title turns green, the arrow nudges forward; the print's lamp

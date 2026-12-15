@@ -16,15 +16,6 @@ import "./project-print.css";
 
 const coverSizes = "(max-width: 600px) 84vw, (max-width: 900px) 40vw, 320px";
 
-// The label's medium line, from the project's tags, as a museum label lists materials: "Python, Sentinel-1/2,
-// Geospatial analysis and Time-series forecasting". Tags keep the author's capitals: a topic ("Backtesting") can't be
-// told from a tool's name ("Python") by its spelling, and lowering only some read unevenly. Hyphens become
-// non-breaking ones, so "Time-series" or "Sentinel-1/2" never splits across lines.
-function medium(tags: string[]) {
-  const words = tags.map(tag => tag.replaceAll("-", "‑"));
-  return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}` : words[0];
-}
-
 type Props = {
   project: ProjectCardData;
   lit: boolean;
@@ -61,13 +52,12 @@ const ProjectPrint = memo(function ProjectPrint({ project, lit, priority = false
         {project.award && <span className="print-medal-hang"><PrintMedal place={project.award.place} /></span>}
       </span>
       <div className="print-label">
-        <div className="print-tombstone">
-          <div className="print-heading"><h3>{project.title}</h3>{project.period && <span>, {project.period}</span>}</div>
-          {project.tags && project.tags.length > 0 && <p className="print-medium">{medium(project.tags)}</p>}
-          {project.role?.trim() && <p className="print-credit">{project.role.trim()}</p>}
-          {project.award && <p className="print-award">{placeWords[project.award.place].word}, {project.award.event}</p>}
-          {project.writeupInProgress && <p className="print-note">Write-up in progress</p>}
-        </div>
+        {/* Just the name, its years on a smaller line under it, and what it is (author, 15 December 2026: the medium and credit lines went, and the award line,
+            which the seal now carries, kept for assistive technology), with a tag while the write-up is in progress. */}
+        <h3 className="print-heading">{project.title}</h3>
+        {project.period && <p className="print-period meta-line"><span>{project.period}</span></p>}
+        {project.award && <span className="sr-only">{placeWords[project.award.place].word}, {project.award.event}.</span>}
+        {project.writeupInProgress && <span className="print-tag">Write-up in progress</span>}
         <p className="print-text">{project.summary}</p>
         <span className="card-action">View project <span aria-hidden="true">→</span></span>
       </div>

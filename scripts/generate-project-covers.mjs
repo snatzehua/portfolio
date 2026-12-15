@@ -82,6 +82,8 @@ const artDirection = {
   'please-help-me': 'Deadline streams (illustrative): seeded task ribbons split into session strands and narrow toward their deadlines on sand.',
   room: 'Glass rooms (illustrative): two translucent isometric rooms overlapping on a lit shared floor, with a small lowercase room. wordmark.',
   travlah: 'Original wordmark: the Travlah! logo, enlarged 2x with a re-sharpened edge, centred on sand.',
+  'protocol-emulator-asic': 'Die plan (illustrative): an 8×4 tile macro drawn in fine off-white lines on charcoal, its 24 digital pins on three sides and clock and reset on top, with square-wave traces in clay running out to both edges.',
+  'optiver-quantfocus-2027': 'Tick data (illustrative): a generated two-sided quote as stepped bid (green) and ask (clay) lines with the spread shaded between them, clock ticks along the foot, on sand.',
   'hack4good-marketplace': 'Reinstated identity: the original cart icon stacked above the Futura wordmark on teal, two fanned vouchers bleeding right and a third bleeding bottom left; card-safe inside x 360–1240.',
 };
 async function write(slug, input, alt, basis) {
@@ -438,6 +440,83 @@ for (const file of await fs.readdir(output)) if (file.endsWith('.webp') && !(fil
   await write('hack4good-marketplace', svg(body, teal, shadow),
     'The Hack4Good marketplace’s own shopping-cart icon above the words “Hack4Good, Voucher marketplace” on deep teal, with two gold vouchers fanned off the right edge and a third, turned stub-right, bleeding off the bottom-left corner.',
     'Hack4Good2025 frontend public/shopping_cart_icon.png (banner-sources/shopping-cart.png) and the voucher/minimart routes. Reinstates the first-generation composition with Futura type and redrawn vouchers, restacked on 1 December 2026 so the cart, wordmark and voucher stubs fall inside the 1.6:1 card crop (x 360–1240); the third voucher only fills the full-width frame. The vouchers and barcode are a conceptual graphic (seed 4), not a screenshot or real voucher. No balances, users or usage implied.');
+}
+
+// Die plan (illustrative). The competition's 8×4 tile area and 24 digital pins (8 in, 8 out, 8 bidirectional, plus
+// clock and reset); square waves stand for bit-banged protocol traffic. No RTL exists yet, so nothing here is a layout.
+{
+  const ground = '#24282A', lineInk = '#F1EEE4', faint = '#F1EEE466', wave = '#D9875D';
+  const cols = 8, rows = 4, tw = 64, th = 66, mw = cols * tw, mh = rows * th;
+  const x0 = (W - mw) / 2, y0 = (H - mh) / 2 + 12;
+  let body = '';
+  // Faint placement grid across the whole frame.
+  for (let x = 0; x <= W; x += 32) body += line(x, 0, x, H, '#FFFFFF', 1, 'stroke-opacity=".04"');
+  for (let y = 0; y <= H; y += 32) body += line(0, y, W, y, '#FFFFFF', 1, 'stroke-opacity=".04"');
+  // Pins and their traces: 8 inputs on the left, 8 outputs on the right, 8 bidirectional along the bottom.
+  const rnd = seeded(7);
+  const square = (xa, xb, y, amp, seedRun) => {
+    let d = `M${xa} ${y}`, x = xa, high = false;
+    while (x < xb) { const step = [12, 12, 24, 36][Math.floor(seedRun() * 4)]; const nx = Math.min(xb, x + step); d += `H${nx}`; if (nx < xb) { high = !high; d += `V${y - (high ? amp : 0)}`; } x = nx; }
+    return `<path d="${d}" fill="none" stroke="${wave}" stroke-width="2" stroke-linejoin="miter" stroke-opacity=".85"/>`;
+  };
+  for (let i = 0; i < 8; i++) {
+    const y = y0 + 14 + i * ((mh - 28) / 7);
+    body += line(x0 - 34, y, x0, y, lineInk, 2) + rect(x0 - 42, y - 4, 8, 8, lineInk);
+    body += square(0, x0 - 50, y + 5, 10, rnd);
+    body += line(x0 + mw, y, x0 + mw + 34, y, lineInk, 2) + rect(x0 + mw + 34, y - 4, 8, 8, lineInk);
+    body += square(x0 + mw + 50, W, y + 5, 10, rnd);
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = x0 + 32 + i * ((mw - 64) / 7);
+    body += line(x, y0 + mh, x, y0 + mh + 30, lineInk, 2) + rect(x - 4, y0 + mh + 30, 8, 8, lineInk);
+    body += `<g transform="translate(${x + 5} ${H}) rotate(-90)">${square(0, H - (y0 + mh + 46), 0, 8, rnd)}</g>`;
+  }
+  // Clock and reset on top.
+  for (const [k, x] of [[0, x0 + mw / 2 - 20], [1, x0 + mw / 2 + 20]]) {
+    body += line(x, y0 - 30, x, y0, lineInk, 2) + rect(x - 4, y0 - 38, 8, 8, lineInk);
+    let d = `M${x} ${y0 - 46}`;
+    for (let y = y0 - 46, high = false; y > 0; y -= k ? 90 : 16) { high = !high; d += `V${Math.max(0, y - (k ? 90 : 16))}H${x + (high ? 9 : 0)}`; }
+    body += `<path d="${d}" fill="none" stroke="${wave}" stroke-width="2" stroke-opacity=".85"/>`;
+  }
+  // The macro: an outline, its tile grid, and a faint inner block.
+  body += rect(x0 + 8, y0 + 10, mw, mh, '#000000', 2, 'fill-opacity=".22"');
+  body += rect(x0, y0, mw, mh, ground, 2, `stroke="${lineInk}" stroke-width="2.5"`);
+  for (let c = 1; c < cols; c++) body += line(x0 + c * tw, y0, x0 + c * tw, y0 + mh, faint, 1);
+  for (let r = 1; r < rows; r++) body += line(x0, y0 + r * th, x0 + mw, y0 + r * th, faint, 1);
+  body += rect(x0 + tw + 14, y0 + th - 18, tw * 3 - 28, th * 2 + 36, 'none', 1, `stroke="${lineInk}" stroke-width="1.5" stroke-dasharray="6 5" stroke-opacity=".7"`);
+  body += rect(x0 + tw * 4 + 14, y0 + th - 18, tw * 3 - 28, th * 2 + 36, 'none', 1, `stroke="${lineInk}" stroke-width="1.5" stroke-dasharray="6 5" stroke-opacity=".7"`);
+  await write('protocol-emulator-asic', svg(body, ground),
+    'An illustrative chip plan on charcoal: a rectangle divided into eight by four tiles, with eight pins on its left, eight on its right, eight along the bottom and two on top, and square-wave signals in clay running from the pins out to the edges.',
+    'Illustrative (seed 7); no RTL or layout exists yet. The 8×4 tile area and pin set (8 inputs, 8 outputs, 8 bidirectional, clock and reset) follow the Jane Street protocol emulator ASIC competition rules for the Tiny Tapeout IHP 130nm shuttle; tile proportions, the dashed blocks and the waveforms are drawn, not measured or simulated.');
+}
+
+// Tick data (illustrative). A generated two-sided quote stream drawn as stepped bid and ask lines with the spread
+// between them; no assessment data, symbols, results or strategy.
+{
+  const rnd = seeded(19), ticks = 400, dx = W / (ticks - 1);
+  let mid = 0, half = 1.5;
+  const bids = [], asks = [];
+  for (let i = 0; i < ticks; i++) {
+    if (rnd() < .35) mid += (rnd() - .5) * 2.2;
+    if (rnd() < .12) half = 1 + Math.floor(rnd() * 3) * .5;
+    mid += (0 - mid) * .004; // drift back slowly, so the walk stays in frame
+    bids.push(mid - half); asks.push(mid + half);
+  }
+  const lo = Math.min(...bids), hi = Math.max(...asks), top = 70, bottom = H - 90;
+  const y = v => (bottom - (v - lo) / (hi - lo) * (bottom - top)).toFixed(1);
+  const steps = series => series.map((v, i) => `${i ? 'H' : 'M'}${(i * dx).toFixed(1)} ${i ? `V${y(v)}` : y(v)}`).join('') + `H${W}`;
+  // The spread: the band between ask and bid, step by step.
+  let band = '';
+  for (let i = 0; i < ticks; i++) band += rect((i * dx).toFixed(1), y(asks[i]), (dx + .5).toFixed(1), (y(bids[i]) - y(asks[i])).toFixed(1), site.green, 0, 'fill-opacity=".08"');
+  let body = band;
+  for (let v = Math.ceil(lo); v <= hi; v += 2) body += line(0, y(v), W, y(v), site.ink, 1, 'stroke-opacity=".06"');
+  body += `<path d="${steps(asks)}" fill="none" stroke="${site.clay}" stroke-width="2.4"/>`;
+  body += `<path d="${steps(bids)}" fill="none" stroke="${site.green}" stroke-width="2.4"/>`;
+  // Clock ticks along the foot, every tick a hairline and every tenth a longer one.
+  for (let i = 0; i < ticks; i++) body += line((i * dx).toFixed(1), H - 46, (i * dx).toFixed(1), H - (i % 10 ? 38 : 26), site.ink, 1, `stroke-opacity="${i % 10 ? .18 : .4}"`);
+  await write('optiver-quantfocus-2027', svg(body, site.sand),
+    'An illustrative stream of tick data on sand: a stepped ask line in clay above a stepped bid line in green, the spread between them lightly shaded, over a row of fine clock-tick marks along the bottom.',
+    'Illustrative and generated (seed 19): a random walk drawn as a two-sided quote over 400 clock ticks. Not assessment test data; no symbols, prices from the brief, results or strategy are shown, and none of the assessment materials are reproduced.');
 }
 
 const recipeSha256 = {};

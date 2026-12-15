@@ -17,7 +17,10 @@
 .home-lifestyle { padding-top: 38px; margin-bottom: 48px; border-top: 1px solid var(--line); }
 .lifestyle-banner { display: block; position: relative; min-height: 270px; border-radius: var(--radius-media); overflow: hidden; color: #fff; text-decoration: none; isolation: isolate; }
 .lifestyle-banner > img { object-fit: cover; }
-.lifestyle-banner::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, #101b14c9, #101b1470 65%, #101b141a); }
+.lifestyle-banner::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, #101b14c9, #101b1470 65%, #101b141a); transition: opacity var(--motion-slow) var(--motion-ease); }
+/* Pointing at or focusing the banner brightens the path: the darkening thins (opacity only), keeping enough behind the
+   copy to read it. */
+.lifestyle-banner:is(:hover, :focus-visible)::after { opacity: .4; }
 .lifestyle-banner-copy { position: relative; z-index: 1; padding: 42px; max-width: 65%; min-height: 270px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .lifestyle-banner-copy h2 { font-size: 32px; letter-spacing: -.04em; line-height: 1.2; font-weight: 600; }
 .lifestyle-banner-copy p { margin-top: 12px; font-size: 16px; }

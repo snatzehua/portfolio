@@ -68,7 +68,7 @@ Rendering quality (10 December 2026, after the author pointed to how Stripe Pres
 
 ## Lifestyle chapters
 
-- Page top: the "Camera stack" post-it sits beside the Lifestyle heading, bottom-aligned with it, sized to its text with a ruled list (no bullets); on phones it stays beside the heading.
+- Page top: just the Lifestyle heading (the "Camera stack" post-it beside it was removed at the author's request on 15 December 2026).
 - Each chapter's heading is "01 / 03 · name" over the author's title. The name is the chapter's `name` in `chapters.ts`, shared with the corner tag and its menu, so the three always match (Norway; Spain, on foot; Amsterdam → Milan → Rome). The tag appears once the first chapter reaches the top of the screen, and on phones shows only the count, since the heading just below gives the name.
 
 ### 01 Norway (`norway-scene.tsx`, `a-frame.tsx`, `gable-window.tsx`, `vlog-camera.tsx`, `norway.module.css`)

@@ -197,7 +197,9 @@
 
 @media (max-width: 700px) {
   .norwayLabel { top: 8svh; }
-  .stage { --W: 88vw; --wt: 19svh; }
+  /* As wide as the screen allows, but short enough on wider phones and small tablets (600–700px) that the window's foot
+     (19svh + .92W) stays clear of the camera's top (61svh) with a small gap. */
+  .stage { --W: min(88vw, 43svh); --wt: 19svh; }
   /* The window stands high in the wall here, far above the floor: no pool of light reaches the bottom of the screen. */
   .spill::before { content: none; }
   /* Full width less the margins, below the title. */

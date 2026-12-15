@@ -2,7 +2,7 @@
 
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { NavigationGroup } from "@/content/navigation";
 
 export default function SiteHeader({ navigation }: { navigation: NavigationGroup[] }) {
@@ -26,14 +26,16 @@ export default function SiteHeader({ navigation }: { navigation: NavigationGroup
   }}>
     <Link href="/" className="tab site-name" aria-label="Overview — Kieran Ho" aria-current={homeCurrent ? "page" : undefined} onClick={() => setOpen(false)}>Overview{homeCurrent && indicator}</Link>
     <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>
-      <span>{open ? "Close" : "Menu"}</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={open ? "M5 5l10 10M15 5L5 15" : "M3 5h14M3 10h14M3 15h14"} stroke="currentColor" strokeWidth="1.5" /></svg>
+      <span>{open ? "Close" : "Menu"}</span><svg className="menu-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14" /><path d="M3 10h14" /><path d="M3 15h14" /></svg>
     </button>
     <nav id="site-navigation" className={`site-navigation${open ? " is-open" : ""}`} aria-label="Main navigation">
-      {navigation.map(({ id, href, label }) => {
-        const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined;
-        return <Link key={id} className="tab" href={href} onClick={() => setOpen(false)} aria-current={current}>{label}{current && indicator}</Link>;
-      })}
-      <a className="tab header-email" href="mailto:snatzehua@gmail.com">Email <span aria-hidden="true">↗</span></a>
+      <div className="site-navigation-links">
+        {navigation.map(({ id, href, label }, index) => {
+          const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined;
+          return <Link key={id} className="tab" href={href} onClick={() => setOpen(false)} aria-current={current} style={{ "--i": index } as CSSProperties}>{label}{current && indicator}</Link>;
+        })}
+        <a className="tab header-email" href="mailto:snatzehua@gmail.com" style={{ "--i": navigation.length } as CSSProperties}>Email <span aria-hidden="true">↗</span></a>
+      </div>
     </nav>
   </header>;
 }

@@ -16,24 +16,22 @@ const cardImageOverrides: Record<string, ProjectCardImage> = {
 
 type ProjectCardImage = { src: string; alt: string; position?: string };
 
-export type ProjectCardData = Pick<Project, "slug" | "title" | "summary"> & Partial<Pick<Project, "period" | "role" | "tags">> & {
+export type ProjectCardData = Pick<Project, "slug" | "title" | "summary"> & Partial<Pick<Project, "period">> & {
   href: string;
   image: ProjectCardImage;
   /** True while the public page shows the write-up placeholder. */
   writeupInProgress: boolean;
-  /** A competition placing stated in the write-up (project-awards.ts): a medal on the print and a line on its label. */
+  /** A competition placing stated in the write-up (project-awards.ts): a seal on the print (and the placing in words for assistive technology). */
   award?: ProjectAward;
 };
 
-export function toProjectCard(project: Pick<Project, "slug" | "title" | "summary" | "cover" | "coverAlt" | "period" | "role" | "tags">): ProjectCardData {
+export function toProjectCard(project: Pick<Project, "slug" | "title" | "summary" | "cover" | "coverAlt" | "period">): ProjectCardData {
   const { src, alt } = projectCover(project.cover, project.coverAlt);
   return {
     slug: project.slug,
     title: project.title,
     summary: project.summary,
     period: project.period,
-    role: project.role,
-    tags: project.tags,
     href: projectPath(project),
     image: cardImageOverrides[project.slug] ?? { src, alt },
     writeupInProgress: !hasFullProjectWriteup(project.slug),

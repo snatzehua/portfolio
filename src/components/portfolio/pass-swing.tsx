@@ -26,6 +26,18 @@ import { useEffect, useRef, type ReactNode } from "react";
  * edges by about a pixel and couldn't be seen; then about 30°, which was
  * too much; then 8–11° (at most 14°); then 5°; now, at
  * the author's request, about 7–8° from a flick, at most 8°, seen from 380px.)
+ * Scrolling (author request, 15 December 2026): scrolling stirs every pass in the row, each its own way, and it
+ * follows the scroll's acceleration, as a hanging thing follows its wall's: a flick swings them as it starts and again
+ * as it stops, an abrupt stop harder than an eased one, and a long steady scroll adds nothing once it is under way.
+ * While the page scrolls (and for a few frames after), the scroll position is sampled once a frame, its velocity
+ * smoothed (VELOCITY_SMOOTHING) and held within MAX_SCROLL_SPEED (so a jump to an anchor or Home/End doesn't fling
+ * them), and each frame's change in that velocity kicks every pass by SCROLL_KICK (swing) and SCROLL_TWIST (twist)
+ * times its own random factor. Each gesture (scrolling after a pause longer than GESTURE_GAP) draws fresh factors, a
+ * direction and a strength between SCROLL_MIN and 1, so neighbours swing out of step and no two gestures look alike.
+ * (A real pendulum doesn't swing sideways when its wall moves up and down: the sideways swing is a chosen effect.)
+ * Same gating as the pointer strikes.
+ * Settling: a pass is snapped to rest only once its motion is too small to see, and the swing and sleeve keep their
+ * compositing layer at rest (will-change in home-passes.css), so the card's text doesn't jump as it stops.
  */
 const PERIOD = .95; // s: a short pass on a short strap
 const DAMPING = .17; // fraction of critical damping: two or three visible swings from a hard push (raised twice, author, 14 December 2026)
@@ -39,8 +51,8 @@ const MIN_KICK = 1.5; // °/s: slower strikes (a pointer drifting in) are ignore
 const VELOCITY_WINDOW = 80; // ms
 const SUBSTEP = 1 / 240; // s
 const MAX_FRAME = 1 / 20; // s: after a stalled frame, don't leap
-const REST_ANGLE = .1; // °: below this the last of a swing can't be seen, so it stops there
-const REST_SPEED = 1.2; // °/s
+const REST_ANGLE = .03; // °: below this the last of a swing can't be seen (under .1px at the card's foot), so it stops there
+const REST_SPEED = .5; // °/s
 const TWIST_PERIOD = 1.35; // s: a strap twists more slowly than the pass swings
 const TWIST_DAMPING = .25; // raised with the swing's
 const TWIST_STIFFNESS = ((2 * Math.PI) / TWIST_PERIOD) ** 2;
@@ -48,6 +60,13 @@ const TWIST_FRICTION = 2 * TWIST_DAMPING * ((2 * Math.PI) / TWIST_PERIOD);
 const TWIST_KICK = .0145; // °/s of twist per px/s: a flick turns it about 7–8°
 const MAX_TWIST = 8; // °
 const TWIST_PERSPECTIVE = 380; // px: close enough that the near edge visibly grows and the far edge shrinks
+const SCROLL_KICK = .012; // °/s of swing per px/s change in scroll speed, times the pass's factor: a quick flick swings it about a degree (halved, author, 15 December 2026)
+const SCROLL_TWIST = .006; // °/s of twist per px/s change in scroll speed, times the pass's own twist factor
+const SCROLL_MIN = .35; // the weakest a pass's random factor can be
+const MAX_SCROLL_SPEED = 3000; // px/s
+const VELOCITY_SMOOTHING = .4; // of the gap to each frame's measured speed closed per frame
+const SETTLE_FRAMES = 6; // frames without movement before sampling stops (the last of them carry the stop's kick)
+const GESTURE_GAP = 220; // ms without scrolling that ends a gesture
 
 type Motion = { sleeve: HTMLElement; angle: number; speed: number; twist: number; twistSpeed: number };
 
@@ -61,6 +80,10 @@ export default function PassSwing({ className, children }: { className: string; 
     const moving = new Map<HTMLElement, Motion>();
     const samples: { x: number; t: number }[] = [];
     let frame = 0, last = 0;
+    const factors = new Map<HTMLElement, { swing: number; twist: number }>();
+    let scrollY = window.scrollY, lastScroll = -Infinity, sampler = 0, sampledAt = 0, velocity = 0, still = 0;
+    const randomFactor = () => (Math.random() < .5 ? -1 : 1) * (SCROLL_MIN + (1 - SCROLL_MIN) * Math.random());
+    const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
 
     // The pointer's horizontal speed over the last few movements, in px/s.
     const pointerSpeed = (now: number) => {
@@ -124,22 +147,68 @@ export default function PassSwing({ className, children }: { className: string; 
       // Struck moving right, the near (left) edge is pushed back: a turn to the right, positive rotateY.
       motion.twistSpeed += TWIST_KICK * relative;
       moving.set(swing, motion);
-      if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+      run();
+    };
+
+    // Kicks every pass by the change in scroll velocity, each times its own factor for this gesture.
+    const shove = (change: number) => {
+      for (const swing of row.querySelectorAll<HTMLElement>("[data-swing]")) {
+        const sleeve = swing.querySelector<HTMLElement>("[data-pass]");
+        if (!sleeve) continue;
+        let factor = factors.get(swing);
+        if (!factor) { factor = { swing: randomFactor(), twist: randomFactor() }; factors.set(swing, factor); }
+        const motion = moving.get(swing) ?? { sleeve, angle: 0, speed: 0, twist: 0, twistSpeed: 0 };
+        motion.speed += SCROLL_KICK * change * factor.swing;
+        motion.twistSpeed += SCROLL_TWIST * change * factor.twist;
+        moving.set(swing, motion);
+      }
+      run();
+    };
+
+    // Once a frame while the page scrolls: the scroll's velocity, smoothed, and its change since the last frame.
+    const sample = (time: number) => {
+      const dt = Math.min(MAX_FRAME, (time - sampledAt) / 1000);
+      sampledAt = time;
+      const y = window.scrollY, delta = y - scrollY;
+      scrollY = y;
+      still = delta ? 0 : still + 1;
+      const measured = dt > 0 ? Math.max(-MAX_SCROLL_SPEED, Math.min(MAX_SCROLL_SPEED, delta / dt)) : velocity;
+      const next = velocity + (measured - velocity) * VELOCITY_SMOOTHING;
+      const change = next - velocity;
+      velocity = next;
+      if (allowed.matches && Math.abs(change) > 1) shove(change);
+      if (still >= SETTLE_FRAMES && Math.abs(velocity) < 1) { velocity = 0; sampler = 0; return; }
+      sampler = requestAnimationFrame(sample);
+    };
+
+    const stir = (event: Event) => {
+      if (!allowed.matches) { scrollY = window.scrollY; return; }
+      if (event.timeStamp - lastScroll > GESTURE_GAP) factors.clear();
+      lastScroll = event.timeStamp;
+      if (!sampler) { sampledAt = performance.now(); still = 0; sampler = requestAnimationFrame(sample); }
     };
 
     // Pointer speed is sampled across the whole window while the row is on screen, so a pointer that comes onto a pass
     // straight from outside the row still has a speed.
     const watch = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) addEventListener("pointermove", track, { passive: true });
-      else { removeEventListener("pointermove", track); samples.length = 0; }
+      if (entry.isIntersecting) {
+        addEventListener("pointermove", track, { passive: true });
+        scrollY = window.scrollY;
+        addEventListener("scroll", stir, { passive: true });
+      } else {
+        removeEventListener("pointermove", track); removeEventListener("scroll", stir); samples.length = 0;
+        cancelAnimationFrame(sampler); sampler = 0; velocity = 0;
+      }
     });
     watch.observe(row);
     row.addEventListener("pointerover", strike);
     return () => {
       watch.disconnect();
       removeEventListener("pointermove", track);
+      removeEventListener("scroll", stir);
       row.removeEventListener("pointerover", strike);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(sampler);
       for (const [swing, motion] of moving) { swing.style.transform = ""; motion.sleeve.style.transform = ""; }
     };
   }, []);

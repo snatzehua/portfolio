@@ -1,5 +1,5 @@
 /*
- * Competition placings, shown as a medal on the project's framed print and a line on its museum label (author request,
+ * Competition placings, shown as a seal on the project's framed print (its label gives the placing in words to assistive technology only) (author request,
  * 14 December 2026). Only numbered placings that the project's own write-up states (its outcome and closing section),
  * worded as there; the print links to that write-up. Autonomous Robot's "best-performing robot" at the CG1111A Maze
  * Finale is shown as first place at the author's decision (14 December 2026). Orbital's Apollo level (Travlah) is a

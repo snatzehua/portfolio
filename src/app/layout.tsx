@@ -3,7 +3,7 @@ import { ViewTransitions } from "next-view-transitions";
 import PortfolioFrame from "@/components/portfolio/portfolio-frame";
 import { navigation } from "@/content/navigation";
 
-import { Geist, Geist_Mono, Inter, Reenie_Beanie } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, Inter, Reenie_Beanie } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 
@@ -27,6 +27,12 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  subsets: ["latin"],
+});
+
 const reenieBeanie = Reenie_Beanie({
   variable: "--font-reenie-beanie",
   weight: "400",
@@ -42,7 +48,7 @@ export default function RootLayout({
     <ViewTransitions>
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${reenieBeanie.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${reenieBeanie.variable} ${instrumentSerif.variable} antialiased`}
         suppressHydrationWarning
       >
         <PortfolioFrame navigation={navigation}>{children}</PortfolioFrame>

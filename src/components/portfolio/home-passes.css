@@ -47,3 +47,9 @@
 @media (max-width: 600px) {
   .pass-row { grid-template-columns: minmax(0, 208px); gap: 20px; }
 }
+/* Where the passes can swing, each swing and sleeve keeps its own compositing layer at rest as well as in motion, so
+   the card is drawn the same way in both: without it, dropping the transform at rest re-rasterised the card on the
+   page's pixel grid and its text jumped by a fraction of a pixel as it settled. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pass-swing, .pass-sleeve { will-change: transform; }
+}

@@ -43,8 +43,7 @@
 .button:disabled { opacity: .4; cursor: default; }
 .photo-dialog-toolbar button { border-color: #fffaf042; background: transparent; color: inherit; font-size: 13px; }
 .photo-dialog-toolbar button:is(:hover, :focus-visible) { background: #fffaf01a; border-color: #fffaf085; }
-/* A yellow note taped to the page: the homepage's pinned essay (writing-section.css) and the Lifestyle "Camera stack"
-   (lifestyle-notes.module.css). Each sets its own padding; the tape's size and place come from --tape-* (defaults: the essay's). */
+/* A yellow note taped to the page: the homepage's pinned essay (writing-section.css). Each note sets its own padding; the tape's size and place come from --tape-* (defaults: the essay's). */
 .taped-note { position: relative; background: linear-gradient(170deg, #f2e7b9, #f9f1d4 40%, #f6edcc); box-shadow: 0 1px 2px #302c191a, 1px 5px 7px -4px #302c194a; transform: rotate(-.8deg); }
 .taped-note::before { content: ""; position: absolute; top: var(--tape-top, -8px); left: var(--tape-left, 42%); width: var(--tape-width, 65px); height: var(--tape-height, 17px); background: #d7cbb4ba; transform: rotate(4deg); clip-path: polygon(2% 0, 99% 3%, 97% 28%, 100% 51%, 97% 100%, 0 96%, 3% 62%, 0 40%); pointer-events: none; }
 .site-header, .portfolio-main, .portfolio-footer { width: min(100% - 80px, 1120px); margin-inline: auto; }
@@ -61,7 +60,9 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 .site-navigation .header-email { color: var(--accent); font-weight: 600; }
+.site-navigation-links { display: contents; }
 .menu-toggle { display: none; }
+.menu-icon path { stroke: currentColor; stroke-width: 1.5; transform-box: view-box; transform-origin: 10px 10px; transition: transform var(--motion-base) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); }
 .portfolio-main { min-height: 65dvh; }
 .portfolio-paper { padding-block: 54px 72px; }
 .portfolio-paper-overview { padding-block: 0; }
@@ -111,13 +112,29 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
 }
 @media (max-width: 600px) {
   .site-header, .portfolio-main, .portfolio-footer { width: calc(100% - 40px); }
-  .site-header { min-height: 76px; flex-wrap: wrap; gap: 0; }
+  /* The top row is held at 76px by padding rather than a minimum height, so the opening menu grows below it and
+     never moves it. */
+  .site-header { min-height: 0; padding-block: 13.5px; flex-wrap: wrap; align-content: flex-start; gap: 0; }
   .site-name { font-size: 15px; }
   .menu-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--accent); font-size: 13px; cursor: pointer; padding: 8px 0 8px 12px; }
-  .site-navigation { display: none; width: 100%; padding: 8px 0 18px; gap: 0; }
-  .site-navigation.is-open { display: grid; grid-template-columns: 1fr 1fr; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-fast) var(--motion-ease); }
-  @starting-style { .site-navigation.is-open { opacity: 0; translate: 0 -4px; } }
-  .site-navigation a { padding: 12px 4px; }
+  /* The phone menu opens like the header's tabs move: the panel unfolds (its row grows from nothing), the links
+     follow in reading order, each fading in as it settles from just above, and the current page's solid underline
+     draws out from the left once its link is in place; the icon's three bars turn into the close cross. Closing is
+     the same, quicker and all at once. Reduced motion: it simply appears and disappears. */
+  .site-navigation { display: grid; grid-template-rows: 0fr; align-items: stretch; width: 100%; gap: 0; visibility: hidden;
+    transition: grid-template-rows var(--motion-base) var(--motion-ease), visibility 0s linear var(--motion-base); }
+  .site-navigation.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--motion-slow) var(--motion-ease), visibility 0s; }
+  .site-navigation-links { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; overflow: hidden; }
+  .site-navigation-links::before, .site-navigation-links::after { content: ""; grid-column: 1 / -1; }
+  .site-navigation-links::before { height: 8px; }
+  .site-navigation-links::after { height: 18px; }
+  .site-navigation a { padding: 12px 4px; opacity: 0; translate: 0 -6px; transition: opacity var(--motion-fast) var(--motion-ease), translate var(--motion-fast) var(--motion-ease); }
+  .site-navigation.is-open a { opacity: 1; translate: 0 0; transition-duration: var(--motion-base), var(--motion-slow); transition-delay: calc(60ms + var(--i, 0) * 35ms); }
+  .site-navigation .tab-indicator { transform: scaleX(0); transform-origin: left; transition: transform var(--motion-fast) var(--motion-ease); }
+  .site-navigation.is-open .tab-indicator { transform: scaleX(1); transition: transform var(--motion-slow) var(--motion-ease) calc(200ms + var(--i, 0) * 35ms); }
+  .menu-toggle[aria-expanded="true"] .menu-icon path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .menu-icon path:nth-child(2) { opacity: 0; transform: scaleX(.2); }
+  .menu-toggle[aria-expanded="true"] .menu-icon path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
   .portfolio-paper { padding-block: 34px 48px; }
   .portfolio-paper-overview { padding-block: 0; }
   .text-link { font-size: 13px; white-space: nowrap; }

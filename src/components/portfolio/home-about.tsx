@@ -1,5 +1,5 @@
 import { Link } from "next-view-transitions";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { aboutLines } from "@/content/about";
 import { inlineItalic, inlineLink } from "@/content/inline-syntax";
 import ExternalLink from "./external-link";
@@ -7,8 +7,8 @@ import "./home-about.css";
 
 /*
  * Homepage "Some things about me" (author request, 15 December 2026): a bulletin board on the wall above Projects, a
- * brown wooden frame round a white board, lit from the front left like the rest of the room, with the author's lines
- * pinned to it, one pin each. The lines live in src/content/about.ts and are only ever the author's; with none yet the
+ * light-oak frame round a white board, lit from the front left like the rest of the room, with the author's lines as
+ * bullet points (a line with items ends in them as a bracketed list). The lines live in src/content/about.ts and are only ever the author's; with none yet the
  * board is left off the page, except in development, where a dashed note marks the spot.
  */
 const tokens = new RegExp(`${inlineLink}|${inlineItalic}`, "g");
@@ -37,7 +37,9 @@ export default function HomeAbout() {
       <h2 className="about-heading" id="overview-about">Some things about me</h2>
       {empty
         ? <p className="about-gap">Gap: the author&apos;s lines go here (src/content/about.ts). Shown in development only.</p>
-        : <ul className="about-list">{aboutLines.map(line => <li key={line}><span className="about-pin" aria-hidden="true" /><Line text={line} /></li>)}</ul>}
+        : <ul className="about-list">{aboutLines.map(line => typeof line === "string"
+          ? <li key={line}><Line text={line} /></li>
+          : <li key={line.text}><Line text={line.text} /> [{line.items.map((item, index) => <Fragment key={item}>{index > 0 && ", "}<Line text={item} /></Fragment>)}].</li>)}</ul>}
     </div>
   </section>;
 }
