@@ -31,17 +31,23 @@ export default function HomeWriting() {
   return <section className="home-writing-section" id="writing" aria-labelledby="overview-writing">
     <div className="home-section-heading">
       <h2 id="overview-writing">Writing</h2>
-      <Link className="text-link" href="/writing">All writing <span aria-hidden="true">→</span></Link>
     </div>
     <div className="writing-section-grid">
-      <div className="writing-section-pin">
-        <Link className="taped-note writing-section-feature writing-preview" href={`/writing/${featured.slug}`} aria-labelledby={`preview-${featured.slug}`}>
-          <EntryMeta entry={featured} />
-          <h3 id={`preview-${featured.slug}`}>{featured.title}</h3>
-          <p className="writing-section-excerpt">{writingExcerpt(featured)}</p>
-          <span className="card-action">Read article <span aria-hidden="true">→</span></span>
-        </Link>
-        <span className="writing-section-shadow" aria-hidden="true"><span className="writing-section-curl" /></span>
+      {/* The note is centred on the shelf beside it (.writing-section-stage); "All writing" under it lines up with
+          "All reading" under the shelf. */}
+      <div className="writing-section-main">
+        <div className="writing-section-stage">
+          <div className="writing-section-pin">
+            <Link className="taped-note writing-section-feature writing-preview" href={`/writing/${featured.slug}`} aria-labelledby={`preview-${featured.slug}`}>
+              <EntryMeta entry={featured} />
+              <h3 id={`preview-${featured.slug}`}>{featured.title}</h3>
+              <p className="writing-section-excerpt">{writingExcerpt(featured)}</p>
+              <span className="card-action">Read article <span aria-hidden="true">→</span></span>
+            </Link>
+            <span className="writing-section-shadow" aria-hidden="true"><span className="writing-section-curl" /></span>
+          </div>
+        </div>
+        <Link className="text-link writing-section-more" href="/writing">All writing <span aria-hidden="true">→</span></Link>
       </div>
       {/* The drawn shelf carries no visible heading; "All reading" under it leads to the full Bookshelf on /reading (its
           own section since 13 December 2026), whose Overview link comes back here (#reading). */}

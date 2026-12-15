@@ -37,7 +37,9 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** How strongly the view of a shelf follows its distance from the middle of the screen (1 would be the true eye level). */
-const EYE_GAIN = 1.4;
+/** The distance the shelves are seen from (the stands' perspective in drawn-shelf.css). */
+const PERSPECTIVE = 1100;
+const EYE_GAIN = .8; // 1.4 until 15 December 2026, when the author found the view changing too fast
 
 type Point = (url: string | null) => void;
 
@@ -61,9 +63,13 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
     onMouseEnter={() => onPoint(entry.url)} onFocus={() => onPoint(entry.url)} onBlur={() => onPoint(null)}>{face}</a>;
 }
 
-/** The objects of one shelf, ending in a bookend. */
-function Books({ items, touch, index, lifted, onPoint }: { items: ShelfItem[]; touch: boolean; index: boolean; lifted: string | null; onPoint: Point }) {
+/** The objects of one shelf, ending in a bookend. On /reading each shelf starts with a plaque naming its field, as a
+ *  library labels its shelves (author request, 13 December 2026): since 14 December a thin brass sign screwed to the
+ *  wall beside the books, centred on their height (it was a brass plate on a black block standing on the plank). It
+ *  scrolls with the books, takes the pointer light, is not a link and ignores the pointer, so a drag can start on it. */
+function Books({ items, touch, index, lifted, onPoint, plaque }: { items: ShelfItem[]; touch: boolean; index: boolean; lifted: string | null; onPoint: Point; plaque?: string }) {
   return <ul className="drawn-shelf-books" aria-hidden={touch || undefined} onMouseLeave={() => onPoint(null)}>
+    {plaque && <li className="drawn-shelf-plaque-slot" aria-hidden="true"><span className="drawn-shelf-plaque"><span>{plaque}</span></span></li>}
     {items.map((item, i) => <li key={item.entry.url} data-url={item.entry.url}
       className={[i > 0 && item.fieldStart && "drawn-shelf-field-start", lifted === item.entry.url && "is-lifted"].filter(Boolean).join(" ") || undefined}
       style={{ "--item-w": `${item.width}px`, "--item-h": `${item.height}px` } as CSSProperties}><span className="shelf-stand"><ShelfObject item={item} touch={touch} index={index} onPoint={onPoint} /></span></li>)}
@@ -79,9 +85,10 @@ function Caption({ entry, idle }: { entry?: BookshelfEntry; idle?: ReactNode }) 
   </p>;
 }
 
-/** One shelf of /reading: a scroller running past the edges of the column, its controls when it overflows, and a
- *  caption naming the object pointed at on it. */
-function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]; touch: boolean; lifted: string | null; pointed: string | null; point: Point }) {
+/** The bookcase of /reading: its shelves, one per field, in one scroller running past the edges of the column, so the
+ *  whole case moves sideways together when it overflows (author, 15 December 2026; each shelf scrolled on its own
+ *  before), with its controls under it and a caption under each shelf naming the object pointed at on it. */
+function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][]; touch: boolean; lifted: string | null; pointed: string | null; point: Point }) {
   // The scroller, its scrub thumb (moved directly on scroll, without re-rendering) and the arrows' end states.
   const scroller = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLSpanElement>(null);
@@ -109,7 +116,7 @@ function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]
   const scrollTo = (left: number) => scroller.current?.scrollTo({ left, behavior: reducedMotion() ? "auto" : "smooth" });
   const page = (direction: 1 | -1) => { const el = scroller.current; if (el) scrollTo(el.scrollLeft + direction * el.clientWidth * .7); };
 
-  // A row pointed at in the list brings its spine into view if it is off the visible part of the shelf.
+  // A row pointed at in the list brings its spine into view if it is off the visible part of the bookcase.
   useEffect(() => {
     const el = scroller.current;
     if (!el || !lifted) return;
@@ -120,7 +127,7 @@ function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]
     if (box.left < frame.left + inset || box.right > frame.right - inset) el.scrollTo({ left: el.scrollLeft + box.left - frame.left - (frame.width - box.width) / 2, behavior: reducedMotion() ? "auto" : "smooth" });
   }, [lifted]);
 
-  // Dragging with a mouse moves the shelf; a drag never opens the spine it started on.
+  // Dragging with a mouse moves the bookcase; a drag never opens the spine it started on.
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const dragStart = (event: PointerEvent<HTMLDivElement>) => {
@@ -137,7 +144,7 @@ function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]
   // The click that ends a drag (if any) comes straight after the release; clear the drag once it has been seen.
   const dragEnd = () => { setDragging(false); setTimeout(() => { drag.current = null; }, 0); };
 
-  // The scrub rule: press or drag along it to move the shelf to that point.
+  // The scrub rule: press or drag along it to move the bookcase to that point.
   const scrub = (event: PointerEvent<HTMLDivElement>) => {
     const el = scroller.current;
     if (!el || (event.type === "pointermove" && (event.buttons & 1) === 0)) return;
@@ -147,14 +154,21 @@ function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]
     el.scrollLeft = share * el.scrollWidth - el.clientWidth / 2;
   };
 
-  const current = pointed === null ? undefined : items.find(item => item.entry.url === pointed)?.entry;
-  return <div className="drawn-shelf-row">
+  return <>
     <div ref={scroller} className={`drawn-shelf-scroller${dragging ? " is-dragging" : ""}`} onScroll={sync}
       onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}
       onClickCapture={event => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); } drag.current = null; }}>
-      <div className="drawn-shelf-track">
-        <Books items={items} touch={touch} index lifted={lifted} onPoint={url => { if (!drag.current?.moved) point(url); }} />
-        <div className="drawn-shelf-plank"><span className="drawn-shelf-plank-under" /></div>
+      <div className="drawn-shelf-case">
+        {rows.map(items => {
+          const current = pointed === null ? undefined : items.find(item => item.entry.url === pointed)?.entry;
+          return <div key={items[0].entry.category} className="drawn-shelf-row">
+            <div className="drawn-shelf-track">
+              <Books items={items} touch={touch} index lifted={lifted} onPoint={url => { if (!drag.current?.moved) point(url); }} plaque={bookshelfCategoryLabels[items[0].entry.category]} />
+              <div className="drawn-shelf-plank"><span className="drawn-shelf-plank-under" /></div>
+            </div>
+            <Caption entry={current} />
+          </div>;
+        })}
       </div>
     </div>
     {!touch && ends.scrollable && <div className="drawn-shelf-controls">
@@ -162,11 +176,11 @@ function ShelfRow({ items, touch, lifted, pointed, point }: { items: ShelfItem[]
       <button type="button" className="button drawn-shelf-arrow drawn-shelf-arrow-back" tabIndex={-1} disabled={ends.start} onClick={() => page(-1)}><span>←</span></button>
       <button type="button" className="button drawn-shelf-arrow drawn-shelf-arrow-forward" tabIndex={-1} disabled={ends.end} onClick={() => page(1)}><span>→</span></button>
     </div>}
-    <Caption entry={current} />
-  </div>;
+  </>;
 }
 
-/** /reading: sets each shelf's view from where it sits against the middle of the screen, as the page scrolls. Per shelf:
+/** Sets each shelf's view from where it sits against the middle of the screen, as the page scrolls (/reading's shelves,
+ *  and the homepage shelf since 13 December 2026). Per shelf:
  *  --eye-y, the eye's height against the foot of its objects (track units, so it zooms with them; negative is above),
  *  which places the viewpoint of every object on it; --top-s, how much of its plank's top face shows (0 to 1, from
  *  none at eye level to the full depth well below it); --under-s, how much of the plank's underside shows above eye
@@ -176,21 +190,33 @@ function useEyeLevel(root: RefObject<HTMLDivElement | null>, rowCount: number) {
   useEffect(() => {
     const el = root.current;
     if (!el || reducedMotion()) return;
-    const rows = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row")].map(row => ({ row, plank: row.querySelector<HTMLElement>(".drawn-shelf-plank")!, track: row.querySelector<HTMLElement>(".drawn-shelf-track")! }));
-    let zoom = 1, topMax = 0, frame = 0;
-    const measureZoom = () => { zoom = parseFloat(getComputedStyle(rows[0].track).zoom) || 1; topMax = parseFloat(getComputedStyle(el).getPropertyValue("--top-max")) || 0; };
+    // /reading has a .drawn-shelf-row per shelf; the homepage shelf is one shelf, the root itself.
+    const rowEls = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row")];
+    const rows = (rowEls.length ? rowEls : [el]).map(row => ({ row, plank: row.querySelector<HTMLElement>(".drawn-shelf-plank")!, track: row.querySelector<HTMLElement>(".drawn-shelf-track") ?? row }));
+    let zoom = 1, topMax = 0, eyeMax = 1, frame = 0;
+    const measureZoom = () => {
+      const style = getComputedStyle(el);
+      zoom = parseFloat(getComputedStyle(rows[0].track).zoom) || 1;
+      topMax = parseFloat(style.getPropertyValue("--top-max")) || 0;
+      eyeMax = parseFloat(style.getPropertyValue("--eye-max")) || 1;
+    };
     const update = () => {
       frame = 0;
       const height = innerHeight, middle = height / 2;
       // The plank's top face runs down to its front edge, --top-max below the plank's top: the line the objects stand on.
       const feet = rows.map(({ plank }) => plank.getBoundingClientRect().top + topMax * zoom);
       rows.forEach(({ row }, i) => {
-        // Above zero the shelf is below the middle of the screen, so seen from above. How high above its own top each
-        // object may be seen from is capped in drawn-shelf.css (--eye-above-max).
+        // Above zero the shelf is below the middle of the screen, so seen from above. How high the eye may go is capped
+        // in drawn-shelf.css (--eye-max). The plank's faces are flat drawings scaled by --top-s and --under-s; the top
+        // face shows as much as the same eye sees of the bookend's foot and the objects' tops in true perspective (a
+        // plate --top-max deep, its eye height over the plank 2 × --eye-y in the origin's terms, from 1100px away), so
+        // shelf, bookend and books change together (author, 15 December 2026).
         const below = feet[i] - middle;
-        row.style.setProperty("--eye-y", `${(-below * EYE_GAIN / zoom).toFixed(1)}px`);
-        row.style.setProperty("--top-s", clamp(below / (height * .8), 0, 1).toFixed(3));
-        row.style.setProperty("--under-s", clamp(-below / (height * .45), 0, 1).toFixed(3));
+        const eye = -below * EYE_GAIN / zoom;
+        const lift = Math.min(-2 * eye, eyeMax);
+        row.style.setProperty("--eye-y", `${eye.toFixed(1)}px`);
+        row.style.setProperty("--top-s", clamp(lift / (PERSPECTIVE + topMax), 0, 1).toFixed(3));
+        row.style.setProperty("--under-s", clamp(2 * eye / (eyeMax * .6), 0, 1).toFixed(3));
       });
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -221,7 +247,8 @@ const LIGHT_FADE_MS = 260;
 function useShelfLight(root: RefObject<HTMLDivElement | null>, rowCount: number) {
   useEffect(() => {
     const el = root.current;
-    if (!el || reducedMotion() || matchMedia("(hover: none)").matches) return;
+    // The homepage shelf has its own light (home-shelf-light.tsx), so it passes no rows.
+    if (!el || !rowCount || reducedMotion() || matchMedia("(hover: none)").matches) return;
     const objects = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-books > li")];
     const light = { x: 0, y: 0, toX: 0, toY: 0, on: 0, goal: 0, frame: 0, last: 0 };
     const tick = (time: number) => {
@@ -292,18 +319,18 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   const root = useRef<HTMLDivElement>(null);
   // index: one shelf per field, in the fields' order.
   const rows = index ? bookshelfCategories.map(category => items.filter(item => item.entry.category === category)).filter(row => row.length > 0) : [];
-  useEyeLevel(root, index ? rows.length : 0);
+  useEyeLevel(root, index ? rows.length : 1);
   useShelfLight(root, index ? rows.length : 0);
 
   if (index) return <div ref={root} className="drawn-shelf drawn-shelf-index" aria-hidden="true">
     <p className="drawn-shelf-intro"><span>{idle}</span></p>
-    {rows.map(row => <ShelfRow key={row[0].entry.category} items={row} touch={touch} lifted={lifted} pointed={pointed} point={point} />)}
+    <ShelfCase rows={rows} touch={touch} lifted={lifted} pointed={pointed} point={point} />
   </div>;
 
   const books = <Books items={items} touch={touch} index={false} lifted={null} onPoint={point} />;
-  return <div className="drawn-shelf drawn-shelf-home">
+  return <div ref={root} className="drawn-shelf drawn-shelf-home">
     {touch && touchLink ? <Link className="drawn-shelf-link" href={touchLink.href} aria-label={touchLink.label}>{books}</Link> : books}
-    <div className="drawn-shelf-plank" aria-hidden="true" />
+    <div className="drawn-shelf-plank" aria-hidden="true"><span className="drawn-shelf-plank-under" /></div>
     <Caption entry={pointed === null ? undefined : entries.find(entry => entry.url === pointed)} idle={idle} />
   </div>;
 }

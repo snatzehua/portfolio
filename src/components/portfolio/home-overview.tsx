@@ -3,7 +3,8 @@ import { Link } from "next-view-transitions";
 import { getProject } from "@/content/projects";
 import { toProjectCard } from "@/content/project-cards";
 import { selectedProjectSlugs } from "@/content/project-collections";
-import { experienceEntries } from "@/components/tab-viewer/entries/experience-entries";
+import HomeAbout from "./home-about";
+import HomePasses from "./home-passes";
 import HomeProjects from "./home-projects";
 import HomeWriting from "./home-writing";
 
@@ -12,34 +13,25 @@ export default function HomeOverview() {
     const project = getProject(slug);
     return project ? [toProjectCard(project)] : [];
   });
-  const experience = experienceEntries.filter((entry) => entry.isCurrent).sort((a, b) => (b.startYear ?? 0) - (a.startYear ?? 0))[0];
   return <div className="home-overview">
-    {/* The intro as objects on the wall (13 December 2026): the polaroid taped up by its top (the tape is .taped-note's,
-        on the pin that doesn't tip), its shadows on the wall behind it, and the Japan landscape as a mounted print beside
-        the name (below it under 1051px). Styles in home.css. */}
+    {/* The intro: the polaroid beside the handwritten name, over a faded Japan landscape. The version from before the
+        "physical room" (restored at the author's request, 13 December 2026; the room's taped polaroid and mounted print
+        are in commit 41a9282). Styles in home.css. */}
     <header className="home-intro" id="intro">
-      <div className="intro-pin taped-note">
-        <span className="intro-shadow" aria-hidden="true" />
-        <span className="intro-shadow-lift" aria-hidden="true" />
-        <div className="intro-polaroid">
-          <Image className="intro-photo" src="/images/polaroid_pfp_edited.png" alt="Kieran holding a white dog in a polaroid photograph" width={377} height={593} sizes="(max-width: 600px) 76px, 150px" priority />
-          <span className="intro-curl" aria-hidden="true" />
-        </div>
-      </div>
+      <div className="intro-backdrop" aria-hidden="true"><Image src="/images/IMG_3726.webp" alt="" fill sizes="(max-width: 600px) 100vw, 900px" /></div>
+      <Image className="intro-polaroid" src="/images/polaroid_pfp_edited.png" alt="Kieran holding a white dog in a polaroid photograph" width={377} height={593} sizes="(max-width: 600px) 76px, 150px" priority />
       <div className="intro-copy">
         <div className="intro-identity">
           <h1 className="intro-name">Kieran Ho</h1>
           <p className="intro-subtitle">FINAL YEAR BUSINESS ANALYTICS STUDENT</p>
         </div>
       </div>
-      <div className="intro-print" aria-hidden="true">
-        <div className="intro-print-photo"><Image src="/images/IMG_3726.webp" alt="" fill sizes="(max-width: 600px) calc(100vw - 134px), 440px" priority /></div>
-      </div>
     </header>
+    <HomeAbout />
     <HomeProjects projects={selected} />
     <HomeWriting />
     <div className="home-notes home-notes-background">
-      <section id="experience" aria-labelledby="overview-experience"><div className="home-section-heading"><h2 id="overview-experience">Background</h2><Link className="text-link" href="/experience">Experience & education <span aria-hidden="true">→</span></Link></div>{experience && <div className="home-current-role"><Image src={experience.image} alt="" width={44} height={44} /><div><p className="small-label">Current role</p><h3>{experience.title}</h3><p>{experience.subtitle}</p></div></div>}</section>
+      <section id="experience" aria-labelledby="overview-experience"><div className="home-section-heading"><h2 id="overview-experience">Background</h2><Link className="text-link" href="/experience">Experience & education <span aria-hidden="true">→</span></Link></div><HomePasses /></section>
     </div>
     <section className="home-lifestyle" id="lifestyle" aria-labelledby="overview-lifestyle">
       <Link className="lifestyle-banner" href="/lifestyle">

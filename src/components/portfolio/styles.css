@@ -76,10 +76,10 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
 /* Shared links and card actions: green, with an arrow that nudges forward on hover and focus. */
 .text-link { display: inline-flex; align-items: center; gap: 10px; color: var(--accent); font-size: 14px; font-weight: 550; text-decoration: none; }
 .text-link > span, .card-action > span { display: inline-block; transition: transform var(--motion-base) var(--motion-ease); }
-.text-link:is(:hover, :focus-visible) > span, :is(.project-card, .writing-card, .writing-preview):is(:hover, :focus-visible) .card-action > span { transform: translateX(4px); }
+.text-link:is(:hover, :focus-visible) > span, :is(.writing-card, .writing-preview):is(:hover, :focus-visible) .card-action > span { transform: translateX(4px); }
 .text-link:is(:hover, :focus-visible) { text-decoration: underline; }
 .card-action { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--accent); font-weight: 550; margin-top: auto; padding-top: 18px; }
-:is(.project-card, .writing-card, .writing-preview):is(:hover, :focus-visible) .card-action { text-decoration: underline; }
+:is(.writing-card, .writing-preview):is(:hover, :focus-visible) .card-action { text-decoration: underline; }
 
 /* Section pages: shared headings, back links and captions. */
 .section-page { min-width: 0; }
@@ -130,5 +130,5 @@ html:not([data-header-offscreen]) .nav-indicator { view-transition-name: nav-ind
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-shell *, .portfolio-shell *::before, .portfolio-shell *::after, .portfolio-shell dialog::backdrop { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  .portfolio-shell .project-cover-image, .portfolio-shell .card-action > span, .portfolio-shell .text-link > span, .portfolio-shell .back-link > span { transform: none !important; }
+  .portfolio-shell .card-action > span, .portfolio-shell .text-link > span, .portfolio-shell .back-link > span { transform: none !important; }
 }

@@ -16,7 +16,7 @@ Since 4 December 2026, generated covers use the full **1600 × 600, 8:3 frame** 
 ## Current catalogue
 
 - **CareerSphere:** retained original globe/wordmark on black; author said keep.
-- **Satellite crop forecasting:** retained complete five-region research map/title, uniformly scaled; geography, not forecast/health evidence. Current `ProjectCard` uses the Haut-Rhin Sentinel-2 context image on both card surfaces; the article retains the generated research plate.
+- **Satellite crop forecasting:** retained complete five-region research map/title, uniformly scaled; geography, not forecast/health evidence. The project print (`ProjectPrint`) uses the Haut-Rhin Sentinel-2 context image on both surfaces (homepage and `/projects`); the article retains the generated research plate.
 - **Bitcoin:** full-bleed anonymised time-step-28 graph, 1,653 nodes, seeded layout; structure, not predictions or meaningful geometric distance. Current blue-slate `#2C3440`, off-white licit, light-clay illicit, grey unlabelled; uniform scale and cropped branches. Author moved from off-white/deep green to slate over midnight, petrol, aubergine and espresso. Keep its ground distinct from BAF.
 - **GDELT:** TONE cut from eleven annual strips of daily tone; faint barcode continues outside. Green/clay relative to median, percentile saturation, gaps are missing dates. Input signal, not trading results. Author: keep for now.
 - **Strait:** diagonal, co-registered Singapore Sentinel-2/Sentinel-1 split; identical source crops, radar contrast stretch, Copernicus credit. Chosen over specimen grid.

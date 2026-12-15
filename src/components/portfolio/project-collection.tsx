@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { projectCollections, selectedProjectSlugs } from "@/content/project-collections";
-import ProjectCard, { type ProjectCardData } from "./project-card";
+import type { ProjectCardData } from "@/content/project-cards";
+import ProjectPrint from "./project-print";
 
 type Filter = "all" | (typeof projectCollections)[number]["id"];
 
+// Every project hangs as a framed print with a museum label, as on the homepage (author request, 13 December 2026),
+// its lamp off until the print is pointed at or keyboard-focused (author request, 13 December 2026; on touch screens,
+// which can't point, every lamp stays on). The light is CSS (.print-wall-hover in project-print.css).
 export default function ProjectCollection({ projects }: { projects: ProjectCardData[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const bySlug = new Map(projects.map(project => [project.slug, project]));
@@ -38,11 +42,11 @@ export default function ProjectCollection({ projects }: { projects: ProjectCardD
     <div className="project-collections">
       {filter === "all" && <section aria-labelledby="selected-projects-heading" className="project-collection">
         <h2 id="selected-projects-heading" className="project-collection-title">Selected work</h2>
-        <div className="project-grid">{selected.map((project, i) => <ProjectCard key={project.slug} project={project} anchorId={`project-${project.slug}`} priority={i < 3} />)}</div>
+        <div className="print-wall print-wall-hover"><ul className="print-row">{selected.map((project, i) => <ProjectPrint key={project.slug} project={project} lit={false} anchorId={`project-${project.slug}`} priority={i < 3} />)}</ul></div>
       </section>}
       {groups.map(group => !!group.projects.length && <section key={group.id} aria-labelledby={`collection-${group.id}`} className="project-collection">
         <h2 id={`collection-${group.id}`} className="project-collection-title">{group.title}</h2>
-        <div className="project-grid">{group.projects.map(project => <ProjectCard key={project.slug} project={project} anchorId={`project-${project.slug}`} />)}</div>
+        <div className="print-wall print-wall-hover"><ul className="print-row">{group.projects.map(project => <ProjectPrint key={project.slug} project={project} lit={false} anchorId={`project-${project.slug}`} />)}</ul></div>
       </section>)}
     </div>
   </>;

@@ -48,6 +48,7 @@ const entries: BookshelfEntry[] = [
   { title: "Device Activity Tracker", url: "https://github.com/gommzystudio/device-activity-tracker", source: "gommzystudio on GitHub", type: "tool", category: "software", addedAt: "2026-12-08" },
   { title: "Casual Exo2Ego: From Third-Person Recordings to First-Person Videos", url: "https://huggingface.co/papers/2612.16424", source: "Meng-Li Shih et al., Hugging Face Papers", type: "paper", category: "ai-ml", addedAt: "2026-12-13" },
   { title: "tiny-gpu: a minimal GPU design in Verilog to learn how GPUs work from the ground up", url: "https://github.com/adam-maj/tiny-gpu", source: "adam-maj on GitHub", type: "tool", category: "software", addedAt: "2026-12-13" },
+  { title: "What It Actually Takes to Build on the Second Frontier of Intelligence", url: "https://www.langchain.com/blog/second-frontier-of-intelligence", source: "LangChain Blog", type: "article", category: "ai-ml", addedAt: "2026-12-13" },
 ];
 
 export const bookshelfEntries: BookshelfEntry[] = [...entries].sort((a, b) => b.addedAt.localeCompare(a.addedAt));

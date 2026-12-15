@@ -31,9 +31,12 @@ const { bookshelfEntries } = loadContent('src/content/bookshelf.ts');
 const { isYearOnlyProjectPeriod } = loadContent('src/content/project-dates.ts');
 const { fullProjectWriteupSlugs, visibleProjectSections } = loadContent('src/content/project-writeups.ts');
 const { projectCollections, selectedProjectSlugs } = loadContent('src/content/project-collections.ts');
+const { projectAwards } = loadContent('src/content/project-awards.ts');
 const { experienceEntries } = loadContent('src/components/tab-viewer/entries/experience-entries.ts');
 const { educationEntries } = loadContent('src/components/tab-viewer/entries/education-entries.ts');
 assert(writingEntries.filter(entry => entry.pinned).length <= 1, 'Only one Writing entry may be pinned on the homepage');
+// /writing's Extras rows show each puzzle's first image faded behind it, so every puzzle needs one.
+for (const entry of writingEntries.filter(entry => entry.tags.includes('Puzzles'))) assert(entry.sections.some(section => section.blocks.some(block => block.type === 'image')), `Puzzle needs an image for its Extras row: ${entry.slug}`);
 assert(writingEntries.every(entry => entry.pinned === undefined || typeof entry.pinned === 'boolean'), 'Writing pinned metadata must be boolean');
 for (const [kind, entries] of [['experience', experienceEntries], ['education', educationEntries]]) {
   for (const entry of entries) {
@@ -51,6 +54,10 @@ assert(new Set(fullProjectWriteupSlugs).size === fullProjectWriteupSlugs.length 
 const collectionSlugs = projectCollections.flatMap(group => group.slugs);
 assert(collectionSlugs.length === new Set(collectionSlugs).size, 'A project belongs to more than one collection');
 assert(collectionSlugs.length === projects.length && collectionSlugs.every(slug => projectSlugs.has(slug)), 'Collections must cover every project exactly once');
+for (const [slug, award] of Object.entries(projectAwards)) {
+  assert(projectSlugs.has(slug), `Award for an unregistered project: ${slug}`);
+  assert([1, 2, 3].includes(award.place) && typeof award.event === 'string' && award.event.trim(), `Invalid award: ${slug}`);
+}
 assert(selectedProjectSlugs.length === new Set(selectedProjectSlugs).size && selectedProjectSlugs.every(slug => projectSlugs.has(slug)), 'Invalid selected project slugs');
 for (const [kind, entries] of [['projects', projects], ['writing', writingEntries]]) {
   const slugs = new Set();

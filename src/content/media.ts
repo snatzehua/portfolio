@@ -63,6 +63,12 @@ export const media: Record<string, { width: number; height: number }> = {
   "/images/projects/strait.webp": { width: 900, height: 858 },
   "/images/projects/bitcoin-graph.webp": { width: 1400, height: 700 },
   "/images/projects/jurai.webp": { width: 1396, height: 1484 },
+  "/images/writing/shadowboxing.webp": { width: 1600, height: 901 },
+  "/images/writing/shadowboxing-1.webp": { width: 1200, height: 1200 },
+  "/images/writing/shadowboxing-2.webp": { width: 1200, height: 838 },
+  "/images/writing/shadowboxing-3.webp": { width: 1200, height: 1200 },
+  "/images/writing/shadowboxing-4.webp": { width: 728, height: 730 },
+  "/images/writing/shadowboxing-5.webp": { width: 1096, height: 1766 },
   "/images/writing/shut-the-box.webp": {
     "width": 1600,
     "height": 906

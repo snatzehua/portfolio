@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { Link } from "next-view-transitions";
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
-import type { ProjectCardData } from "./project-card";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { ProjectCardData } from "@/content/project-cards";
+import ProjectPrint from "./project-print";
 import "./home-projects.css";
 
 /*
@@ -13,15 +13,13 @@ import "./home-projects.css";
  * the rotating "Looking into" phrase turns on a three-sided drum and switches on the light over the matching print.
  * Pointing at a print (mouse) or focusing it from the keyboard turns the drum to it, so its light comes on; the
  * rotation stays paused meanwhile. The drum always turns forward: `turn` only grows, and the phrase is turn % 3.
- * Styles in home-projects.css. /projects keeps the shared ProjectCard.
+ * The prints and their museum labels are project-print.tsx, shared with /projects. Styles in home-projects.css.
  */
 const interests = [
   { label: "alternative data", slug: "crop-yield-research" },
   { label: "AI assistants", slug: "room" },
   { label: "algorithm design", slug: "please-help-me" },
 ];
-
-const coverSizes = "(max-width: 600px) 84vw, (max-width: 900px) 40vw, 320px";
 
 export default function HomeProjects({ projects }: { projects: ProjectCardData[] }) {
   const [turn, setTurn] = useState(0);
@@ -91,43 +89,10 @@ export default function HomeProjects({ projects }: { projects: ProjectCardData[]
       </h2>
       <Link className="text-link" href="/projects">All projects <span aria-hidden="true">→</span></Link>
     </div>
-    <div className="home-projects-wall">
-      <div className="home-projects-rail" aria-hidden="true" />
-      <ul className="home-projects-row" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
-        {projects.map((project, i) => <Print key={project.slug} project={project} lit={project.slug === interest.slug} priority={i === 0} onShow={showProject} />)}
+    <div className="print-wall">
+      <ul className="print-row" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+        {projects.map((project, i) => <ProjectPrint key={project.slug} project={project} lit={project.slug === interest.slug} priority={i === 0} onShow={showProject} />)}
       </ul>
     </div>
   </section>;
 }
-
-// One framed print and its label. Memoised, so a turn re-renders only the two prints whose light changes.
-const Print = memo(function Print({ project, lit, priority, onShow }: { project: ProjectCardData; lit: boolean; priority: boolean; onShow: (slug: string) => void }) {
-  const { image } = project;
-  const onPointerEnter = (event: PointerEvent) => { if (event.pointerType === "mouse") onShow(project.slug); };
-  const onFocus = (event: FocusEvent<HTMLAnchorElement>) => { if (event.currentTarget.matches(":focus-visible")) onShow(project.slug); };
-  return <li className="home-projects-piece" data-lit={lit || undefined}>
-    <Link href={project.href} className="home-projects-print" onPointerEnter={onPointerEnter} onFocus={onFocus}>
-      <span className="home-projects-hanging" aria-hidden="true"><span className="home-projects-cable" /><span className="home-projects-cable" /></span>
-      <span className="home-projects-pool" aria-hidden="true" />
-      <span className="home-projects-lamp" aria-hidden="true"><span className="home-projects-lamp-lip" /></span>
-      <span className="home-projects-frame">
-        <span className="home-projects-frame-light" aria-hidden="true" />
-        <span className="home-projects-mat">
-          <span className="home-projects-mat-light" aria-hidden="true" />
-          <span className="home-projects-bevel">
-            <span className="home-projects-opening">
-              <Image src={image.src} alt={image.alt} fill sizes={coverSizes} quality={90} className="home-projects-image" style={image.position ? { objectPosition: image.position } : undefined} priority={priority} />
-              <span className="home-projects-dim" aria-hidden="true" />
-            </span>
-          </span>
-        </span>
-        <span className="home-projects-drop" aria-hidden="true" />
-      </span>
-      <div className="home-projects-label">
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-        <span className="card-action">View project <span aria-hidden="true">→</span></span>
-      </div>
-    </Link>
-  </li>;
-});

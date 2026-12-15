@@ -159,7 +159,7 @@
 @media (max-width: 800px) { .drawn-shelf-home .drawn-shelf-books { mask-image: linear-gradient(90deg, #000 85%, #0000); padding-right: 28px; } }
 /* A small gap where one field ends and the next begins. */
 .drawn-shelf-books > li.drawn-shelf-field-start { margin-left: 6px; }
-/* /reading: each shelf scrolls sideways when it overflows, running out to the edges of the window so the spines carry on past
+/* /reading: the bookcase scrolls sideways when it overflows (all its shelves together), running out to the edges of the window so the spines carry on past
    the column (the full bleed uses --media-viewport-width, the window less its scrollbar); at rest it starts in line
    with the column. Trackpads and shift+wheel scroll it natively, a mouse can drag it or use the arrows, and the scrub
    rule shows where you are along it. Vertical scrolling stays with the page. The books are drawn larger here
@@ -171,6 +171,11 @@
 .drawn-shelf-scroller.is-dragging { cursor: grabbing; }
 .drawn-shelf-scroller.is-dragging .shelf-item { pointer-events: none; }
 .drawn-shelf-track { width: max-content; min-width: 100%; zoom: var(--shelf-zoom); }
+/* The bookcase (author, 15 December 2026): every shelf in the one scroller, as long as the longest (a grid stretches
+   each row to it), so the case moves sideways as one; each shelf's caption stays in line with the column. */
+.drawn-shelf-case { display: grid; width: max-content; min-width: 100%; }
+.drawn-shelf-case .drawn-shelf-track { width: auto; }
+.drawn-shelf-case .drawn-shelf-caption { position: sticky; left: var(--bleed); width: calc(var(--media-viewport-width, 100vw) - var(--bleed) * 2); margin-left: var(--bleed); }
 .drawn-shelf-index .drawn-shelf-books { overflow: visible; padding-inline: calc(var(--bleed) / var(--shelf-zoom) + 8px) calc(var(--bleed) / var(--shelf-zoom) + 18px); }
 .drawn-shelf-controls { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
 /* The scrub rule: a fine line the length of the column with a darker stretch for the part of the shelf in view. Click
@@ -185,8 +190,8 @@
 .drawn-shelf-arrow:not(:disabled):hover > span { translate: var(--nudge) 0; }
 .drawn-shelf-arrow-back { --nudge: -2px; }
 .drawn-shelf-arrow-forward { --nudge: 2px; }
-/* One shelf per field, stacked (author request, 13 December 2026), each with its own scroller, bookend, controls (only
-   when it overflows) and caption; the line above them says what they hold. */
+/* One shelf per field, stacked (author request, 13 December 2026), each with its own bookend and caption, in one
+   scroller with one set of controls (only when it overflows); the line above them says what they hold. */
 .drawn-shelf-intro { margin: 0 0 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .drawn-shelf-row + .drawn-shelf-row { margin-top: 4px; }
 .drawn-shelf-index .drawn-shelf-caption { margin-top: 4px; }
@@ -197,27 +202,48 @@
    most, scaled from its front edge), with the objects' set-back, cast shadows and the wall shading above its back
    edge following it; --under-s shows the plank's underside above eye level. Transforms and clip paths only. Until the
    script runs, and with reduced motion, the shelves keep the homepage's view (--top-s .5 is its 26px top face). */
-/* --eye-above-max: the highest the eye goes above the top of any object (its own top, so the short bookend is held to
-   the same steepness as the books; with one cap for the whole shelf its top plate rose far above the books', author,
-   13 December 2026). Without a cap, a shelf far below the middle of the screen is seen so steeply that the tops rise out
-   of the room left for them and are cut off by the shelf's frame (also found by the author that day). At this height a
-   book's top shows about 23px at rest and a little more while tipped (its closer viewpoint enlarges it), and on a plank
-   seen from well above the objects stand up to --shelf-set higher; together these stay within --top-room, the space
-   over each shelf's objects. */
-.drawn-shelf-index { --top-max: 52px; --shelf-set: 12px; --under-max: 9px; --top-room: 44px; --eye-above-max: 200px; }
-.drawn-shelf-index .shelf-stand { perspective-origin: 50% calc(var(--item-h) + max(var(--eye-y, calc(-90px - var(--item-h))), calc(-1 * (var(--item-h) + var(--eye-above-max))))); }
-.drawn-shelf-index .shelf-item-top, .drawn-shelf-index .drawn-shelf-bookend::before { transform: rotateX(-90deg) rotateY(180deg); backface-visibility: hidden; }
-.drawn-shelf-index :is(.shelf-item-hardback, .shelf-item-binder) .shelf-item-top::before { transform: translateZ(calc(var(--square) * -1)); backface-visibility: hidden; }
-.drawn-shelf-index .drawn-shelf-bookend::after { backface-visibility: hidden; }
+/* One eye for the whole shelf (author, 15 December 2026): --eye-y is where the eye sits relative to the line the
+   objects stand on, the same for every object, so the short bookend and the tall books are seen from the same point and
+   change together as the page scrolls. (Measured from each object's own top, as before, the bookend saw the eye about
+   a book's height off the books' eye and changed at its own rate.) --eye-max: the highest the eye goes above that line.
+   Without a cap, a shelf far below the middle of the screen is seen so steeply that the tops rise out of the room left
+   for them and are cut off by the shelf's frame (found by the author, 13 December 2026); at this height the tallest
+   book's top shows about 23px, as before, and the shorter objects' a little more, as from one eye they would. */
+:is(.drawn-shelf-index, .drawn-shelf-home) { --top-max: 52px; --shelf-set: 12px; --under-max: 22px; --top-room: 44px; --eye-max: 610px; }
+/* Taper (author, 14 December 2026): from 520px away a top's far edge drew about 10% narrower than its front, which
+   looked unnatural on shelves far from eye level; from 1100px away it is about 5%. The eye is raised twice as far
+   ((1100 + 60) / (520 + 60) for a 60px-deep top: the 2 in the origin), so as much of each top shows as before.
+   Tipping (author, 14 December 2026): seen from that raised eye, a tipped object squashed on a shelf below eye level
+   and stretched on one above it, and closing the viewpoint in made it worse. So the distance stays put, and while an
+   object is tipped its own viewpoint eases (--tip, 0 to 1, the only thing that transitions, so the eye level still
+   follows scrolling at once) to just above its top: it leans the same way on every shelf, its top showing from the
+   lean, about as much as at rest. Then (author, the same day) a slight shift was wanted back: tipped, it keeps a
+   third of its shelf's eye-level offset and the view closes in a little (1100px to 950px), so a tipped object still
+   reads as seen from above or below, without the squash and stretch. */
+@property --tip { syntax: "<number>"; inherits: false; initial-value: 0; }
+:is(.drawn-shelf-index, .drawn-shelf-home) .shelf-stand { --tip: 0; transition: --tip var(--motion-base) var(--motion-ease);
+  perspective: calc(1100px - 150px * var(--tip));
+  perspective-origin: 50% calc((1 - .67 * var(--tip)) * (var(--item-h) - min(-2 * var(--eye-y, -152px), var(--eye-max))) - .67 * var(--tip) * 40px); }
+/* The general tip rule above sets 400px and is more specific than the stand rule, so the distance is restated here
+   (it left a tipped object badly warped, worst on the homepage shelf, which usually sits well off the middle). */
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li:not(:last-child):is(:hover, :focus-within, .is-lifted) > .shelf-stand { --tip: 1; perspective: calc(1100px - 150px * var(--tip)); }
+@media (prefers-reduced-motion: reduce) { :is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li:not(:last-child):is(:hover, :focus-within, .is-lifted) > .shelf-stand { --tip: 0; perspective: 1100px; transition: none; } }
+:is(.drawn-shelf-index, .drawn-shelf-home) .shelf-item-top, :is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-bookend::before { transform: rotateX(-90deg) rotateY(180deg); backface-visibility: hidden; }
+:is(.drawn-shelf-index, .drawn-shelf-home) :is(.shelf-item-hardback, .shelf-item-binder) .shelf-item-top::before { transform: translateZ(calc(var(--square) * -1)); backface-visibility: hidden; }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-bookend::after { backface-visibility: hidden; }
 .drawn-shelf-index .drawn-shelf-track { padding-bottom: 18px; }
-.drawn-shelf-index .drawn-shelf-books { min-height: 0; padding-top: var(--top-room); padding-bottom: 0; margin-bottom: calc(var(--top-max) * -1); background-size: 100% calc(100% - var(--top-max) + var(--shelf-set) * var(--top-s, .5));
-  transform: translateY(calc(var(--shelf-set) * var(--top-s, .5) * -1)); }
-.drawn-shelf-index .drawn-shelf-books > li::before { inset: 8px 0 0; clip-path: inset(-40px -40px calc((var(--top-max) - var(--shelf-set)) * var(--top-s, .5)) -40px); }
-.drawn-shelf-index .drawn-shelf-books > li::after { height: calc(var(--top-max) - var(--shelf-set) + 1px); transform: skewX(-42deg) scaleY(var(--top-s, .5)); }
-.drawn-shelf-index .drawn-shelf-plank { height: calc(var(--top-max) + 13px);
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books { min-height: 0; padding-top: var(--top-room); padding-bottom: 0; margin-bottom: calc(var(--top-max) * -1); background-size: 100% calc(100% - var(--top-max) + var(--shelf-set) * var(--top-s, .5));
+  transform: translateY(calc(var(--shelf-set) * (var(--under-s, 0) - var(--top-s, .5))));
+  /* From below (above eye level, author request 14 December 2026): the objects stand back from the plank's front edge
+     (--shelf-set), so seen from below that edge hides their feet: they move down by up to --shelf-set and are cut off
+     where the plank's front face begins. Their tops are already hidden from below, and the underside opens up. */
+  clip-path: inset(-400px -400px calc(var(--shelf-set) * var(--under-s, 0)) -400px); }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::before { inset: 8px 0 0; clip-path: inset(-40px -40px calc((var(--top-max) - var(--shelf-set)) * var(--top-s, .5)) -40px); }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::after { height: calc(var(--top-max) - var(--shelf-set) + 1px); transform: skewX(-42deg) scaleY(var(--top-s, .5)); }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-plank { height: calc(var(--top-max) + 13px);
   background: linear-gradient(180deg, #272b280c var(--top-max), #fbf8f1 var(--top-max) calc(var(--top-max) + 1px), #e0d7c6 calc(var(--top-max) + 1px), #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px)); }
-.drawn-shelf-index .drawn-shelf-plank::before { bottom: 13px; transform: translateY(calc(var(--top-max) * var(--top-s, .5) * -1)); }
-.drawn-shelf-index .drawn-shelf-plank::after { content: ""; position: absolute; left: 0; right: 0; bottom: 13px; height: var(--top-max); transform-origin: 50% 100%; transform: scaleY(var(--top-s, .5));
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-plank::before { bottom: 13px; transform: translateY(calc(var(--top-max) * var(--top-s, .5) * -1)); }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-plank::after { content: ""; position: absolute; left: 0; right: 0; bottom: 13px; height: var(--top-max); transform-origin: 50% 100%; transform: scaleY(var(--top-s, .5));
   background: linear-gradient(180deg, #d6cdbb, #e3dccd 60%, #ebe6da); pointer-events: none; }
 .drawn-shelf-plank-under { position: absolute; left: 0; right: 0; top: 100%; height: var(--under-max); transform-origin: 50% 0; transform: scaleY(var(--under-s, 0));
   background: linear-gradient(180deg, #c4b7a0, #a99b83); border-radius: 0 0 2px 2px; pointer-events: none; }
@@ -233,10 +259,10 @@
   position: relative; isolation: isolate; }
 .drawn-shelf-index::before { content: ""; position: absolute; z-index: -1; top: 24px; bottom: -12px; left: calc(var(--bleed) * -1); right: calc(var(--bleed) * -1); background: var(--plaster);
   mask-image: linear-gradient(180deg, #0000, #000 120px, #000 calc(100% - 120px), #0000); pointer-events: none; }
-.drawn-shelf-index .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 16px -3px #272b2866; }
-.drawn-shelf-index .drawn-shelf-books > li::after { transform: skewX(calc(-42deg * var(--sx, 1))) scaleY(var(--top-s, .5)); }
-.drawn-shelf-index .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 14px -4px #272b2852; }
-.drawn-shelf-index .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; bottom: -3px; height: 6px; border-radius: 50%;
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 16px -3px #272b2866; }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::after { transform: skewX(calc(-42deg * var(--sx, 1))) scaleY(var(--top-s, .5)); }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 14px -4px #272b2852; }
+:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; bottom: -3px; height: 6px; border-radius: 50%;
   background: radial-gradient(closest-side, #272b2852, #272b2800); pointer-events: none; }
 .shelf-item-sheen { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, #ffffff24 0 1px, #ffffff10 1px 3px, #fff0 6px calc(100% - 6px), #ffffff0e calc(100% - 3px), #ffffff1c calc(100% - 1px)),
@@ -244,5 +270,41 @@
     radial-gradient(circle at 0 100%, #ffffff1a, #fff0 5px), radial-gradient(circle at 100% 100%, #ffffff10, #fff0 5px); }
 .shelf-item-sheen::after { content: ""; position: absolute; inset: 0; opacity: calc(var(--glow, 0) * .7); --at: calc(50% - 28% * var(--sx, 1));
   background: linear-gradient(90deg, #fff0 calc(var(--at) - 24%), #ffffff2b var(--at), #fff0 calc(var(--at) + 24%)); }
+/* The homepage shelf in the page (author request, 13 December 2026): it shares /reading's eye level, light and contact
+   shadows (the :is() rules above) but stands on the paper of the page rather than a plaster wall, so its shading is
+   lighter and has no edges: the wall's shade behind the objects (darker where the plank meets the wall) fades out to
+   either side instead of stopping in a rectangle, the objects' and bookend's shadows on the wall are a little fainter
+   and softer, and the plank's shadow on the wall below is shorter and lighter. */
+.drawn-shelf-home .drawn-shelf-books { background-image: radial-gradient(ellipse 60% 100% at 50% 100%, #272b2810, #272b2808 55%, #272b2800); }
+.drawn-shelf-home .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 18px -4px #272b284d; }
+.drawn-shelf-home .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 15px -5px #272b283d; }
+.drawn-shelf-home .drawn-shelf-plank { box-shadow: 0 9px 14px -10px #272b2866, 0 2px 3px -2px #272b282e; }
+/* The wall shade the plank paints above its top face (on /reading a flat band that runs off the window's edges) fades
+   out to either side here, matching the shade behind the objects where the two meet, and so does the darkening just
+   above the plank's back edge. */
+.drawn-shelf-home .drawn-shelf-plank { background: linear-gradient(90deg, #272b2800 -10%, #272b2808 17%, #272b2810 50%, #272b2808 83%, #272b2800 110%) 0 0 / 100% var(--top-max) no-repeat,
+  linear-gradient(180deg, #272b2800 var(--top-max), #fbf8f1 var(--top-max) calc(var(--top-max) + 1px), #e0d7c6 calc(var(--top-max) + 1px), #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px)); }
+.drawn-shelf-home .drawn-shelf-plank::before { background: linear-gradient(180deg, #272b2800, #272b280e); mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); }
+/* The plaque at the head of each shelf on /reading (Books in drawn-shelf.tsx), as a library labels its shelves (author
+   requests, 13 and 14 December 2026): a thin satin-brass sign screwed to the wall beside the books, centred on their
+   height (the li stretches to the row's tallest object and centres the sign in it), with the field's name engraved in
+   serif capitals. The brass is brushed and lit from the front left, toned brown rather than gold, its bevels bright top
+   and left and shaded bottom and right; the letters are cut in, dark bronze with their lower edges catching the light.
+   The plate is barely a millimetre thick: its edge shows as a sliver along the top when the shelf is below eye level
+   (--top-s) and along the bottom when above it (--under-s), and it sits so close to the wall that its shadow is tight,
+   leaning away from the pointer light (--sx, --sy) like the books' shadows. It casts none of the objects' shadows. */
+.drawn-shelf-books > li.drawn-shelf-plaque-slot { align-self: stretch; align-items: center; margin-right: 18px; pointer-events: none; }
+.drawn-shelf-books > li.drawn-shelf-plaque-slot::before, .drawn-shelf-books > li.drawn-shelf-plaque-slot::after { content: none; }
+.drawn-shelf-plaque { display: flex; align-items: center; justify-content: center; width: 124px; min-height: 40px; padding: 6px 18px; border-radius: 1.5px;
+  background:
+    radial-gradient(circle at 7px 50%, #f4e9cc 0 .6px, #a48c5c 1.3px, #5e4a2a 2.1px, #5e4a2a00 2.5px),
+    radial-gradient(circle at calc(100% - 7px) 50%, #f4e9cc 0 .6px, #a48c5c 1.3px, #5e4a2a 2.1px, #5e4a2a00 2.5px),
+    repeating-linear-gradient(180deg, #ffffff12 0 1px, #00000010 1px 2px, #0000 2px 3px),
+    linear-gradient(135deg, #e2d3ae, #c9b388 30%, #b39d71 58%, #a08a60 84%, #ab966b);
+  box-shadow: inset 1px 1px 0 #fbf3dcb3, inset -1px -1px 0 #5c4a2c80,
+    0 calc(-1.5px * var(--top-s, .5)) 0 #8b7651, 0 calc(1.5px * var(--under-s, 0)) 0 #6e5c3e,
+    calc(1.5px * var(--sx, 1)) calc(2px + 2px * var(--sy, 0)) 2px #272b2840, calc(3px * var(--sx, 1)) calc(5px + 3px * var(--sy, 0)) 7px -2px #272b2833; }
+.drawn-shelf-plaque > span { font-family: var(--font-serif); font-size: 8.5px; font-weight: 700; line-height: 1.35; letter-spacing: .14em; text-transform: uppercase; text-align: center; text-wrap: balance;
+  color: #46381f; text-shadow: 0 .6px 0 #f6ecd0a6, 0 -.4px 0 #2e241466; }
 @media (max-width: 900px) { .drawn-shelf-index { --bleed: 24px; } }
 @media (prefers-reduced-motion: reduce) { .drawn-shelf-arrow > span { transition: none; } }

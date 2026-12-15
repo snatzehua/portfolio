@@ -1,0 +1,50 @@
+/* The homepage Lifestyle window (home-window.tsx): a long, low basement window in a white-painted timber frame, lit
+   from the front left like the rest of the page. The outer frame sits proud of the wall and casts a soft shadow down
+   and to the right, over a sill whose top catches the light. Inside it the opening is set back: its reveals show
+   between the frame and the sash (top and left in shade), and the view lies beyond them. The sash sits in the opening, its rails catching the light top
+   and left, with one latch at the middle of its top rail and a faint reflection across its glass. It is a hopper,
+   hinged along its bottom rail: on hover and keyboard focus it tips in towards the room (rotateX in the opening's
+   perspective), opening a gap along the top where the view shows unglazed; at rest with reduced motion. The view is a
+   little taller than the opening so it can move behind it (the script's drift) without showing an edge. */
+.window { --rail-top: 18px; --rail: 12px; --reveal: 6px;
+  display: block; position: relative; margin-bottom: 12px; padding: 14px; border-radius: 3px; color: inherit; text-decoration: none;
+  background: linear-gradient(180deg, #fdfdfb, #f2f1ec);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #d9d7cf, 0 0 0 1px #272b2814, 1px 2px 2px #272b2814, 8px 14px 24px -12px #272b2852; }
+.window-opening { position: relative; display: block; padding: calc(var(--rail-top) + var(--reveal)) calc(var(--rail) + var(--reveal)) calc(var(--rail) + var(--reveal)); perspective: 2400px; perspective-origin: 50% 0;
+  border-radius: 2px; box-shadow: 0 0 0 1px #272b2826; }
+/* Sizes the opening: the glass keeps its long, low shape inside the rails. */
+.window-opening::before { content: ""; display: block; aspect-ratio: 9 / 2; }
+.window-outside { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; background: #c9d2c4; }
+.window-view { position: absolute; inset: -6px 0; will-change: transform; }
+.window-view img { object-fit: cover; object-position: 50% 62%; }
+/* The reveals: the opening's four faces, mitred at the corners, between the frame and the sash set back in it; the
+   top and left in shade, the right and the sill-side bottom catching the light; their shade falls on the view where
+   the sash opens away from them. */
+.window-reveal { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 2px;
+  border: var(--reveal) solid; border-color: #cfcec6 #f3f2ed #fbfbf8 #dcdbd3;
+  box-shadow: inset 0 9px 7px -5px #101b1470, inset 6px 0 6px -4px #101b1452; }
+.window-sash { position: absolute; inset: var(--reveal); z-index: 2; border-radius: 2px;
+  border: solid #f7f6f2; border-width: var(--rail-top) var(--rail) var(--rail);
+  box-shadow: 0 0 0 1px #272b2812, inset 1px 1px 0 #fff, inset -1px -1px 0 #dcdad2, 2px 3px 4px -2px #272b2826;
+  transform-origin: 50% 100%; transition: transform var(--motion-slow) var(--motion-ease), box-shadow var(--motion-slow) var(--motion-ease); }
+/* The glass: the sash's shade on the view along its top and left edges, and a faint diagonal reflection. */
+.window-pane { position: absolute; inset: 0; pointer-events: none; box-shadow: 0 0 0 1px #272b281f, inset 3px 4px 6px -2px #101b1452, inset 0 0 0 1px #ffffff26;
+  background: linear-gradient(118deg, #fff0 32%, #ffffff24 41%, #ffffff0a 47%, #fff0 52%, #fff0 70%, #ffffff14 76%, #fff0 82%);
+  transition: background-color var(--motion-slow) var(--motion-ease); }
+.window-latch { position: absolute; z-index: 1; top: calc(var(--rail-top) * -1); left: calc(50% - 24px); width: 48px; height: 20px; pointer-events: none; }
+/* The sill under the frame: its top face lit, its front edge a shade darker, a soft shadow on the wall below. */
+.window-sill { position: absolute; left: -10px; right: -10px; bottom: -12px; height: 12px; border-radius: 1px 1px 2px 2px; pointer-events: none;
+  background: linear-gradient(180deg, #fff 0 5px, #e9e8e2 5px, #dfded7);
+  box-shadow: 0 0 0 1px #272b2812, 3px 6px 10px -5px #272b2847; }
+.window:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.home-window-caption { margin: 22px 0 0; color: var(--muted); font-size: 13px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .window:hover .window-sash, .window:focus-visible .window-sash { transform: rotateX(-10deg);
+    box-shadow: 0 0 0 1px #272b2812, inset 1px 1px 0 #fff, inset -1px -1px 0 #dcdad2, 2px 10px 14px -6px #101b1452; }
+  .window:hover .window-pane, .window:focus-visible .window-pane { background-color: #ffffff06; }
+}
+@media (max-width: 600px) {
+  .window { --rail-top: 15px; --rail: 8px; --reveal: 4px; padding: 9px; }
+  .window-opening::before { aspect-ratio: 5 / 2; }
+  .window-view { inset: -5px 0; }
+}

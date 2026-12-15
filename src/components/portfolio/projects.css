@@ -1,17 +1,4 @@
-/* Project cards (homepage and /projects), their grids, and the /projects filters and collections. */
-.project-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; min-width: 0; }
-.project-cover { position: relative; aspect-ratio: 8 / 3; border-radius: var(--radius-media); overflow: hidden; background: #e7e7df; }
-.project-cover-image { object-fit: cover; transition: transform var(--motion-base) var(--motion-ease); }
-.project-card:is(:hover, :focus-visible) .project-cover-image { transform: scale(1.025); }
-.project-card:is(:hover, :focus-visible) :is(h2, h3) { color: var(--accent); }
-.project-card-content { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding-top: 18px; }
-.project-card :is(h2, h3) { font-size: 21px; font-weight: 650; line-height: 1.3; letter-spacing: -.035em; margin-bottom: 10px; transition: color var(--motion-fast) var(--motion-ease); }
-.project-card-content > p { font-size: 14px; line-height: 1.75; color: var(--muted); }
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 28px; }
-.card-meta.meta-line { margin-bottom: 10px; }
-.project-card-content .project-role { margin-top: 14px; font-size: 13px; }
-
-/* Curated project collections retain the open card layout. */
+/* The /projects filters and collections. The projects themselves hang as framed prints (project-print.css). */
 .project-filters { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: -8px 0 36px; border-bottom: 1px solid var(--line); }
 /* Filters are .tab buttons whose lines sit on the row's rule. */
 .project-filters button { --tab-line: -1px; min-height: 44px; padding: 8px 0 13px; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
@@ -19,13 +6,7 @@
 .project-collection + .project-collection { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .project-collection-title { font-size: 26px; font-weight: 600; line-height: 1.3; letter-spacing: -.035em; margin-bottom: 28px; }
 
-@media (max-width: 900px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 600px) {
-  .project-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .project-card-content { padding-top: 14px; }
-  .project-card :is(h2, h3) { font-size: 22px; }
   .project-filters { column-gap: 20px; margin-bottom: 28px; }
   .project-collection-title { font-size: 23px; }
   .project-collection + .project-collection { margin-top: 40px; padding-top: 28px; }

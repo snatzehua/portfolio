@@ -1,0 +1,25 @@
+/* The homepage bulletin board (home-about.tsx): a brown wooden frame, mitred at the corners (border colours lighter on
+   the top and left faces, which catch the front-left light), round a white board, standing a little off the wall with
+   its shadow down and to the right. Each line is pinned to the board: a round pin head with a highlight on its upper
+   left and its own small shadow. */
+.home-about { padding: 28px 0 40px; }
+.about-board { position: relative; padding: 26px 34px 28px; border: 13px solid; border-color: #9a6b4f #6f4a35 #5e3e2c #87604a; border-radius: 3px;
+  background: linear-gradient(160deg, #fff, #f8f7f3); color: var(--text-body);
+  box-shadow: inset 1px 1px 0 #00000014, inset 0 0 0 1px #3a281c26, inset 2px 3px 6px #3a281c1f, 0 0 0 1px #3a281c40, 2px 3px 3px #272b2826, 10px 16px 26px -14px #272b2866; }
+/* The wood's grain: fine, faint lines running along the long rails. */
+.about-board::before { content: ""; position: absolute; inset: -13px; z-index: 0; border-radius: 3px; pointer-events: none;
+  padding: 13px; mask: linear-gradient(#000 0 0) exclude, linear-gradient(#000 0 0) content-box;
+  background: repeating-linear-gradient(0deg, #ffffff0b 0 1px, #0000 1px 4px, #0000000d 4px 5px, #0000 5px 9px, #ffffff08 9px 10px, #0000 10px 13px); }
+.about-heading { margin: 0 0 16px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.about-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.about-list li { position: relative; max-width: 70ch; padding-left: 26px; font-size: 15px; line-height: 1.6; }
+.about-list a { color: var(--accent); text-underline-offset: 3px; }
+.about-pin { position: absolute; left: 0; top: .42em; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff9 0 1.5px, #0000 2.5px), radial-gradient(circle at 40% 38%, #3d7a61, var(--accent) 60%, #173528);
+  box-shadow: 1.5px 2px 1.5px #272b2840; }
+.about-gap { margin: 0; padding: 14px 16px; border: 1px dashed var(--line); color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) {
+  .home-about { padding: 20px 0 30px; }
+  .about-board { padding: 20px 20px 22px; border-width: 10px; }
+  .about-board::before { inset: -10px; padding: 10px; }
+}

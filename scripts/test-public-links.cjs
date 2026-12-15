@@ -87,7 +87,7 @@ async function main() {
     assert.equal(projectUrlSlug({ title, slug: "internal-id" }), expected);
   }
   for (const [directory, view, selector, entries, page] of [
-    ["projects", require("../src/components/tab-viewer/projects-panel").default, "a.project-card", projects, projectPage],
+    ["projects", require("../src/components/tab-viewer/projects-panel").default, "a.print-link", projects, projectPage],
     ["writing", require("../src/components/tab-viewer/writing-panel").default, "a.writing-card", writingEntries, writingPage],
   ]) {
     const titles = checkCards(render(React.createElement(view)), selector, directory, entries);
@@ -96,7 +96,7 @@ async function main() {
   }
 
   const home = render(React.createElement(require("../src/components/portfolio/home-overview").default));
-  const featured = checkCards(home, "a.home-projects-print", "projects", projects);
+  const featured = checkCards(home, "a.print-link", "projects", projects);
   assert.deepEqual(featured.sort(), projects.filter(entry => selectedProjectSlugs.includes(entry.slug)).map(entry => entry.title).sort());
   checkCards(home, "a.writing-preview", "writing", writingEntries);
 

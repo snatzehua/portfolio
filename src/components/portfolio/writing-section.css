@@ -1,7 +1,15 @@
 /* Homepage Writing section: the pinned essay as a taped paper note beside the drawn Bookshelf. */
 .home-writing-section { border-top: 1px solid var(--line); padding: 38px 0 18px; margin-bottom: 8px; }
 .home-writing-section .home-section-heading { flex-wrap: wrap; margin-bottom: 20px; }
-.writing-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 26px; padding: 6px; }
+.writing-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding: 6px; }
+/* The note's column runs the shelf's height, so "All writing" at its foot lines up with "All reading". The note is
+   centred on the shelf itself: the stage spans from the top of the tallest object (the hardbacks; 46px of headroom is
+   left above them for the eye level and the tip on hover) to the plank's lower edge, the homepage shelf's fixed
+   geometry (drawn-shelf.css). The note may be a little taller than the stage; it then overhangs both ends equally. */
+.writing-section-main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.writing-section-stage { display: flex; flex-direction: column; justify-content: center; align-self: stretch; height: 231px; margin-top: 46px; }
+.writing-section-stage > .writing-section-pin { flex: none; }
+.writing-section-more { margin-top: auto; }
 .writing-idea-meta.meta-line { margin-bottom: 8px; }
 .writing-idea-meta > :first-child { color: var(--accent); }
 .writing-preview { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; color: inherit; text-decoration: none; }
@@ -14,13 +22,15 @@
 @media (max-width: 600px) {
   .home-writing-section { padding-top: 30px; }
   .writing-section-grid { grid-template-columns: minmax(0, 1fr); }
+  .writing-section-stage { height: auto; margin-top: 0; }
+  .writing-section-more { margin-top: 18px; }
   .writing-section-side { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .writing-section-feature.taped-note { transform: none; }
 }
 
 /* Homepage Bookshelf preview beside the pinned essay, with "All reading" under its caption leading to /reading. */
 .home-bookshelf .bookshelf-empty { padding-top: 8px; }
-.home-bookshelf-more { margin-top: 2px; }
+.home-bookshelf-more { display: flex; width: fit-content; margin-top: 2px; } /* block-level, so no line box adds height under it */
 
 /* The pinned note: a paper note taped to the wall, its lower right corner slightly curled off it. Hover and keyboard
    focus lift its bottom off the wall while the tape holds the top: a turn about the top edge (the individual rotate
@@ -57,8 +67,8 @@
   .home-writing-section .writing-section-shadow { transform: none; }
 }
 
-/* The shelf: the wear and contact shadows of /reading's shelves, and a muted pointer light (home-shelf-light.tsx) that
-   swings their shadows. /reading's light also moves a faint sheen across the spines; here that repainted every spine
+/* The shelf: the wear of /reading's shelves, and a muted pointer light (home-shelf-light.tsx) that swings their
+   shadows. /reading's light also moves a faint sheen across the spines; here that repainted every spine
    each frame (or, as its own layer per spine, cost more to set up), so it is left out to keep the homepage at 60fps.
    Wear (still): each spine's head and tail a little rubbed and its corners lighter, the same on every object, drawn
    on .shelf-item::before (free on every object; /reading draws it on a .shelf-item-sheen span that the homepage
@@ -68,14 +78,8 @@
   background: linear-gradient(180deg, #ffffff24 0 1px, #ffffff10 1px 3px, #fff0 6px calc(100% - 6px), #ffffff0e calc(100% - 3px), #ffffff1c calc(100% - 1px)),
     radial-gradient(circle at 0 0, #ffffff1f, #fff0 5px), radial-gradient(circle at 100% 0, #ffffff14, #fff0 5px),
     radial-gradient(circle at 0 100%, #ffffff1a, #fff0 5px), radial-gradient(circle at 100% 100%, #ffffff10, #fff0 5px); }
-/* A soft contact shadow where each object meets the plank (the bookend casts its own). */
-.home-writing-section .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; bottom: -3px; height: 6px; border-radius: 50%;
-  background: radial-gradient(closest-side, #272b2852, #272b2800); pointer-events: none; }
-/* The light: each object's wall shadow swings away from the pointer and drops when it is above; the shadow across the
-   plank leans the same way. At rest (--sx 1, --sy 0) these are drawn-shelf.css's values. The plank shadow moves with
-   the light, so its 1.5px blur (drawn-shelf.css) gives way to a feathered mask of about the same softness: no filter
-   on a moving element. */
-.home-writing-section .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 16px -3px #272b2866; }
-.home-writing-section .drawn-shelf-books > li::after { transform: skewX(calc(-42deg * var(--sx, 1))); filter: none;
+/* The light, the contact shadows and the eye level are drawn-shelf.css's, shared with /reading (the homepage shelf's
+   own softer shadows are there too). The plank shadow moves with the light, so its 1.5px blur gives way here to a
+   feathered mask of about the same softness: no filter on a moving element. */
+.home-writing-section .drawn-shelf-books > li::after { filter: none;
   mask-image: linear-gradient(90deg, #0000, #000 3px calc(100% - 3px), #0000), linear-gradient(0deg, #000 calc(100% - 4px), #0000); mask-composite: intersect; }
-.home-writing-section .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 14px -4px #272b2852; }
