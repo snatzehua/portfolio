@@ -148,6 +148,8 @@
 }
 .view, .glass { position: absolute; inset: 0; clip-path: polygon(0 100%, 0 45.65%, 50% 0, 100% 45.65%, 100% 100%); }
 .view { background: #05070b; }
+/* The clip hides a focused photo's own ring, so the window draws it, above the frame's timber (z 5). */
+.window:has(> .view > a:focus-visible)::after { content: ""; position: absolute; inset: -6px; z-index: 6; border: 2px solid currentColor; pointer-events: none; }
 /* Each view is 16% wider than the window so it can pan; the original photos are never drawn wider than their pixels. */
 .view > a { position: absolute; top: 0; bottom: 0; left: -8%; right: -8%; translate: calc((.5 - var(--x)) * 12%) 0; }
 .view > a > span { position: absolute; inset: 0; height: 100%; }
@@ -195,7 +197,9 @@
 
 @media (max-width: 700px) {
   .norwayLabel { top: 8svh; }
-  .stage { --W: 88vw; --wt: 19svh; }
+  /* As wide as the screen allows, but short enough on wider phones and small tablets (600–700px) that the window's foot
+     (19svh + .92W) stays clear of the camera's top (61svh) with a small gap. */
+  .stage { --W: min(88vw, 43svh); --wt: 19svh; }
   /* The window stands high in the wall here, far above the floor: no pool of light reaches the bottom of the screen. */
   .spill::before { content: none; }
   /* Full width less the margins, below the title. */

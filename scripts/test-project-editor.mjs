@@ -14,7 +14,7 @@ async function loadLocalTypeScript(filename) {
  new Function('require','module','exports',compiled)(specifier => dependencies.has(specifier) ? dependencies.get(specifier) : require(specifier),module,module.exports);
  return module.exports;
 }
-const {createProjectEditor,authorizeEditorRequest,readEditorPayload,readEditorImage,validateProjectUpdate} = await loadLocalTypeScript(path.resolve('src/lib/project-editor.ts'));
+const {createProjectEditor,createWritingEditor,authorizeEditorRequest,readEditorPayload,readEditorImage,validateProjectUpdate,validateWritingUpdate} = await loadLocalTypeScript(path.resolve('src/lib/project-editor.ts'));
 const root = await fs.mkdtemp(path.join(os.tmpdir(),'portfolio-project-editor-'));
 const directory = path.join(root,'src/content/projects');
 await fs.mkdir(directory,{recursive:true});
@@ -121,8 +121,47 @@ try {
  await editor.save(original.slug, { project: withoutImage, revision: imageSave.revision });
  assert.deepEqual((await editor.read(original.slug)).project.sections, withoutImage.sections);checks++;
  assert.ok((await fs.stat(assetFile)).isFile());checks++;
+ // Writing: same canonical format under its own type and variable, its own locked fields and upload folder.
+ const writingDirectory = path.join(root,'src/content/writing');
+ await fs.mkdir(writingDirectory,{recursive:true});
+ const article = {slug:'example-article',title:'Original article',publishedAt:'2026-11-20',period:'NOV 2026',summary:'Original description',pinned:true,banner:'/images/banner.webp',bannerAlt:'Banner',body:'Opening paragraph.',sections:[{id:'essay',title:'Essay',hideTitle:true,blocks:[{type:'text',content:'Essay text.'},{type:'latex',content:'\\frac{a}{b}',caption:'A fraction'}]}],tags:['Reflections']};
+ const wrapEntry = entry=>'import type { WritingEntry } from "../types";\n\nconst entry: WritingEntry = '+JSON.stringify(entry,null,2)+';\n\nexport default entry;\n';
+ await fs.writeFile(path.join(writingDirectory,'example-article.ts'),wrapEntry(article));
+ await fs.writeFile(path.join(writingDirectory,'index.ts'),'This index must never be parsed as an article.');
+ const writing=createWritingEditor(root,'development');
+ assert.deepEqual(await writing.list(),[{slug:'example-article',title:'Original article'}]);checks++;
+ const opened=await writing.read('example-article');assert.deepEqual(opened.entry,article);assert.match(opened.revision,/^[a-f0-9]{64}$/);checks++;
+ await asyncRejects(()=>writing.read('example-project'),404);
+ for (const [field,value] of [['slug','renamed'],['publishedAt','2026-12-01'],['period','DEC 2026'],['pinned',false],['banner','/images/other.webp'],['bannerAlt','Other']]) {
+  bad=structuredClone(article);bad[field]=value;rejects(()=>validateWritingUpdate(bad,article),400);
+ }
+ bad=structuredClone(article);delete bad.pinned;rejects(()=>validateWritingUpdate(bad,article),400);
+ bad=structuredClone(article);bad.subtitle=' ';rejects(()=>validateWritingUpdate(bad,article),400);
+ bad=structuredClone(article);bad.body='';rejects(()=>validateWritingUpdate(bad,article),400);
+ bad=structuredClone(article);bad.role='Not an article field';rejects(()=>validateWritingUpdate(bad,article),400);
+ await asyncRejects(()=>writing.save('example-article',{project:article,revision:opened.revision}),400);
+ const essay=structuredClone(article);essay.title='Edited article';essay.subtitle='A subtitle';essay.body='Edited opening.';essay.tags=['Essays'];essay.sections[0].blocks[0].content='Edited essay with $math$ and a [link](https://example.com).';
+ const essaySaved=await writing.save('example-article',{entry:essay,revision:opened.revision});
+ assert.deepEqual(essaySaved.entry,essay);assert.deepEqual((await writing.read('example-article')).entry,essay);checks++;
+ const writtenSource=await fs.readFile(path.join(writingDirectory,'example-article.ts'),'utf8');
+ assert.equal(writtenSource,wrapEntry(essay));checks++;
+ assert.ok((await fs.readdir(path.join(root,'.local-content-backups'))).some(name=>name.startsWith('writing-example-article-')&&name.endsWith('.ts.bak')));checks++;
+ await asyncRejects(()=>writing.save('example-article',{entry:essay,revision:opened.revision}),409);
+ const articleImage=await writing.uploadImage('example-article',raster);
+ assert.match(articleImage.src,/^\/images\/writing\/uploads\/example-article\/[a-f0-9]{64}\.webp$/);checks++;
+ const illustrated=structuredClone(essaySaved.entry);delete illustrated.subtitle;illustrated.sections[0].blocks.push({...articleImage,alt:'Uploaded figure'});
+ const illustratedSaved=await writing.save('example-article',{entry:illustrated,revision:essaySaved.revision});
+ assert.equal('subtitle' in illustratedSaved.entry,false);assert.deepEqual((await writing.read('example-article')).entry.sections,illustrated.sections);checks++;
+ const crossUpload=structuredClone(illustratedSaved.entry);crossUpload.sections[0].blocks.push({...uploaded});
+ await asyncRejects(()=>writing.save('example-article',{entry:crossUpload,revision:illustratedSaved.revision}),400);
+ // A project file is not an article and vice versa; a broken article never breaks the project list.
+ await fs.writeFile(path.join(writingDirectory,'wrong-kind.ts'),wrap({...original,slug:'wrong-kind'}));
+ await asyncRejects(()=>writing.list(),500);
+ assert.equal((await editor.list()).length,2);checks++;
+ await fs.rm(path.join(writingDirectory,'wrong-kind.ts'));
  // Nonmatching source code is never executed to obtain content.
  await fs.writeFile(path.join(directory,'unsafe-source.ts'),'throw new Error("must not execute")');
  await asyncRejects(()=>editor.list(),500);
- console.log(`Project editor backend: ${checks} checks passed (authorization, validation, assets, backups, stale/concurrent saves and safe parsing).`);
+ assert.equal((await writing.list()).length,1);checks++;
+ console.log(`Content editor backend: ${checks} checks passed (projects and writing: authorization, validation, assets, backups, stale/concurrent saves and safe parsing).`);
 } finally {await fs.rm(root,{recursive:true,force:true});}

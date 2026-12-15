@@ -1,5 +1,5 @@
 /*
- * Bookshelf: papers, articles, talks and other links the author has read, shown on /writing#bookshelf (grouped by
+ * Bookshelf: papers, articles, talks and other links the author has read, shown on /reading (grouped by
  * category) and drawn on the homepage. Only add things you have finished; there is no reading status.
  *
  * How to add an entry: append an object to `entries` below, in any order (the shelf sorts newest first by `addedAt`).
@@ -10,6 +10,9 @@
  *     type: "paper",               // one of bookshelfTypes in ./types.ts; sets the object drawn on the homepage
  *     category: "ai-ml",           // one of bookshelfCategories: ai-ml, data-finance, software, society
  *     addedAt: "YYYY-MM-DD",       // the day you added it
+ *     highlight: true,             // optional: one of your highlights, drawn on the homepage shelf (at most 12)
+ *     spine: "Short title",        // optional: what the drawn spine says (at most 60 characters); without it, the
+ *                                  // title up to its first colon, or the whole title
  *   },
  * Then run `npm run check:content`. Category groups appear automatically for categories with entries.
  */
@@ -43,9 +46,15 @@ const entries: BookshelfEntry[] = [
   { title: "Evaluating Open-Weight E-Commerce Agents with Environment-Grounded Verification", url: "https://arxiv.org/abs/2609.16093", source: "Nimit Shah and Haitz Sáez de Ocáriz Borde, arXiv", type: "paper", category: "ai-ml", addedAt: "2026-12-08" },
   { title: "Careless Whisper: Exploiting Silent Delivery Receipts to Monitor Users on Mobile Instant Messengers", url: "https://arxiv.org/abs/2411.11194", source: "Gabriel K. Gegenhuber et al., arXiv", type: "paper", category: "software", addedAt: "2026-12-08" },
   { title: "Device Activity Tracker", url: "https://github.com/gommzystudio/device-activity-tracker", source: "gommzystudio on GitHub", type: "tool", category: "software", addedAt: "2026-12-08" },
+  { title: "Casual Exo2Ego: From Third-Person Recordings to First-Person Videos", url: "https://huggingface.co/papers/2612.16424", source: "Meng-Li Shih et al., Hugging Face Papers", type: "paper", category: "ai-ml", addedAt: "2026-12-13" },
+  { title: "tiny-gpu: a minimal GPU design in Verilog to learn how GPUs work from the ground up", url: "https://github.com/adam-maj/tiny-gpu", source: "adam-maj on GitHub", type: "tool", category: "software", addedAt: "2026-12-13" },
+  { title: "What It Actually Takes to Build on the Second Frontier of Intelligence", url: "https://www.langchain.com/blog/second-frontier-of-intelligence", source: "LangChain Blog", type: "article", category: "ai-ml", addedAt: "2026-12-13" },
 ];
 
 export const bookshelfEntries: BookshelfEntry[] = [...entries].sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+
+/** The author's highlights, newest first: the homepage shelf. Empty until some entries are marked `highlight: true`. */
+export const bookshelfHighlights: BookshelfEntry[] = bookshelfEntries.filter(entry => entry.highlight);
 
 /** Categories that have at least one entry, in the fixed `bookshelfCategories` order. */
 export function bookshelfCategoriesIn(list: BookshelfEntry[]): BookshelfCategory[] {

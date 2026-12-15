@@ -146,5 +146,6 @@
   .shelter, .waymarker, .mapSpot, .pack { display: none; }
   .phoneSpot { right: auto; left: 50%; top: auto; bottom: 4svh; height: 42svh; translate: -50% 0; rotate: none; }
   /* No bench on phones: the credential is simply in place. */
-  .credential { --w: 45vw; --keep: initial; --sc: 50vw; --sf: 50vw; --grow: 0; --step: 1; top: 18svh; translate: none; rotate: none; scale: none; }
+  /* A page is 45vw wide, but no taller than leaves a gap above the phone (credential 18svh + 1.48w; phone top 54svh). */
+  .credential { --w: min(45vw, 23svh); --keep: initial; --sc: 50vw; --sf: 50vw; --grow: 0; --step: 1; top: 18svh; translate: none; rotate: none; scale: none; }
 }

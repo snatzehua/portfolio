@@ -1,0 +1,31 @@
+/* The homepage bulletin board (home-about.tsx): a slim light-oak frame, mitred at the corners (border colours lighter
+   on the top and left faces, which catch the front-left light), round a board of warm white paper with a faint grain
+   (a fine noise tile) and a soft fall-off of the light from its upper left, set in a cream mat with a fine bevelled
+   inner edge as the prints' frames are (chosen from faces A–C, 15 December 2026), hung close to the wall with the
+   same short shadow as the framed prints below it. The heading sits above the lines, which run as one list of plain bullet points across the board's full width; the board is capped
+   at 900px and centred. */
+.home-about { padding: 32px 0 44px; }
+.about-board { --about-frame: 7px; position: relative; max-width: 900px; margin-inline: auto;
+  --about-mat: 13px; padding: calc(var(--about-mat) + 28px) calc(var(--about-mat) + 38px) calc(var(--about-mat) + 30px); border: var(--about-frame) solid; border-color: #b8957a #94735a #846650 #a98a70; border-radius: 2px;
+  background: radial-gradient(120% 140% at 0 0, #fffffd, #fffffd00 65%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(165deg, #fefdfa, #f9f7f1);
+  color: var(--text-body);
+  box-shadow: inset 0 0 0 var(--about-mat) #f4efe5, inset 0 0 0 calc(var(--about-mat) + 1px) #d6cdbd, inset 1px 1px 0 var(--about-mat) #fff, 0 0 0 1px #5a403033, 0 3px 3px -2px #272b2840, 4px 7px 6px -3px #272b2833; }
+/* The wood's grain: fine, faint lines running along the rails. */
+.about-board::before { content: ""; position: absolute; inset: calc(var(--about-frame) * -1); z-index: 0; border-radius: 2px; pointer-events: none;
+  padding: var(--about-frame); mask: linear-gradient(#000 0 0) exclude, linear-gradient(#000 0 0) content-box;
+  background: repeating-linear-gradient(0deg, #ffffff0d 0 1px, #0000 1px 3px, #0000000a 3px 4px, #0000 4px 7px); }
+/* The mat's bevel: a soft shade where the paper sinks below the mat's upper and left edges. */
+.about-board::after { content: ""; position: absolute; inset: calc(var(--about-mat) + 1px); pointer-events: none; box-shadow: inset 2px 2px 3px -1px #5a40302e; }
+/* Set in a display serif (Instrument Serif, loaded in layout.tsx); the lines use the body serif. */
+.about-heading { margin: 0 0 14px; color: var(--ink); font-family: var(--font-instrument-serif), var(--font-serif); font-size: 32px; font-weight: 400; line-height: 1.05; letter-spacing: -.005em; }
+.about-list { display: grid; gap: 8px; margin: 0; padding-left: 1.1em; list-style: disc; }
+.about-list li { padding-left: 4px; font-family: var(--font-serif); font-size: 17px; line-height: 1.6; }
+.about-list li::marker { color: var(--muted); }
+.about-list a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color var(--motion-fast) var(--motion-ease); }
+.about-list a:hover, .about-list a:focus-visible { text-decoration-color: currentColor; }
+.about-gap { margin: 0; padding: 14px 16px; border: 1px dashed var(--line); color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) {
+  .home-about { padding: 22px 0 32px; }
+  .about-board { --about-frame: 6px; --about-mat: 9px; padding: calc(var(--about-mat) + 20px) calc(var(--about-mat) + 18px) calc(var(--about-mat) + 22px); }
+  .about-heading { font-size: 28px; }
+}

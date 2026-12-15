@@ -13,7 +13,7 @@
     "notebook": "Palatino,Georgia,serif"
   },
   "recipeSha256": {
-    "scripts/generate-project-covers.mjs": "b2788b62fdb7d2fc974fa24da082a8b0626f2951894e7879e2651a1e77e5d87d",
+    "scripts/generate-project-covers.mjs": "6a02a8eade328192051d898d657701b00a5971a68a5ecd21e03abde57dc56453",
     "scripts/lib/banner-layout.mjs": "5c8ecbc60a06bc12e6f4f038fa1b96653a01b66e38fa8715a81ed66eb6b2a83d"
   },
   "sourceSnapshotSha256": "f369c6a0df32f654a679fd08543fd123687227961606a2fa2ea688439edea2fd",
@@ -203,6 +203,28 @@
       "alt": "The Hack4Good marketplace’s own shopping-cart icon above the words “Hack4Good, Voucher marketplace” on deep teal, with two gold vouchers fanned off the right edge and a third, turned stub-right, bleeding off the bottom-left corner.",
       "basis": "Hack4Good2025 frontend public/shopping_cart_icon.png (banner-sources/shopping-cart.png) and the voucher/minimart routes. Reinstates the first-generation composition with Futura type and redrawn vouchers, restacked on 1 December 2026 so the cart, wordmark and voucher stubs fall inside the 1.6:1 card crop (x 360–1240); the third voucher only fills the full-width frame. The vouchers and barcode are a conceptual graphic (seed 4), not a screenshot or real voucher. No balances, users or usage implied.",
       "artDirection": "Reinstated identity: the original cart icon stacked above the Futura wordmark on teal, two fanned vouchers bleeding right and a third bleeding bottom left; card-safe inside x 360–1240."
+    },
+    {
+      "slug": "protocol-emulator-asic",
+      "src": "/images/projects/banners/protocol-emulator-asic.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 41708,
+      "sha256": "db06d91064c58afcfd33daae2203d2c682959e0b2cb21ddfffe52b7b87205e35",
+      "alt": "An illustrative chip plan on charcoal: a rectangle divided into eight by four tiles, with eight pins on its left, eight on its right, eight along the bottom and two on top, and square-wave signals in clay running from the pins out to the edges.",
+      "basis": "Illustrative (seed 7); no RTL or layout exists yet. The 8×4 tile area and pin set (8 inputs, 8 outputs, 8 bidirectional, clock and reset) follow the Jane Street protocol emulator ASIC competition rules for the Tiny Tapeout IHP 130nm shuttle; tile proportions, the dashed blocks and the waveforms are drawn, not measured or simulated.",
+      "artDirection": "Die plan (illustrative): an 8×4 tile macro drawn in fine off-white lines on charcoal, its 24 digital pins on three sides and clock and reset on top, with square-wave traces in clay running out to both edges."
+    },
+    {
+      "slug": "optiver-quantfocus-2027",
+      "src": "/images/projects/banners/optiver-quantfocus-2027.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 31302,
+      "sha256": "7770e502691704694667ce66479b66fa5ef6ac5e378e569d7d787a7c77234935",
+      "alt": "An illustrative stream of tick data on sand: a stepped ask line in clay above a stepped bid line in green, the spread between them lightly shaded, over a row of fine clock-tick marks along the bottom.",
+      "basis": "Illustrative and generated (seed 19): a random walk drawn as a two-sided quote over 400 clock ticks. Not assessment test data; no symbols, prices from the brief, results or strategy are shown, and none of the assessment materials are reproduced.",
+      "artDirection": "Tick data (illustrative): a generated two-sided quote as stepped bid (green) and ask (clay) lines with the spread shaded between them, clock ticks along the foot, on sand."
     }
   ]
 }

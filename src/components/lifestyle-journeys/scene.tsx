@@ -1,29 +1,13 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { media } from "@/content/media";
-import type { Chapter } from "./journey-scroller";
+import { allChapters, chapterPosition } from "./chapters";
 import s from "./journeys.module.css";
 
-/* Shared parts for the Lifestyle chapters: the chapter list, scene frame props, chapter label and viewer photo. */
+/* Shared parts for the Lifestyle chapters: scene frame props, chapter label and viewer photo (the chapter list is chapters.ts). */
 
 export type Shot = { src: string; alt: string };
 export type Clip = { src: string; poster: string; width: number; height: number; alt: string };
-
-/* Every chapter, by the index its scene passes to scene() and Label. */
-const allChapters: Chapter[] = [
-  { id: "norway", name: "Norway" },
-  { id: "spain", name: "Spain, on foot" },
-  { id: "amsterdam-rome", name: "Amsterdam → Rome" },
-  { id: "europe", name: "European favourites" },
-  { id: "japan", name: "Japan" },
-  { id: "forge", name: "At the forge" },
-];
-/* Off the page for now (author request, 9 December 2026), with the camera roll: their scenes stay on disk
-   (sports-bar-scene.tsx, europe-scene.tsx, japan-scene.tsx, platform-scene.tsx, forge-scene.tsx, camera-roll.tsx). */
-const shelved = new Set(["europe", "japan", "forge"]);
-
-/** The chapters on the page, in order; the count in each label and in the chapter menu. */
-export const chapters: Chapter[] = allChapters.filter((chapter) => !shelved.has(chapter.id));
 
 /** A photo the shared viewer can open; `aspect` crops it, otherwise it keeps its own ratio. */
 export function Photo({ src, alt, className, sizes = "40vw", aspect, priority }: Shot & { className?: string; sizes?: string; aspect?: string; priority?: boolean }) {
@@ -37,11 +21,18 @@ export function Photo({ src, alt, className, sizes = "40vw", aspect, priority }:
   );
 }
 
-export function Label({ index, kicker, title, children, className }: { index: number; kicker: string; title: string; children?: ReactNode; className?: string }) {
+/**
+ * A chapter's heading: "01 / 03 · name" over its title, both from chapters.ts. The kicker is the chapter's name, the
+ * same words as the corner tag and its menu (author decision, 9 December 2026). Shelved scenes still pass their own
+ * `kicker` and `title`; drop both when restoring one, and set the chapter's name and title in chapters.ts instead.
+ */
+export function Label({ index, kicker, title, children, className }: { index: number; kicker?: string; title?: string; children?: ReactNode; className?: string }) {
+  const { id, name, title: chapterTitle } = allChapters[index];
+  const { number, total } = chapterPosition(id);
   return (
     <header className={`${s.label} ${className ?? ""}`}>
-      <p className={s.kicker}>{String(index + 1).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")} · {kicker}</p>
-      <h2 id={`${allChapters[index].id}-title`}>{title}</h2>
+      <p className={s.kicker}>{number} / {total} · {kicker ?? name}</p>
+      <h2 id={`${id}-title`}>{title ?? chapterTitle}</h2>
       {children}
     </header>
   );

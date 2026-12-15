@@ -1,0 +1,30 @@
+/* Homepage Projects (home-projects.tsx; from the "physical room" prototype, 13 December 2026): the selected projects
+   as framed prints on the wall (project-print.tsx and project-print.css, shared with /projects) under a heading whose
+   phrase turns on a drum and lights the matching print. */
+/* The drum's turn (in faces). Not inherited: the rotor and each face carry it and transition it alike. */
+@property --home-projects-turn { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.home-projects { position: relative; isolation: isolate; }
+
+/* The heading's drum: the three phrases on the faces of a three-sided drum that turns about a horizontal axis, always
+   forwards (the current face rolls up and away, the next comes up from below). The faces' apothem is a third of the
+   line height over √3, so the turning drum stays within the line. Each face takes the light by its angle: turning up
+   it catches the light from above (paler), turning down it falls into shade (darker). The sizers (all three phrases,
+   hidden, in one cell) hold the width of the longest. */
+.home-projects .home-projects-drum { position: relative; display: grid; color: var(--clay); perspective: 520px; }
+.home-projects .home-projects-drum-sizer { grid-area: 1 / 1; visibility: hidden; white-space: nowrap; }
+.home-projects .home-projects-drum-rotor { --home-projects-drum-r: calc(1.2em * .2887); position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: translateZ(calc(var(--home-projects-drum-r) * -1)) rotateX(calc(var(--home-projects-turn) * 120deg)); }
+.home-projects :is(.home-projects-drum-rotor, .home-projects-drum-face) { transition: --home-projects-turn 620ms cubic-bezier(.55, 0, .25, 1); }
+.home-projects .home-projects-drum-face { --home-projects-angle: calc((var(--home-projects-turn) - var(--home-projects-face)) * 120deg);
+  position: absolute; inset: 0; white-space: nowrap; backface-visibility: hidden;
+  transform: rotateX(calc(var(--home-projects-face) * -120deg)) translateZ(var(--home-projects-drum-r));
+  color: color-mix(in srgb, color-mix(in srgb, var(--clay), #e2cdb9 calc(clamp(0, sin(var(--home-projects-angle)), 1) * 75%)), #3a2619 calc(clamp(0, -1 * sin(var(--home-projects-angle)), 1) * 70%)); }
+
+/* Reduced motion: the drum lies flat on its front phrase. */
+@media (prefers-reduced-motion: reduce) {
+  .home-projects .home-projects-drum { perspective: none; }
+  .home-projects :is(.home-projects-drum-rotor, .home-projects-drum-face) { transform: none; transition: none; }
+  .home-projects .home-projects-drum-face { color: var(--clay); }
+  .home-projects .home-projects-drum-face:not([data-front]) { visibility: hidden; }
+}

@@ -4,16 +4,16 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import sharp from "sharp";
 import { media } from "../content/media";
-import type { ContentBlock, Project } from "@/content/types";
+import type { ArticleSection, ContentBlock, Project, WritingEntry } from "@/content/types";
 import { isYearOnlyProjectPeriod } from "../content/project-dates";
 
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 50_000_000;
 const MAX_BODY_BYTES = 1024 * 1024;
-const mutableFields = new Set(["title", "summary", "period", "role", "outcome", "status", "tags", "sections"]);
+const projectFields = new Set(["title", "summary", "period", "role", "outcome", "status", "tags", "sections"]);
+const writingFields = new Set(["title", "subtitle", "summary", "body", "tags", "sections"]);
 const statuses = new Set(["In progress", "Completed", "Paused", "Archived"]);
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const sourcePattern = /^\s*import type \{ Project \} from ["']\.\.\/types["'];\s*const project: Project = ([\s\S]+);\s*export default project;\s*$/;
 
 export class ProjectEditorError extends Error {
   constructor(public status: number, message: string) { super(message); this.name = "ProjectEditorError"; }
@@ -37,23 +37,42 @@ function rejectUnsafeKeys(value: unknown) {
   }
 }
 function revision(source: string) { return createHash("sha256").update(source).digest("hex"); }
-function parseSource(source: string): Project {
-  const match = sourcePattern.exec(source);
-  if (!match) fail(500, "This project uses an unsupported source format. Edit it in the source file first.");
-  try {
-    const project: unknown = JSON.parse(match[1]);
-    object(project, "Project");
-    if (typeof project.slug !== "string" || !idPattern.test(project.slug) || typeof project.title !== "string" || !Array.isArray(project.sections)) throw new Error("Invalid project");
-    return project as unknown as Project;
-  } catch { return fail(500, "The project source could not be read as JSON. No changes were made."); }
-}
 type ImageBlock = Extract<ContentBlock, { type: "image" }>;
-const uploadBase = (slug: string) => `/images/projects/uploads/${slug}/`;
+type EditableRecord = Project | WritingEntry;
 
-function validateImage(block: Record<string, unknown>, slug: string, originalSources: Set<string>) {
+/*
+ * Each kind of content the editor opens: one canonical file per record in `directory`, written as
+ * `import type { <type> } from "../types";`, `const <variable>: <type> = <JSON>;`, `export default <variable>;` and
+ * nothing else, so a record is read with JSON.parse and never evaluated. The save request and read response carry the
+ * record under `variable` ({ project, revision } or { entry, revision }); uploads go to /images/<folder>/uploads/<slug>/.
+ */
+type Kind<T extends EditableRecord> = {
+  noun: "project" | "article";
+  directory: string;
+  type: "Project" | "WritingEntry";
+  variable: "project" | "entry";
+  folder: "projects" | "writing";
+  validate: (incoming: unknown, original: T) => T;
+};
+const uploadBase = (folder: string, slug: string) => `/images/${folder}/uploads/${slug}/`;
+const capitalised = (noun: string) => noun[0].toUpperCase() + noun.slice(1);
+
+function parseSource<T extends EditableRecord>(kind: Kind<T>, source: string): T {
+  const pattern = new RegExp(`^\\s*import type \\{ ${kind.type} \\} from ["']\\.\\./types["'];\\s*const ${kind.variable}: ${kind.type} = ([\\s\\S]+);\\s*export default ${kind.variable};\\s*$`);
+  const match = pattern.exec(source);
+  if (!match) fail(500, `This ${kind.noun} uses an unsupported source format. Edit it in the source file first.`);
+  try {
+    const record: unknown = JSON.parse(match[1]);
+    object(record, capitalised(kind.noun));
+    if (typeof record.slug !== "string" || !idPattern.test(record.slug) || typeof record.title !== "string" || !Array.isArray(record.sections)) throw new Error(`Invalid ${kind.noun}`);
+    return record as unknown as T;
+  } catch { return fail(500, `The ${kind.noun} source could not be read as JSON. No changes were made.`); }
+}
+
+function validateImage(block: Record<string, unknown>, base: string, originalSources: Set<string>) {
   keys(block, ["type", "src", "alt", "caption", "width", "technical", "dimensions"], "Image");
   text(block.src, "Image source", 1024);
-  const isUpload = block.src.startsWith(uploadBase(slug)) && /^[0-9a-f]{64}\.webp$/.test(block.src.slice(uploadBase(slug).length));
+  const isUpload = block.src.startsWith(base) && /^[0-9a-f]{64}\.webp$/.test(block.src.slice(base.length));
   if (!isUpload && !originalSources.has(block.src) && !Object.prototype.hasOwnProperty.call(media, block.src)) fail(400, "Choose an existing image or upload a file.");
   text(block.alt, "Image description", 3000, true);
   text(block.caption, "Image caption", 3000, true);
@@ -68,23 +87,42 @@ function validateImage(block: Record<string, unknown>, slug: string, originalSou
   }
 }
 
-export function validateProjectUpdate(incoming: unknown, original: Project): Project {
+/** Checks the fields the editor may not change, then the tags; returns the incoming record as an object. */
+function validateFields(incoming: unknown, original: EditableRecord, mutable: Set<string>, message: string): Record<string, unknown> {
   rejectUnsafeKeys(incoming);
-  object(incoming, "Project");
-  const oldImmutable = Object.fromEntries(Object.entries(original).filter(([key]) => !mutableFields.has(key)));
-  const newImmutable = Object.fromEntries(Object.entries(incoming).filter(([key]) => !mutableFields.has(key)));
-  if (!isDeepStrictEqual(newImmutable, oldImmutable)) fail(400, "Project identity, publication date, links and cover images cannot be changed here.");
-  for (const [key, max] of [["title", 200], ["summary", 3000], ["period", 200], ["role", 500], ["outcome", 5000]] as const) text(incoming[key], key, max);
-  if (!isYearOnlyProjectPeriod(incoming.period)) fail(400, "Use a year or an ascending year range for the period, such as 2026 or 2025–2026.");
-  if (typeof incoming.status !== "string" || !statuses.has(incoming.status)) fail(400, "Choose a valid project status.");
+  object(incoming, "Content");
+  const oldImmutable = Object.fromEntries(Object.entries(original).filter(([key]) => !mutable.has(key)));
+  const newImmutable = Object.fromEntries(Object.entries(incoming).filter(([key]) => !mutable.has(key)));
+  if (!isDeepStrictEqual(newImmutable, oldImmutable)) fail(400, message);
   if (!Array.isArray(incoming.tags) || incoming.tags.length > 40) fail(400, "Use at most 40 tags.");
   incoming.tags.forEach(tag => text(tag, "Tag", 100));
-  if (!Array.isArray(incoming.sections) || incoming.sections.length < 1 || incoming.sections.length > 80) fail(400, "Keep between 1 and 80 sections.");
-  const originalBlocks = original.sections.flatMap(section => section.blocks);
+  return incoming;
+}
+
+export function validateProjectUpdate(incoming: unknown, original: Project): Project {
+  const project = validateFields(incoming, original, projectFields, "Project identity, publication date, links and cover images cannot be changed here.");
+  for (const [key, max] of [["title", 200], ["summary", 3000], ["period", 200], ["role", 500], ["outcome", 5000]] as const) text(project[key], key, max);
+  if (!isYearOnlyProjectPeriod(project.period)) fail(400, "Use a year or an ascending year range for the period, such as 2026 or 2025–2026.");
+  if (typeof project.status !== "string" || !statuses.has(project.status)) fail(400, "Choose a valid project status.");
+  validateSections(project.sections, original.sections, uploadBase("projects", original.slug));
+  return project as unknown as Project;
+}
+
+export function validateWritingUpdate(incoming: unknown, original: WritingEntry): WritingEntry {
+  const entry = validateFields(incoming, original, writingFields, "An article's address, dates, pin and banner cannot be changed here.");
+  for (const [key, max] of [["title", 200], ["summary", 3000], ["body", 10000]] as const) text(entry[key], key, max);
+  text(entry.subtitle, "Subtitle", 300, true);
+  validateSections(entry.sections, original.sections, uploadBase("writing", original.slug));
+  return entry as unknown as WritingEntry;
+}
+
+function validateSections(sections: unknown, originalSections: ArticleSection[], base: string) {
+  if (!Array.isArray(sections) || sections.length < 1 || sections.length > 80) fail(400, "Keep between 1 and 80 sections.");
+  const originalBlocks = originalSections.flatMap(section => section.blocks);
   const originalSources = new Set(originalBlocks.filter(block => block.type === "image").map(block => block.src));
   const diagrams = originalBlocks.filter(block => block.type === "diagram");
   const ids = new Set<string>();
-  for (const section of incoming.sections) {
+  for (const section of sections) {
     object(section, "Section"); keys(section, ["id", "title", "navTitle", "hideTitle", "blocks"], "Section");
     text(section.id, "Section ID", 100);
     if (!idPattern.test(section.id) || ids.has(section.id)) fail(400, "Section IDs must be unique lowercase words separated by hyphens.");
@@ -98,7 +136,7 @@ export function validateProjectUpdate(incoming: unknown, original: Project): Pro
         keys(block, block.type === "text" ? ["type", "content"] : ["type", "content", "caption"], "Text block");
         text(block.content, "Paragraph", 50000); text(block.caption, "Math caption", 3000, true);
       } else if (block.type === "image") {
-        validateImage(block, original.slug, originalSources);
+        validateImage(block, base, originalSources);
       } else if (block.type === "diagram") {
         const index = diagrams.findIndex(originalDiagram => isDeepStrictEqual(originalDiagram, block));
         if (index < 0) fail(400, "Existing diagrams must stay unchanged.");
@@ -107,7 +145,6 @@ export function validateProjectUpdate(incoming: unknown, original: Project): Pro
     }
   }
   if (diagrams.length) fail(400, "Existing diagrams must be preserved.");
-  return incoming as unknown as Project;
 }
 
 export function authorizeEditorRequest(request: Request, mutation: boolean | "image" = false, environment = process.env.NODE_ENV) {
@@ -156,56 +193,67 @@ export async function readEditorPayload(request: Request): Promise<unknown> {
     return JSON.parse((await readBody(request, MAX_BODY_BYTES)).toString("utf8"));
   } catch (error) {
     if (error instanceof ProjectEditorError) throw error;
-    return fail(400, "Invalid JSON project data.");
+    return fail(400, "Invalid JSON content data.");
   }
 }
 
+const projectKind: Kind<Project> = { noun: "project", directory: "src/content/projects", type: "Project", variable: "project", folder: "projects", validate: validateProjectUpdate };
+const writingKind: Kind<WritingEntry> = { noun: "article", directory: "src/content/writing", type: "WritingEntry", variable: "entry", folder: "writing", validate: validateWritingUpdate };
+
 export function createProjectEditor(rootDirectory = process.cwd(), environment = process.env.NODE_ENV) {
-  const directory = path.join(rootDirectory, "src/content/projects");
+  return createContentEditor(projectKind, rootDirectory, environment);
+}
+export function createWritingEditor(rootDirectory = process.cwd(), environment = process.env.NODE_ENV) {
+  return createContentEditor(writingKind, rootDirectory, environment);
+}
+
+function createContentEditor<T extends EditableRecord>(kind: Kind<T>, rootDirectory: string, environment: string | undefined) {
+  const directory = path.join(rootDirectory, kind.directory);
+  const Noun = capitalised(kind.noun);
   const backupDirectory = path.join(rootDirectory, ".local-content-backups");
   function enabled() { if (environment !== "development") fail(404, "Not found."); }
   async function inventory() {
     enabled();
     const canonical = await fs.realpath(directory);
     const entries = await fs.readdir(directory, { withFileTypes: true });
-    const records: { filename: string; source: string; project: Project }[] = [];
+    const records: { filename: string; source: string; record: T }[] = [];
     for (const entry of entries) {
       if (!entry.isFile() || entry.name === "index.ts" || !/^[a-z0-9-]+\.ts$/.test(entry.name)) continue;
       const filename = path.join(directory, entry.name);
-      if (path.dirname(await fs.realpath(filename)) !== canonical) fail(400, "Project path is outside the content directory.");
+      if (path.dirname(await fs.realpath(filename)) !== canonical) fail(400, `${Noun} path is outside the content directory.`);
       const source = await fs.readFile(filename, "utf8");
-      const project = parseSource(source);
-      if (records.some(record => record.project.slug === project.slug)) fail(500, "Duplicate project identity.");
-      records.push({ filename, source, project });
+      const record = parseSource(kind, source);
+      if (records.some(item => item.record.slug === record.slug)) fail(500, `Duplicate ${kind.noun} identity.`);
+      records.push({ filename, source, record });
     }
     return records;
   }
-  async function record(slug: string) {
+  async function lookup(slug: string) {
     enabled();
-    if (!idPattern.test(slug) || slug.length > 100) fail(404, "Project not found.");
-    const value = (await inventory()).find(item => item.project.slug === slug);
-    if (!value) fail(404, "Project not found.");
+    if (!idPattern.test(slug) || slug.length > 100) fail(404, `${Noun} not found.`);
+    const value = (await inventory()).find(item => item.record.slug === slug);
+    if (!value) fail(404, `${Noun} not found.`);
     return value;
   }
   const publicDirectory = path.join(rootDirectory, "public");
   async function imageDirectory(slug: string, create = false) {
     // Disallow symlinked parents before creating or reading through a path.
     let current = publicDirectory;
-    for (const segment of ["", "images", "projects", "uploads", slug]) {
+    for (const segment of ["", "images", kind.folder, "uploads", slug]) {
       current = path.join(current, segment);
       if (create) {
         try { await fs.mkdir(current); }
         catch (error) { if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error; }
       }
       const info = await fs.lstat(current).catch(() => null);
-      if (!info?.isDirectory()) fail(400, "The project image directory is unavailable.");
+      if (!info?.isDirectory()) fail(400, `The ${kind.noun} image directory is unavailable.`);
     }
     return current;
   }
-  async function verifyUploads(project: Project) {
-    const images = project.sections.flatMap(section => section.blocks).filter((block): block is ImageBlock => block.type === "image" && block.src.startsWith(uploadBase(project.slug)));
+  async function verifyUploads(record: T) {
+    const images = record.sections.flatMap(section => section.blocks).filter((block): block is ImageBlock => block.type === "image" && block.src.startsWith(uploadBase(kind.folder, record.slug)));
     if (!images.length) return;
-    const folder = await imageDirectory(project.slug);
+    const folder = await imageDirectory(record.slug);
     const checked = new Map<string, { width: number; height: number }>();
     for (const image of images) {
       let dimensions = checked.get(image.src);
@@ -221,10 +269,10 @@ export function createProjectEditor(rootDirectory = process.cwd(), environment =
     }
   }
   return {
-    async list() { return (await inventory()).map(({ project }) => ({ slug: project.slug, title: project.title })).sort((a, b) => a.title.localeCompare(b.title)); },
-    async read(slug: string) { const item = await record(slug); return { project: item.project, revision: revision(item.source) }; },
+    async list() { return (await inventory()).map(({ record }) => ({ slug: record.slug, title: record.title })).sort((a, b) => a.title.localeCompare(b.title)); },
+    async read(slug: string) { const item = await lookup(slug); return { [kind.variable]: item.record, revision: revision(item.source) }; },
     async uploadImage(slug: string, bytes: Buffer): Promise<ImageBlock> {
-      await record(slug);
+      await lookup(slug);
       if (bytes.length > MAX_IMAGE_BYTES) fail(413, "Choose an image under 12 MiB.");
       let result;
       try {
@@ -247,16 +295,16 @@ export function createProjectEditor(rootDirectory = process.cwd(), environment =
           if (!(await fs.lstat(path.join(folder, name))).isFile()) fail(400, "The image destination is unavailable.");
         }
       } finally { await fs.unlink(temporary); }
-      return { type: "image", src: uploadBase(slug) + name, dimensions: { width: result.info.width, height: result.info.height } };
+      return { type: "image", src: uploadBase(kind.folder, slug) + name, dimensions: { width: result.info.width, height: result.info.height } };
     },
     async save(slug: string, payload: unknown) {
-      const item = await record(slug);
-      object(payload, "Save request"); keys(payload, ["project", "revision"], "Save request");
-      if (typeof payload.revision !== "string" || !/^[a-f0-9]{64}$/.test(payload.revision)) fail(400, "Missing project revision. Reload the project first.");
+      const item = await lookup(slug);
+      object(payload, "Save request"); keys(payload, [kind.variable, "revision"], "Save request");
+      if (typeof payload.revision !== "string" || !/^[a-f0-9]{64}$/.test(payload.revision)) fail(400, `Missing ${kind.noun} revision. Reload the ${kind.noun} first.`);
       await fs.mkdir(backupDirectory, { recursive: true, mode: 0o700 });
       const backupInfo = await fs.lstat(backupDirectory);
       if (!backupInfo.isDirectory() || backupInfo.isSymbolicLink()) fail(400, "The backup directory must be a local directory.");
-      const lockFilename = path.join(backupDirectory, `${path.basename(item.filename)}.lock`);
+      const lockFilename = path.join(backupDirectory, `${kind.folder}-${path.basename(item.filename)}.lock`);
       let lock;
       try { lock = await fs.open(lockFilename, "wx", 0o600); }
       catch (error) { if ((error as NodeJS.ErrnoException).code === "EEXIST") fail(409, "Another save is in progress. Try again."); throw error; }
@@ -264,19 +312,19 @@ export function createProjectEditor(rootDirectory = process.cwd(), environment =
       try {
         // Re-read inside the cross-process lock. No stale browser save overwrites a VS Code save.
         const currentSource = await fs.readFile(item.filename, "utf8");
-        if (revision(currentSource) !== payload.revision) fail(409, "This project changed since you opened it. Reload before saving; your draft has not been saved.");
-        const current = parseSource(currentSource);
-        const project = validateProjectUpdate(payload.project, current);
-        await verifyUploads(project);
-        const output = `import type { Project } from "../types";\n\nconst project: Project = ${JSON.stringify(project, null, 2)};\n\nexport default project;\n`;
+        if (revision(currentSource) !== payload.revision) fail(409, `This ${kind.noun} changed since you opened it. Reload before saving; your draft has not been saved.`);
+        const current = parseSource(kind, currentSource);
+        const saved = kind.validate(payload[kind.variable], current);
+        await verifyUploads(saved);
+        const output = `import type { ${kind.type} } from "../types";\n\nconst ${kind.variable}: ${kind.type} = ${JSON.stringify(saved, null, 2)};\n\nexport default ${kind.variable};\n`;
         const token = `${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID()}`;
-        const backup = path.join(backupDirectory, `${current.slug}-${token}.ts.bak`);
+        const backup = path.join(backupDirectory, `${kind.folder}-${current.slug}-${token}.ts.bak`);
         await fs.writeFile(backup, currentSource, { flag: "wx", mode: 0o600 });
         temporary = path.join(directory, `.${path.basename(item.filename)}-${token}.tmp`);
         await fs.writeFile(temporary, output, { flag: "wx", mode: 0o600 });
         if (revision(await fs.readFile(item.filename, "utf8")) !== payload.revision) fail(409, "The source changed during this save. Reload before saving again.");
         await fs.rename(temporary, item.filename); temporary = undefined;
-        return { project, revision: revision(output) };
+        return { [kind.variable]: saved, revision: revision(output) };
       } finally {
         if (temporary) await fs.unlink(temporary).catch(() => {});
         await lock.close();

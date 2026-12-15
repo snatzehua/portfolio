@@ -1,4 +1,4 @@
-export type Section = "projects" | "experience" | "writing" | "lifestyle";
+export type Section = "projects" | "experience" | "writing" | "reading" | "lifestyle";
 
 export interface DiagramBlock {
   type: "diagram";
@@ -74,6 +74,11 @@ export interface BookshelfEntry {
   type: BookshelfType;
   category: BookshelfCategory;
   addedAt: string;
+  /** The author's pick for the homepage shelf, which draws only highlights (at most 12) once any are marked. */
+  highlight?: true;
+  /** A short title for the drawn spine, written by the author (at most 60 characters). Without it the spine shows the
+   *  title up to its first colon, or the whole title. */
+  spine?: string;
 }
 
 export function newestFirst<T extends { publishedAt: string }>(entries: T[]): T[] {

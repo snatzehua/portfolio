@@ -14,10 +14,12 @@ import jurai from "./jurai";
 import travlah from "./travlah";
 import hack4goodMarketplace from "./hack4good-marketplace";
 import hmmPosTagger from "./hmm-pos-tagger";
+import protocolEmulatorAsic from "./protocol-emulator-asic";
+import optiverQuantfocus from "./optiver-quantfocus-2027";
 import { newestFirst } from "../types";
 
 export const projects = newestFirst([
-  cropYieldResearch, room, careersphere, stashpa, pleaseHelpMe, gdelt, bitcoinFraudGraph,
+  protocolEmulatorAsic, optiverQuantfocus, cropYieldResearch, room, careersphere, stashpa, pleaseHelpMe, gdelt, bitcoinFraudGraph,
   jurai, stateOfTheStrait, amazonRecommendation, autonomousRobot,
   bankAccountFraud, travlah, hack4goodMarketplace,
   hmmPosTagger, openclaw,

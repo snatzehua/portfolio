@@ -5,7 +5,6 @@
  * back plays it in reverse. Every base style is the finished state: with reduced motion the global rule
  * removes the animations and each scene simply shows itself complete.
  */
-.page { --ease: cubic-bezier(.22, .61, .36, 1); }
 .masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: clamp(24px, 4vw, 48px); }
 .masthead > header { margin: 0; }
 
@@ -16,7 +15,8 @@
 
 /* ---------- Scene frame ---------- */
 .journeys { position: relative; }
-.scene { --p: 1; --enter: 1; --leave: 0; position: relative; height: 320svh; }
+.scene { --p: 1; --leave: 0; position: relative; height: 320svh; }
+.scene[id] { scroll-margin-top: 0; } /* outranks the site-wide section[id] margin: a chapter link lands with the chapter filling the screen */
 .scene + .scene { margin-top: -100svh; }
 .scene:last-of-type { height: 240svh; }
 .stage {
@@ -28,7 +28,7 @@
 .stage::after { content: ""; position: absolute; inset: 0; z-index: 90; background: #000; opacity: calc(var(--leave) * .55); pointer-events: none; }
 
 .label { position: absolute; z-index: 30; max-width: min(30rem, 34vw); }
-.kicker { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.kicker { margin: 0 0 14px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .72; }
 .label h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(36px, 5.2vw, 74px); line-height: 1; letter-spacing: -.05em; text-wrap: balance; }
 .label p:not(.kicker) { margin: 16px 0 0; font-size: 15px; line-height: 1.55; opacity: .86; }
 
@@ -39,13 +39,15 @@
 .polaroid { padding: 7% 7% 26%; background: #f8f5ec; box-shadow: 0 1px 2px #0003, 0 12px 22px -10px #0007; }
 
 /* ---------- Films live inside objects, never over a hero ---------- */
-.film { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #070808; cursor: pointer; overflow: hidden; color: inherit; }
+/* Each film is its own query container, so on a small screen (the Norway camera's on phones) the Watch badge folds to
+   its icon rather than being cut off by the screen's edge. */
+.film { container: gallery-film / inline-size; position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #070808; cursor: pointer; overflow: hidden; color: inherit; }
 .filmPoster, .filmLoop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .filmPlay {
   position: absolute; left: 14px; bottom: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 13px 8px 11px; border-radius: 999px; background: #fffaf0eb; color: #1f2420;
   font-size: 12px; font-weight: 650; letter-spacing: .02em; box-shadow: 0 4px 14px #0004;
-  transition: scale var(--motion-fast, .16s) var(--ease);
+  transition: scale var(--motion-fast) var(--motion-ease);
 }
 .film:is(:hover, :focus-visible) .filmPlay { scale: 1.06; }
 @container gallery-film (max-width: 120px) {
@@ -70,28 +72,49 @@
 .routeLabel { left: 6vw; top: 12svh; opacity: var(--a); }
 /* Two leg tickets in one grid cell, slightly overlapped: Amsterdam → Milano behind and higher, Milano → Roma in front,
    lower right; the stubs stay attached. (--in, 1 now, would raise each in.) Text stays sharp: the tickets are only
-   rotated in 2D (no rotateX, no filter) and their offsets are rounded to whole pixels. */
+   rotated in 2D (no rotateX, no filter) and their offsets are rounded to whole pixels.
+   Printed card, cut square, lying flat with light from the front left: a fine lit arris along the top and left edges and
+   the far edges a touch darker, a faint fibre grain, a tight contact shadow and a softer one cast back and to the right.
+   .ticket carries the shadows and .ticketPaper the card, one sheet for ticket and stub, so the stub's line of punched
+   holes can be masked out of it and show what lies beneath, in the ticket's own shadow: .ticket's dark fill, under the
+   card, darkens whatever shows through (the green, or the other ticket's paper). The ink is a warm near-black that
+   sits in the paper. */
 .ticketWrap { position: absolute; left: 6vw; bottom: 9svh; z-index: 20; display: grid; }
 .ticket {
-  grid-area: 1 / 1; display: flex; width: min(380px, 29vw); color: #28302c; border-radius: 7px;
-  box-shadow: 0 1px 2px #0003, 0 18px 22px -10px #000a;
+  grid-area: 1 / 1; display: flex; width: min(380px, 29vw); color: #2a2d29; border-radius: 2px; background: #000000b3;
+  box-shadow: 0 .5px 1px #0006, 3px 9px 12px -6px #000a, 9px 20px 28px -12px #0008;
   rotate: calc(var(--tilt) + (1 - var(--in)) * -12deg);
   translate: round(var(--dx), 1px) round(calc(var(--dy) + (1 - var(--in)) * 70svh), 1px);
 }
 .ticketFirst { --in: var(--a); --tilt: -7deg; --dx: 0%; --dy: -76%; }
 .ticketSecond { --in: 1; --tilt: -2deg; --dx: 24%; --dy: 0%; }
-.ticketMain { flex: 1; display: grid; gap: 10px; padding: 16px 18px; border-radius: 7px 0 0 7px; background: linear-gradient(#f6eedb, #efe4c9); }
+.ticketPaper {
+  /* the stub's width, and the perforation: holes 2.2px across every 5px, centred on the stub's edge */
+  --stub: 92px; --hole: 1.1px;
+  /* card stock lit from the front left, and its faint fibre grain (fractal noise, a fixed 160px tile) */
+  --card: linear-gradient(170deg, #faf5e7, #f3ebd6 60%, #ece2c8);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .7' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .3 0 0 0 0 .2 .75 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
+  flex: 1; display: flex; border-radius: inherit;
+  background: var(--grain), var(--card);
+  box-shadow: inset 1px 1px 0 #fffdf7, inset -1px -1px 0 #6b5a3a21;
+  /* The holes, taken out of the whole sheet (exclude, so no strips meet along the line to leave a hairline). A position of
+     calc(100% - x) counts from the far edge less the 5px tile, so the column's centre lands on the stub's edge. */
+  mask: radial-gradient(circle, #000 var(--hole), #0000 calc(var(--hole) + .5px)) calc(100% - var(--stub) + 2.5px) 0 / 5px 5px repeat-y, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.ticketMain { flex: 1; display: grid; gap: 10px; padding: 16px 18px; }
 .ticketType { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55; }
 .ticketRoute { display: flex; align-items: baseline; gap: 10px; font-family: Georgia, serif; font-size: clamp(18px, 1.9vw, 26px); }
 .ticketRoute b { font-weight: 400; }
 .ticketRoute i { font-style: normal; color: #b3492f; }
 .ticketFields { display: flex; gap: 18px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #6b6a55; }
-.ticketFields b { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0; text-transform: none; color: #28302c; }
+.ticketFields b { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0; text-transform: none; color: #2a2d29; }
 .ticketStub {
-  display: grid; align-content: space-between; width: 92px; padding: 14px 12px; border-left: 2px dashed #b4a582;
-  border-radius: 0 7px 7px 0; background: linear-gradient(#f1e7cf, #e8dbbb); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55;
+  display: grid; align-content: space-between; width: var(--stub); padding: 14px 12px;
+  font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6b6a55;
 }
-.barcode { height: 54px; background: repeating-linear-gradient(90deg, #28302c 0 2px, transparent 2px 4px, #28302c 4px 5px, transparent 5px 8px, #28302c 8px 11px, transparent 11px 13px); }
+/* Printed bars, a little soft where the ink sits in the paper. */
+.barcode { display: block; width: 100%; height: 54px; fill: #2a2d29; fill-opacity: .92; }
 /* The seatback screen that holds the film lives in seatback.tsx / seatback.module.css. */
 /* Two seats side by side, a little below centre (the screen sits just under the middle; the seats run off the bottom): the film on the left seat, the next seat's screen off and running out of frame. */
 .seatSpot {
@@ -157,7 +180,7 @@
 .forgeLabel { right: 7vw; bottom: 12svh; text-align: right; }
 
 /* ---------- Chapter tag ---------- */
-.tag { position: fixed; z-index: 120; top: 16px; right: 18px; opacity: 0; translate: 0 -14px; pointer-events: none; transition: opacity var(--motion-base, .22s), translate var(--motion-base, .22s) var(--ease); }
+.tag { position: fixed; z-index: 120; top: 16px; right: 18px; opacity: 0; translate: 0 -14px; pointer-events: none; transition: opacity var(--motion-base), translate var(--motion-base) var(--motion-ease); }
 .tag[data-visible] { opacity: 1; translate: 0 0; pointer-events: auto; }
 .tagButton { position: relative; display: block; padding: 0 0 0 10px; border: 0; background: none; cursor: pointer; color: #2b2a24; }
 .tagButton::before { /* the string */
@@ -167,16 +190,18 @@
   display: grid; gap: 1px; padding: 9px 16px 9px 30px; text-align: left;
   background: radial-gradient(circle 4px at 17px 50%, transparent 3.5px, #9c8a6c 4px 5px, transparent 5.5px), linear-gradient(#f5ecd6, #ebdfc2);
   clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 72%, 0 28%);
-  filter: drop-shadow(0 4px 8px #0004); transform-origin: 17px 50%; animation: swingTag .9s var(--ease);
+  filter: drop-shadow(0 4px 8px #0004); transform-origin: 17px 50%; animation: swingTag .9s var(--motion-ease);
 }
 @keyframes swingTag { 0% { rotate: -9deg; } 40% { rotate: 5deg; } 70% { rotate: -2deg; } 100% { rotate: 0deg; } }
 .tagCount { font: 600 10px/1.3 var(--font-geist-mono), monospace; letter-spacing: .1em; color: #6d634f; }
 .tagName { font: 400 14px/1.3 Georgia, serif; }
-.tagButton:focus-visible { outline: 2px solid #244f3e; outline-offset: 3px; }
-.tagList { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none; min-width: 230px; background: #f7f5ef; border-radius: 6px; box-shadow: 0 14px 30px -8px #0005; }
-.tagList a { display: flex; gap: 12px; padding: 8px 10px; border-radius: 4px; color: #272b28; text-decoration: none; font-size: 14px; }
+.tagButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tagList { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none; min-width: 230px; background: var(--paper); border-radius: 6px; box-shadow: 0 14px 30px -8px #0005; }
+.tagList a { display: flex; gap: 12px; padding: 8px 10px; border-radius: var(--radius-control); color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
 .tagList a span { font: 600 11px/1.9 var(--font-geist-mono), monospace; color: #6d634f; }
-.tagList a:hover, .tagList a[aria-current] { background: #244f3e12; color: #244f3e; }
+/* The header's states (styles.css .tab): pointing or focus turns a chapter green; the current one also keeps the wash. */
+.tagList a:is(:hover, :focus-visible) { color: var(--accent); }
+.tagList a[aria-current] { background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--accent); }
 
 /* ---------- Exit: the camera roll as a polaroid string ---------- */
 .roll { padding: clamp(56px, 9vw, 110px) 0 24px; }
@@ -192,11 +217,11 @@
   position: relative; display: flex; gap: 40px; width: max-content; padding: 34px 6vw 46px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='30'%3E%3Cpath d='M0 3 Q120 27 240 3' fill='none' stroke='%238b7a63' stroke-width='2'/%3E%3C/svg%3E") 6vw 14px / 240px 30px repeat-x;
 }
-.rollItem { position: relative; width: 200px; flex: none; scroll-snap-align: center; rotate: var(--r); transform-origin: 50% 0; transition: rotate var(--motion-base, .22s) var(--ease), translate var(--motion-base, .22s) var(--ease); }
+.rollItem { position: relative; width: 200px; flex: none; scroll-snap-align: center; rotate: var(--r); transform-origin: 50% 0; transition: rotate var(--motion-base) var(--motion-ease), translate var(--motion-base) var(--motion-ease); }
 .rollItem::before { content: ""; position: absolute; z-index: 2; top: -12px; left: 46%; width: 10px; height: 24px; border-radius: 1px; background: linear-gradient(#b68d57 44%, #756e61 44% 53%, #c29c67 53%); box-shadow: 1px 1px 2px #0005; }
 .rollItem:is(:hover, :focus-within) { rotate: 0deg; translate: 0 -4px; }
 .rollTrack[data-armed]:not([data-dropped]) .rollItem { opacity: 0; translate: 0 -120%; }
-.rollTrack[data-dropped] .rollItem { animation: dropString 1.1s var(--ease) calc(var(--i) * 55ms) backwards; }
+.rollTrack[data-dropped] .rollItem { animation: dropString 1.1s var(--motion-ease) calc(var(--i) * 55ms) backwards; }
 @keyframes dropString {
   0% { opacity: 0; translate: 0 -130%; rotate: calc(var(--r) * 4); }
   45% { opacity: 1; translate: 0 5%; rotate: calc(var(--r) * -1.6); }
@@ -209,12 +234,23 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 700px) {
-  .masthead { align-items: start; flex-direction: column; gap: 16px; }
   .label { max-width: none; left: 6vw; right: 6vw; }
+  /* The corner tag shows the count only: the chapter's label just below it gives the same name (still read out). */
+  .tagName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Touch targets of at least 44px: the tag's button reaches above and below the drawn tag, and each menu row is as tall. */
+  .tag { top: 10px; }
+  .tagButton { display: flex; align-items: center; min-height: 44px; }
+  .tagList { top: calc(100% + 2px); }
+  .tagList a { align-items: center; min-height: 44px; }
   .label h2 { font-size: clamp(32px, 10vw, 44px); }
   .routeLabel { top: 8svh; }
-  .seatSpot { left: 6vw; right: 6vw; top: 26svh; translate: calc((1 - var(--a)) * 62vw) 0; }
-  .seatSpot > div { width: 100%; }
+  /* Label, seat and tickets from top to bottom, none over another. The seat starts under the label (its top, its height
+     with up to three lines of text, and the headrest crown, about 7% of the seat's width) and is only as wide as keeps
+     its screen, whose foot sits about .64 seat widths below the seat's top, clear of the tickets (--tickets: their
+     height, offset and a gap); never under 60%. */
+  .route { --seatTop: calc(8svh + 170px + 6.5vw); --tickets: calc(5svh + 281px); }
+  .seatSpot { left: 6vw; right: 6vw; top: var(--seatTop); justify-content: center; translate: calc((1 - var(--a)) * 62vw) 0; }
+  .seatSpot > div { width: clamp(60%, (100svh - var(--seatTop) - var(--tickets)) / .64, 100%); }
   .seatSpot > .seatOff { display: none; }
   .ticketWrap { left: 6vw; bottom: 5svh; }
   .ticket { width: 62vw; }
@@ -225,11 +261,16 @@
   .rollItem { width: 160px; }
   .rollTrack { gap: 24px; background-size: 184px 26px; }
 }
+/* Shorter phones (iPhone SE and similar): smaller tickets, lower down, so they stay clear of the screen. */
+@media (max-width: 700px) and (max-height: 760px) {
+  .route { --tickets: calc(3svh + 221px); }
+  .ticketWrap { bottom: 3svh; scale: .78; transform-origin: 0 100%; }
+}
 
 /* ---------- Reduced motion: every scene is one still screen in its finished state ---------- */
 @media (prefers-reduced-motion: reduce) {
   .scene, .scene:last-of-type { height: auto; }
   .scene + .scene { margin-top: 0; }
   .stage { position: relative; }
-  .tag { display: none; }
+  /* The chapter tag stays: it is the only chapter navigation (its swing and slide are already off). */
 }

@@ -1,9 +1,13 @@
 /* The iPhone (iphone.tsx), flat, from the front. 1cqi is 1% of the phone's width (71.6 mm, so 1cqi ≈ .72 mm); the
    band and border are even all round. Positioned by the scene. */
-.phone { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 71.6 / 147.6; filter: drop-shadow(0 1.2cqi 3cqi #0006); }
+.phone { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 71.6 / 147.6; isolation: isolate; }
+/* The body (the band and the keys) casts the shadow alone, so the film playing above it is never re-filtered each frame
+   while the phone rises (as with the Norway camera, vlog-camera.module.css). Its lengths are those the whole phone cast
+   with before: on the phone itself cqi resolved against the viewport rather than the phone, hence svw. */
+.body { position: absolute; inset: 0; filter: drop-shadow(0 1.2svw 3svw #0006); }
 /* Titanium band: brushed, lighter on the lit left, with a fine bright arris. */
 .band {
-  position: absolute; inset: 0; border-radius: 16cqi; padding: 1.3cqi;
+  position: absolute; inset: 0; border-radius: 16cqi;
   background:
     linear-gradient(90deg, #c9c6bf, #8e8b85 6%, #6f6c67 50%, #5d5a55 94%, #3f3d3a),
     #77746e;
@@ -18,13 +22,14 @@
     linear-gradient(#2a2927 0 0) 0 11% / 1.4cqi .8cqi no-repeat,
     linear-gradient(#2a2927 0 0) 100% 89% / 1.4cqi .8cqi no-repeat;
 }
+/* Laid over the body, inside the band's 1.3cqi. */
 .display {
-  position: relative; height: 100%; box-sizing: border-box; border-radius: 14.8cqi; padding: 2.4cqi;
+  position: absolute; inset: 1.3cqi; box-sizing: border-box; border-radius: 14.8cqi; padding: 2.4cqi;
   background: #030303; box-shadow: inset 0 0 0 .3cqi #000;
 }
 /* The screen: black, with the film filling its width at 9:16, centred, as in Photos. */
-.film {
-  position: relative; height: 100%; border-radius: 12.5cqi; overflow: hidden; background: #000;
+.film { /* 2px of black round the film, as on the seatback: its antialiased edges sit on black */
+  position: relative; box-sizing: border-box; height: 100%; padding: 2px; border-radius: 12.5cqi; overflow: hidden; background: #000;
   display: grid; align-items: center;
 }
 .film > :global(button) { width: 100%; height: auto; aspect-ratio: 9 / 16; }

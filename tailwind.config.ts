@@ -24,10 +24,6 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-      },
       animation: {
         bounceLine: 'scrollBounce 1.5s infinite ease-in-out',
       },

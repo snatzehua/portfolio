@@ -1,23 +1,29 @@
 .project-detail-with-navigation { max-width: 1120px; }
+/* The header and footer line up with the reading column: the layout below is a 180px rail, a 48px gap and a 760px
+   column, centred, so the column starts (100% - 988px) / 2 + 228px from the left, and at 228px once the column shrinks. */
 .project-detail-with-navigation > .article-header,
-.project-detail-with-navigation > .article-footer { max-width: 900px; margin-inline: auto; }
+.project-detail-with-navigation > .article-footer { max-width: 760px; margin-left: max(228px, calc((100% - 988px) / 2 + 228px)); margin-right: auto; }
 .project-reading-layout { display: grid; grid-template-columns: 180px minmax(0, 760px); justify-content: center; align-items: start; gap: 48px; }
 .project-reading-layout > .article-body,
 .project-reading-column { width: 100%; margin: 0; min-width: 0; }
 .project-reading-column > .article-body { margin: 0; }
 .project-quick-nav { position: sticky; top: 28px; min-width: 0; }
-.project-quick-nav-label { margin: 0 0 16px; color: var(--muted); font-size: 11px; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; }
+.project-quick-nav-label { margin: 0 0 14px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
 .project-quick-nav ol,
 .project-quick-nav-mobile ol { margin: 0; padding: 0; list-style: none; }
 .project-quick-nav ol { position: relative; max-height: calc(100dvh - 100px); overflow-y: auto; scrollbar-width: thin; border-left: 1px solid var(--line); }
-.project-quick-nav a { display: flex; align-items: center; min-height: 44px; padding: 9px 10px 9px 16px; border-left: 2px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
-.project-quick-nav a:hover { color: var(--accent); border-left-color: #244f3e70; }
-.project-quick-nav a[aria-current="location"] { color: var(--accent); border-left-color: var(--accent); background: #244f3e09; font-weight: 550; }
+/* The rail keeps its own layout (side bar and fill) with the tabs' states (styles.css .tab): green on hover, focus and
+   when current, no weight change, a faint bar on hover. */
+.project-quick-nav a { display: flex; align-items: center; min-height: 44px; padding: 9px 10px 9px 16px; border-left: 2px solid transparent; color: var(--muted); font-size: 13px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; transition: color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
+.project-quick-nav a:is(:hover, :focus-visible) { color: var(--accent); border-left-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.project-quick-nav a[aria-current="location"] { color: var(--accent); border-left-color: var(--accent); background: var(--accent-wash); }
 .project-quick-nav-mobile { display: none; }
 .project-reading-layout .article-section { scroll-margin-top: 36px; }
 
 @media (max-width: 1050px) {
   .project-reading-layout { display: block; }
+  .project-detail-with-navigation > .article-header,
+  .project-detail-with-navigation > .article-footer { margin-inline: auto; }
   .project-reading-layout > .article-body,
   .project-reading-column > .article-body { margin-inline: auto; }
   .project-quick-nav { display: none; }
@@ -25,12 +31,10 @@
   .project-quick-nav-mobile summary { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 12px 0; color: var(--accent); font-size: 14px; cursor: pointer; list-style: none; }
   .project-quick-nav-mobile summary::-webkit-details-marker { display: none; }
   .project-quick-nav-mobile[open] summary { border-bottom: 1px solid var(--line); }
-  .project-quick-nav-mobile summary > span { transition: transform var(--motion-base, 220ms) var(--motion-ease, ease); }
+  .project-quick-nav-mobile summary > span { transition: transform var(--motion-base) var(--motion-ease); }
   .project-quick-nav-mobile[open] summary > span { transform: rotate(180deg); }
   .project-quick-nav-mobile ol { padding-block: 8px; }
-  .project-quick-nav-mobile a { display: block; min-height: 44px; padding: 10px 12px; color: var(--muted); font-size: 14px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
-  .project-quick-nav-mobile a:is(:hover, [aria-current="location"]) { color: var(--accent); background: #244f3e09; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .project-quick-nav-mobile summary > span { transition: none; }
+  .project-quick-nav-mobile a { display: block; min-height: 44px; padding: 10px 12px; color: var(--muted); font-size: 14px; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; transition: color var(--motion-fast) var(--motion-ease); }
+  .project-quick-nav-mobile a:is(:hover, :focus-visible) { color: var(--accent); }
+  .project-quick-nav-mobile a[aria-current="location"] { color: var(--accent); background: var(--accent-wash); }
 }
