@@ -79,9 +79,11 @@
    holes can be masked out of it and show what lies beneath, in the ticket's own shadow: .ticket's dark fill, under the
    card, darkens whatever shows through (the green, or the other ticket's paper). The ink is a warm near-black that
    sits in the paper. */
-.ticketWrap { position: absolute; left: 6vw; bottom: 9svh; z-index: 20; display: grid; }
+/* One column as wide as the longer route needs, so both tickets share that width (they used to share a fixed width that
+   the longer route's text pushed its card past, so the back ticket drew wider; fixed 16 December 2026). */
+.ticketWrap { position: absolute; left: 6vw; bottom: 9svh; z-index: 20; display: grid; grid-template-columns: max-content; }
 .ticket {
-  grid-area: 1 / 1; display: flex; width: min(380px, 29vw); color: #2a2d29; border-radius: 2px; background: #000000b3;
+  grid-area: 1 / 1; display: flex; min-width: min(380px, 29vw); color: #2a2d29; border-radius: 2px; background: #000000b3;
   box-shadow: 0 .5px 1px #0006, 3px 9px 12px -6px #000a, 9px 20px 28px -12px #0008;
   rotate: calc(var(--tilt) + (1 - var(--in)) * -12deg);
   translate: round(var(--dx), 1px) round(calc(var(--dy) + (1 - var(--in)) * 70svh), 1px);
@@ -248,12 +250,13 @@
      with up to three lines of text, and the headrest crown, about 7% of the seat's width) and is only as wide as keeps
      its screen, whose foot sits about .64 seat widths below the seat's top, clear of the tickets (--tickets: their
      height, offset and a gap); never under 60%. */
-  .route { --seatTop: calc(8svh + 170px + 6.5vw); --tickets: calc(5svh + 281px); }
+  .route { --seatTop: calc(8svh + 170px + 6.5vw); --tickets: calc(5svh + 200px); }
   .seatSpot { left: 6vw; right: 6vw; top: var(--seatTop); justify-content: center; translate: calc((1 - var(--a)) * 62vw) 0; }
   .seatSpot > div { width: clamp(60%, (100svh - var(--seatTop) - var(--tickets)) / .64, 100%); }
   .seatSpot > .seatOff { display: none; }
-  .ticketWrap { left: 6vw; bottom: 5svh; }
-  .ticket { width: 62vw; }
+  /* Smaller tickets (author request, 16 December 2026): drawn at 70%, from their lower left corner. */
+  .ticketWrap { left: 6vw; bottom: 5svh; scale: .7; transform-origin: 0 100%; }
+  .ticket { min-width: 0; }
   .prints { gap: 4vw; top: 9svh; }
   .hang { width: 28vw; }
   .anvil { width: 58vw; }
@@ -263,8 +266,8 @@
 }
 /* Shorter phones (iPhone SE and similar): smaller tickets, lower down, so they stay clear of the screen. */
 @media (max-width: 700px) and (max-height: 760px) {
-  .route { --tickets: calc(3svh + 221px); }
-  .ticketWrap { bottom: 3svh; scale: .78; transform-origin: 0 100%; }
+  .route { --tickets: calc(3svh + 165px); }
+  .ticketWrap { bottom: 3svh; scale: .58; }
 }
 
 /* ---------- Reduced motion: every scene is one still screen in its finished state ---------- */

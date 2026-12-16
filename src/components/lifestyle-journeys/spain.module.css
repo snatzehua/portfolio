@@ -136,16 +136,65 @@
   height: min(74svh, 60vw); aspect-ratio: 71.6 / 147.6;
   transform-origin: 50% 100%;
   translate: calc((1 - var(--ph)) * 6vw) calc((1 - var(--ph)) * 95svh);
-  rotate: calc((1 - var(--ph)) * 24deg);
+  --turn: calc((1 - var(--ph)) * 24deg); rotate: var(--turn);
 }
 
-/* Phones: the credential on top, two pages at a time, sliding along so the newest are in view; the ad panel below. */
+/* Desktop: the credential's turning wrapper (phones only) takes no part in the layout. */
+.turn { display: contents; }
+
+/*
+ * Phones (author requests, 16 December 2026): no shelter, marker or pack. The route map stands folded in the middle,
+ * unfolds and draws its route; the closed credential then rises over it, turns a quarter turn clockwise so its folds
+ * lie across the screen, and opens downwards: the cover up, pages 3 and 4 down, so the open credential is four pages
+ * tall and one page (turned) wide. Last the phone swings in from the right, pivoting below the screen, and the
+ * credential makes room by easing left. Phases (the desktop ones are replaced):
+ *   --mu  .02 → .12   the map unfolds (folded as the chapter arrives)
+ *   --mr  .12 → .22   its route draws in
+ *   --r   .22 → .32   the closed credential rises from below the screen, over the map, turned a little
+ *   --tn  .28 → .40   it turns, flowing on from the rise: one movement (--g .22 → .40) in which it is picked up and
+ *                     set down again, rising a little (--lift) with its shadow deepening, and the shadow always
+ *                     falls down the screen (--sdx/--sdy, credential.module.css)
+ *   --c   .42 → .52   the cover opens (upwards)
+ *   --u3  .54 → .64   page 3 swings out (downwards)
+ *   --u4  .66 → .76   page 4 swings out
+ *   --ph  .80 → .92   the phone swings in; the credential eases left
+ */
 @media (max-width: 700px) {
+  .spain {
+    --m0: 1;
+    --mu: clamp(0, calc((var(--p) - .02) / .1), 1);
+    --mr: clamp(0, calc((var(--p) - .12) / .1), 1);
+    --r0: clamp(0, calc((var(--p) - .22) / .1), 1);
+    --tn0: clamp(0, calc((var(--p) - .28) / .12), 1);
+    --g: clamp(0, calc((var(--p) - .22) / .18), 1);
+    --tn: calc(var(--tn0) * var(--tn0) * (3 - 2 * var(--tn0)));
+    --c0: clamp(0, calc((var(--p) - .42) / .1), 1);
+    --u30: clamp(0, calc((var(--p) - .54) / .1), 1);
+    --u40: clamp(0, calc((var(--p) - .66) / .1), 1);
+    --ph0: clamp(0, calc((var(--p) - .80) / .12), 1);
+  }
   .spainLabel { top: 8svh; }
-  /* Phones: no shelter, marker or map; the phone, in place, under the credential. */
-  .shelter, .waymarker, .mapSpot, .pack { display: none; }
-  .phoneSpot { right: auto; left: 50%; top: auto; bottom: 4svh; height: 42svh; translate: -50% 0; rotate: none; }
-  /* No bench on phones: the credential is simply in place. */
-  /* A page is 45vw wide, but no taller than leaves a gap above the phone (credential 18svh + 1.48w; phone top 54svh). */
-  .credential { --w: min(45vw, 23svh); --keep: initial; --sc: 50vw; --sf: 50vw; --grow: 0; --step: 1; top: 18svh; translate: none; rotate: none; scale: none; }
+  .shelter, .waymarker, .pack { display: none; }
+  /* The map, centred under the title, behind the credential throughout. Folded, the packet (its left-middle panel) is
+     moved to the middle of the screen; it slides back as the sheet opens. */
+  .mapSpot {
+    --W: min(76vw, 50svh);
+    left: calc(50% - var(--W) / 2); top: calc(55svh - var(--W) * .745); z-index: 0;
+    translate: calc((1 - var(--mu)) * var(--W) * .25) 0; transform: none;
+  }
+  /* The point the credential turns about: what shows of it stays centred there (--sc, --sf 0 below). */
+  .turn {
+    display: block; position: absolute; z-index: 1; left: 50%; top: 56svh; width: 0; height: 0; transform-style: preserve-3d;
+    --ang: calc(var(--tn) * 90deg - (1 - var(--r)) * 12deg);
+    --lift: sin(calc(var(--g) * 180deg));
+    --sdx: sin(var(--ang)); --sdy: cos(var(--ang));
+    translate: calc(var(--ph) * -16vw) calc((1 - var(--r)) * 70svh); rotate: var(--ang); scale: calc(1 + .06 * var(--lift));
+  }
+  /* A page is 18svh wide, so the open credential (4 pages) runs from 20svh to 92svh down; the same size closed (no zoom, as on desktop). */
+  .credential { --w: min(18svh, 40vw); --keep: initial; --sc: 0px; --sf: 0px; --grow: 0; top: calc(var(--w) * -.74); translate: none; rotate: none; scale: none; }
+  .phoneSpot {
+    left: auto; right: 4vw; top: auto; bottom: 4svh; height: 40svh;
+    transform-origin: 50% 180%;
+    translate: calc((1 - var(--ph)) * 60vw) 0; --turn: calc((1 - var(--ph)) * 35deg - 3deg); rotate: var(--turn);
+  }
 }
