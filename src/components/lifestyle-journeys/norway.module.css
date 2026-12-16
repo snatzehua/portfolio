@@ -197,12 +197,12 @@
 
 @media (max-width: 700px) {
   .norwayLabel { top: 8svh; }
-  /* As wide as the screen allows, but short enough on wider phones and small tablets (600–700px) that the window's foot
-     (19svh + .92W) stays clear of the camera's top (61svh) with a small gap. */
-  .stage { --W: min(88vw, 43svh); --wt: 19svh; }
-  /* The window stands high in the wall here, far above the floor: no pool of light reaches the bottom of the screen. */
-  .spill::before { content: none; }
+  /* Zoomed in (author request, 16 December 2026): the room is drawn as on a wide screen, the window as tall as the room
+     allows, but up to one and a half screens wide, so only its middle (the apex and the centre panes) shows. It stands
+     on the floor as on desktop, so its light reaches the floor. */
+  .stage { --W: min(150vw, calc(80svh / .92)); }
   /* Full width less the margins, below the title. */
   .cutting { top: 19svh; width: calc(100% - 40px); }
-  .cameraSpot { left: auto; right: 5vw; top: auto; bottom: 3svh; height: 36svh; translate: none; rotate: none; }
+  /* The camera rises over the centre as on desktop, as large as the screen's width allows. */
+  .cameraSpot { top: auto; bottom: 6svh; height: min(64svh, 130vw); }
 }

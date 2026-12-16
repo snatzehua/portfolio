@@ -16,7 +16,8 @@ const caminoFilm: Clip = { src: "/videos/lifestyle/camino.mp4", poster: "/videos
  * 02 Best Idea, Spain on foot (author's choice, 6 December 2026): the walk told by the author's own pilgrim credential.
  * It arrives closed, the cover opens, and the pages unfold one by one, so the stamps collected each day along the Camino
  * Inglés are revealed in the order they were earned. It opens over a bus shelter (bus-stop.tsx), and while it unfolds a
- * phone rises from the bottom of the screen, as if taken out, playing the vlog.
+ * phone rises from the bottom of the screen, as if taken out, playing the vlog. On phones the credential turns a quarter
+ * turn and opens downwards, then the phone swings in over it (.turn, spain.module.css).
  * Styles and phases: spain.module.css; the credential's folds: credential.module.css.
  */
 export default function SpainScene() {
@@ -28,7 +29,7 @@ export default function SpainScene() {
         <Pack className={sp.pack} />
         <div className={sp.table}>
           <div className={sp.mapSpot}><CaminoMap /></div>
-          <Credential className={sp.credential} />
+          <div className={sp.turn}><Credential className={sp.credential} /></div>
         </div>
         <Waymarker className={sp.waymarker} />
         <div className={sp.phoneSpot}>

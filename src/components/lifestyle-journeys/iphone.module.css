@@ -4,7 +4,8 @@
 /* The body (the band and the keys) casts the shadow alone, so the film playing above it is never re-filtered each frame
    while the phone rises (as with the Norway camera, vlog-camera.module.css). Its lengths are those the whole phone cast
    with before: on the phone itself cqi resolved against the viewport rather than the phone, hence svw. */
-.body { position: absolute; inset: 0; filter: drop-shadow(0 1.2svw 3svw #0006); }
+/* The shadow falls down the screen however the phone is turned (--turn: its rotation, set by the scene). */
+.body { position: absolute; inset: 0; filter: drop-shadow(calc(sin(var(--turn, 0deg)) * 1.2svw) calc(cos(var(--turn, 0deg)) * 1.2svw) 3svw #0006); }
 /* Titanium band: brushed, lighter on the lit left, with a fine bright arris. */
 .band {
   position: absolute; inset: 0; border-radius: 16cqi;

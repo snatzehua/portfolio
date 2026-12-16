@@ -45,7 +45,8 @@
 
 /* Phones: one pass to a row, as wide as fits up to the desktop size. */
 @media (max-width: 600px) {
-  .pass-row { grid-template-columns: minmax(0, 208px); gap: 20px; }
+  /* One pass to a row, centred (author request, 16 December 2026). */
+  .pass-row { grid-template-columns: minmax(0, 208px); justify-content: center; gap: 20px; }
 }
 /* Where the passes can swing, each swing and sleeve keeps its own compositing layer at rest as well as in motion, so
    the card is drawn the same way in both: without it, dropping the transform at rest re-rasterised the card on the
