@@ -40,13 +40,13 @@ import { useEffect, useRef, type ReactNode } from "react";
  * compositing layer at rest (will-change in home-passes.css), so the card's text doesn't jump as it stops.
  */
 const PERIOD = .95; // s: a short pass on a short strap
-const DAMPING = .17; // fraction of critical damping: two or three visible swings from a hard push (raised twice, author, 14 December 2026)
+const DAMPING = .28; // fraction of critical damping: a hard push settles in about one visible swing (raised three times, the last by the author, 20 December 2026)
 const OMEGA0 = (2 * Math.PI) / PERIOD;
 const STIFFNESS = OMEGA0 * OMEGA0; // per s², on degrees
 const FRICTION = 2 * DAMPING * OMEGA0; // per s
 const ARM = 110; // px from the hook to the middle of the card, where the pointer strikes it
-const KICK = .026; // °/s of swing per px/s of relative pointer speed: 1000px/s peaks at about 4°
-const MAX_ANGLE = 14; // °
+const KICK = .042; // °/s of swing per px/s of relative pointer speed: 1000px/s peaks at about 6° (raised with the damping, author, 20 December 2026)
+const MAX_ANGLE = 18; // °
 const MIN_KICK = 1.5; // °/s: slower strikes (a pointer drifting in) are ignored
 const VELOCITY_WINDOW = 80; // ms
 const SUBSTEP = 1 / 240; // s
@@ -54,13 +54,13 @@ const MAX_FRAME = 1 / 20; // s: after a stalled frame, don't leap
 const REST_ANGLE = .03; // °: below this the last of a swing can't be seen (under .1px at the card's foot), so it stops there
 const REST_SPEED = .5; // °/s
 const TWIST_PERIOD = 1.35; // s: a strap twists more slowly than the pass swings
-const TWIST_DAMPING = .25; // raised with the swing's
+const TWIST_DAMPING = .35; // raised with the swing's
 const TWIST_STIFFNESS = ((2 * Math.PI) / TWIST_PERIOD) ** 2;
 const TWIST_FRICTION = 2 * TWIST_DAMPING * ((2 * Math.PI) / TWIST_PERIOD);
 const TWIST_KICK = .0145; // °/s of twist per px/s: a flick turns it about 7–8°
 const MAX_TWIST = 8; // °
 const TWIST_PERSPECTIVE = 380; // px: close enough that the near edge visibly grows and the far edge shrinks
-const SCROLL_KICK = .012; // °/s of swing per px/s change in scroll speed, times the pass's factor: a quick flick swings it about a degree (halved, author, 15 December 2026)
+const SCROLL_KICK = .019; // °/s of swing per px/s change in scroll speed, times the pass's factor: a quick flick swings it about 1.5° (halved, author, 15 December 2026; raised with the damping, 20 December 2026)
 const SCROLL_TWIST = .006; // °/s of twist per px/s change in scroll speed, times the pass's own twist factor
 const SCROLL_MIN = .35; // the weakest a pass's random factor can be
 const MAX_SCROLL_SPEED = 3000; // px/s

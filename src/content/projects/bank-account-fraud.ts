@@ -14,6 +14,7 @@ const project: Project = {
     "Temporal validation"
   ],
   "outcome": "The first matched comparisons did not show a reliable general benefit from using more recent training data.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -48,7 +49,13 @@ const project: Project = {
         {
           "type": "image",
           "src": "/images/projects/baf-development.webp",
-          "caption": "Development months 0–6: application volume and fraud prevalence. The held-out month is excluded from this exploratory figure."
+          "alt": "Two charts of development months 0 to 6. Left, bars of monthly application volume between roughly 108,000 and 151,000, peaking in month 3. Right, fraud prevalence falling from about 1.13% in month 0 to 0.87% in month 2, then rising to 1.34% in month 6.",
+          "caption": "Development months 0–6: application volume and fraud prevalence. The held-out month is excluded from this exploratory figure.",
+          "technical": true,
+          "dimensions": {
+            "width": 1800,
+            "height": 655
+          }
         },
         {
           "type": "text",
@@ -120,6 +127,17 @@ const project: Project = {
           "content": "Recent data didn't reliably beat a matched historical sample. During development the difference flipped sign depending on K, from LightGBM's recent sample trailing by 0.42 percentage points of recall at 100,000 to leading by 0.37 at 250,000. On month 7, at the chosen K, recent training was ahead by 0.09 points for logistic regression and 0.14 for LightGBM, with conditional 95% intervals of −0.61 to +0.89 and −0.81 to +0.89. Both comfortably include zero, which leaves room for a modest effect either way but not for the idea that newer is simply better. Recent-only LightGBM also trailed full history by 0.63 points (interval −1.58 to +0.29). Those intervals resample month-7 applications under fixed models, so they leave out retraining and month-to-month variation."
         },
         {
+          "type": "image",
+          "src": "/images/projects/bank-account-fraud/final-recency.webp",
+          "alt": "Two bar charts of month-7 recall at a 1% review queue. Logistic regression at K of 250,000: all history 19.4%, recent K 19.5%, matched K 19.4%. LightGBM at K of 500,000: all history 22.3%, recent K 21.7%, matched K 21.6%, with a small whisker for the matched sample's seed range.",
+          "caption": "Month 7, recall within the 1% review queue for unweighted models trained on all history, the most recent K applications, or K applications matched in size and class counts from the wider history (mean of three seeds; whiskers show the seed range). The bars within each model sit within about a percentage point of each other.",
+          "technical": true,
+          "dimensions": {
+            "width": 1870,
+            "height": 765
+          }
+        },
+        {
           "type": "text",
           "content": "The model presets told a clearer story. Within the same 969 reviews, unweighted full-history LightGBM caught 319 frauds (22.34% recall, 32.92% precision), random forest 301 and logistic regression 277. The candidate we'd actually selected on development data was the balanced-weight LightGBM, which caught 309, and we kept it as the selection rather than swapping in whichever version looked better once month 7 was out."
         },
@@ -153,7 +171,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "From there the target changed to F2, a threshold score that counts missed fraud more heavily than false alarms and has no fixed review quota or precision floor. [missing decision rationale] Explain why the later studies moved from the 1% review queue to recall-weighted F2, and whether that reflected the course brief, a view about the cost of missed fraud, or something else, so the change of target reads as a decision rather than a drift."
+          "content": "From there the target changed to F2, a threshold score that counts missed fraud more heavily than false alarms and has no fixed review quota or precision floor. The protocol for these studies sets the goal as better precision and recall with more weight on recall, and the beta of 2 behind F2 was our own starting preference rather than a cost ratio from any bank."
         },
         {
           "type": "text",
@@ -179,7 +197,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "[missing contribution] Describe which parts of the study design, code, experiments and report Kieran personally did, and which parts teammates led, so the shared work is credited accurately. The repository also records that ChatGPT and Codex assisted with design, implementation, checks, interpretation and drafting, with the group responsible for reviewing it."
+          "content": "The experiment checkpoints and the final consolidation of code, report draft and slides in the main repository were committed from my account, and a teammate did the final documentation and code-guide cleanup before submission, although commits alone don't say who designed or ran what. The repository also records that ChatGPT and Codex assisted with design, implementation, checks, interpretation and drafting, with the group responsible for reviewing it."
         }
       ]
     },

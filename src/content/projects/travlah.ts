@@ -19,6 +19,7 @@ const project: Project = {
     "Maps"
   ],
   "outcome": "Travla reached Apollo level in NUS Orbital 2024. In Travlah, trip editing, place exploration and expense tracking work from the same shared itinerary data.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "versions",
@@ -44,7 +45,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "Most of the app side was mine. I started with the login, registration and password-reset screens on Firebase Auth in late May, then built the home screen, the trip and event banners, local storage, the profile page, accommodation, the map and finally the Insights screens, which went into the 24 July build we called our minimum viable product. My teammate built an Express and MongoDB backend with the API for storing users and trips online, and did the deployment testing for it. Google sign-in was on the list as well, but we dropped social logins when they turned out not to be supported by the Firebase Web SDK on Expo."
+          "content": "Most of the app side was mine. I started with the login, registration and password-reset screens on Firebase Auth in late May, then built the home screen, the trip and event banners, local storage, the profile page, accommodation, the map and finally the Insights screens, which went into the 24 July build we called our minimum viable product. My teammate built an Express and MongoDB backend with the API for storing users and trips online, and did the deployment testing for it. Google sign-in was on the list as well, but we dropped social logins when they turned out not to be supported by the standard Firebase Web SDK on Expo. The React Native Google sign-in library got us as far as the Google permissions screen, then failed to authenticate because it clashed with the Firebase setup we already had, and fixing that would have meant refactoring the whole app."
         }
       ]
     },
@@ -91,7 +92,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "For the online copy, my teammate's backend stored users and trips in MongoDB through Express from the start of July, and that's still the version on the repository's main branch. In the last week of July I moved the app onto Supabase instead, on a separate branch that ends with our final 29 July build. [missing decision rationale] Explain why the Express and MongoDB backend was replaced with Supabase so late in the programme, for example hosting, reliability or the offline requirement, and how your teammate was involved in that call."
+          "content": "For the online copy, my teammate's backend stored users and trips in MongoDB through Express from the start of July, and that's still the version on the repository's main branch. In the last week of July I moved the app onto Supabase instead, on a separate branch that ends with our final 29 July build. Part of the reason it wasn't Firestore, sitting right next to our Firebase Auth, is that we'd set up Firebase in a rush for the first milestone and its initialisation wasn't available throughout the app, so using Firestore properly would have meant wrapping the configuration in a context and refactoring most of what we had."
         },
         {
           "type": "text",
@@ -99,7 +100,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The catch is that it compares whole copies. If you edited a trip offline on one phone while the online copy changed somewhere else, the newer copy wins outright and the other edits are lost rather than merged. We kept it that simple for Orbital and noted a smarter merge as future work."
+          "content": "The catch is that it compares whole copies. If you edited a trip offline on one phone while the online copy changed somewhere else, the newer copy wins outright and the other edits are lost rather than merged. We knew about it at the time, and our README describes the worst case, where someone starts offline and the phone's copy overwrites the online one once the connection comes back. Rather than write something heavier that compared the two copies, we added a manual sync option on the profile page that pulls the online copy down (with a warning that it may delete local data), and left a smarter merge as future work."
         }
       ]
     },
@@ -127,11 +128,16 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
+          "content": "Before submitting, we sat two university students down with the final version, one who plans trips in detail and one who prefers quick planning, and had them explore on their own, work through a set of tasks, talk us through the app and then answer questions. That's two people, so it was more of a sanity check than a study, but it was useful. Both found the app mostly easy to use and both had trouble finding things at first, the trip planning feature for one and accommodation for the other. The detailed planner said the map sometimes didn't load properly and that data didn't always sync after losing the connection, which is more or less the weak spot described above, and the other asked for attraction suggestions and for sharing itineraries with friends."
+        },
+        {
+          "type": "text",
           "content": "We finished Orbital at Apollo, the third of its four levels after Vostok and Gemini, with Artemis above it. The poster below has the main screens and the flow between them. The Supabase version sits on the repository's LMD branch. [Orbital repository](https://github.com/snatzehua/Orbital-2024-6177-Travla)"
         },
         {
           "type": "image",
           "src": "/images/travla.png",
+          "alt": "The Travla Orbital poster: the Travel Lah! with TRAVLA! title, the project motivation, four feature panels for itineraries, today's events, trip insights and the route map, a screen-flow diagram and two phone screenshots of the Home and Trips screens.",
           "caption": "Original Travla Orbital project poster, including the app screens, workflow and technology stack."
         }
       ]
@@ -142,7 +148,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "In March 2025 the idea came back as our team project for BT3103, this time as a Vue web app on Firebase, built by four of us. [missing motive] Explain how Travla became the course project, for example whether you pitched it, and what the brief required, such as Vue and Firebase, so the reader can see why the stack and platform changed."
+          "content": "In March 2025 the idea came back as our team project for BT3103, this time as a Vue web app on Firebase, built by four of us."
         },
         {
           "type": "text",

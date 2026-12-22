@@ -14,6 +14,7 @@ const project: Project = {
     "Viterbi"
   ],
   "outcome": "The project compares independent-word baselines with Viterbi decoding using smoothed probabilities.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -34,10 +35,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "Going by our shared repository, my own folder held a first pass at every question, including the per-tag error breakdown and a version of the tweet clean-up that ended up in the final tagger, and my later commits to our combined file fixed how sentence endings were counted. The linked repository is the combined team version, which I put on my own GitHub that August."
-        },
-        {
-          "type": "text",
-          "content": "[missing contribution] Confirm how the four of us split the questions and who assembled the final combined file, since the shared history shows several of us writing parallel versions of the same functions."
         }
       ]
     },
@@ -89,7 +86,13 @@ const project: Project = {
         {
           "type": "image",
           "src": "/images/projects/pos-tagger.svg",
-          "caption": "Illustrative HMM structure: hidden tags connect to the next tag and emit observed words. This is a method diagram, not model output."
+          "alt": "Three hidden tags, y1 to y3, joined left to right by transition arrows, each with an emission arrow down to an observed word below it.",
+          "caption": "Illustrative HMM structure: hidden tags connect to the next tag and emit observed words. This is a method diagram, not model output.",
+          "technical": true,
+          "dimensions": {
+            "width": 960,
+            "height": 400
+          }
         },
         {
           "type": "text",
@@ -157,7 +160,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "So the improved tagger normalises every token before counting or decoding. It lowercases everything, turns anything starting with @ into @USER, anything containing http://, https:// or www. into URL, and anything with a digit in it, or a spelled-out number from zero to a billion, into NUMBER (with “<3” explicitly excused, since a heart isn't a number). That shrank the training vocabulary from 5,763 distinct tokens to 3,902. Viterbi also doesn't get a say for those three anymore, as an @USER is forced to @, a URL to U and a NUMBER to $, with the score reset at that word and the backpointer pointing at whichever previous tag was ahead, so the transition into the forced tag never gets scored."
+          "content": "So the improved tagger normalises every token before counting or decoding. It lowercases everything, turns anything starting with @ (other than a lone @) into @USER, anything containing http://, https:// or www. into URL, and anything with a digit in it, or a spelled-out number from zero to a billion, into NUMBER (with “<3” explicitly excused, since a heart isn't a number). That shrank the training vocabulary from 5,763 distinct tokens to 3,902. Viterbi also doesn't get a say for those three anymore, as an @USER is forced to @, a URL to U and a NUMBER to $, with the score reset at that word and the backpointer pointing at whichever previous tag was ahead, so the transition into the forced tag never gets scored."
         },
         {
           "type": "text",
@@ -165,11 +168,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The number rule is blunter than it looks. Forcing every token with a digit to $ also caught “2” used as a preposition and as an adverb, “3pk”, a “0” that was actually an emoticon and hashtags like “#2010” and “#b2b”, and the spelled-out list meant “one” as a noun went too, so 9 of the 122 forced development tokens were wrong. The training data had sort of warned us, since 90 of the 310 training tokens the rule turns into NUMBER aren't tagged $ at all. A couple of other collapses, for “rt” and “...”, are still sitting commented out in my notebook."
-        },
-        {
-          "type": "text",
-          "content": "[missing decision rationale] Explain why the three token types were forced to a tag rather than left for the HMM to learn after collapsing, and why the rules for “rt” and “...” were dropped, since the shared history records neither choice."
+          "content": "The number rule is blunter than it looks. Forcing every token with a digit to $ also caught “2” used as a preposition and as an adverb, “3pk”, a “0” that was actually an emoticon and hashtags like “#2010” and “#b2b”, and the spelled-out list meant “one” as a noun went too, so 9 of the 122 forced development tokens were wrong. The training data had sort of warned us, since 90 of the 310 training tokens the rule turns into NUMBER don't carry the number tag at all. A couple of other collapses, for “rt” and “...”, are still sitting commented out in my notebook."
         }
       ]
     },
@@ -180,10 +179,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "All of these numbers come from the 99-tweet development set, the same one we used to pick δ and to see whether each improvement helped, so they're more flattering than a fresh sample would be, and 99 tweets isn't a lot to begin with. The course's own grading on more tweets from the same domain is the closer thing to an honest test."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] Add the score on the course's held-out tweets or the project grade, if either was returned, since every figure here comes from the development set we tuned against."
         },
         {
           "type": "text",

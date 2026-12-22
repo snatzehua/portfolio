@@ -28,7 +28,7 @@ export default async function ProjectPage({ params }: Props) {
   ];
   return (
     <PortfolioShell section="projects">
-      <ArticlePage kind="projects" title={project.title} intro={project.summary} tags={project.tags} sections={visibleProjectSections(project)} facts={[{ label: "Role", value: project.role }, { label: "Period", value: project.period }]} links={links} cover={projectCover(project.cover, project.coverAlt)} />
+      <ArticlePage kind="projects" title={project.title} intro={project.summary} tags={project.tags} sections={visibleProjectSections(project)} facts={[{ label: "Role", value: project.role }, { label: "Period", value: project.period }]} links={links} cover={projectCover(project.cover, project.coverAlt)} aiGenerated={project.aiGenerated} />
     </PortfolioShell>
   );
 }

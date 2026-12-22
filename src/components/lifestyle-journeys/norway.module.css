@@ -201,8 +201,8 @@
      allows, but up to one and a half screens wide, so only its middle (the apex and the centre panes) shows. It stands
      on the floor as on desktop, so its light reaches the floor. */
   .stage { --W: min(150vw, calc(80svh / .92)); }
-  /* Full width less the margins, below the title. */
-  .cutting { top: 19svh; width: calc(100% - 40px); }
+  /* Full width less the margins, below the title and its line of text (20 December 2026). */
+  .cutting { top: 30svh; width: calc(100% - 40px); }
   /* The camera rises over the centre as on desktop, as large as the screen's width allows. */
   .cameraSpot { top: auto; bottom: 6svh; height: min(64svh, 130vw); }
 }

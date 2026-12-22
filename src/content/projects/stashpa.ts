@@ -16,6 +16,7 @@ const project: Project = {
     "Whisper"
   ],
   "outcome": "The link-saving and video-processing workflow was deployed on AWS Lambda, with a separate worker for the slower processing.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -28,10 +29,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "That somewhere ended up being Notion. The requirements I wrote at the start went through a few options: Obsidian didn't have a clean API, Airtable felt too much like a spreadsheet and Supabase had no built-in way of looking at the data, whereas Notion has a REST API for the writes and its own gallery and table views for the reading, so I didn't need to build a frontend at all. The scope was one user (me), with Instagram, TikTok and YouTube as the sources, and an API bill the plan put at under $2 a month, which is an estimate from the plan rather than a figure I'm quoting from a bill."
-        },
-        {
-          "type": "text",
-          "content": "[missing decision rationale] Explain why Telegram was chosen as the way to send links in, rather than saving straight into Notion from the phone or building a small app."
         }
       ],
       "navTitle": "Motivation"
@@ -65,10 +62,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "That category setup is a change from the original plan, which had a separate Notion database per category, each with its own view. What got built is a single inbox database with category properties, and the agent can go back through it and suggest new categories, waiting for me to confirm unless I've told it to just get on with it."
-        },
-        {
-          "type": "text",
-          "content": "[missing decision rationale] Explain why the per-category Notion databases in the original plan became one inbox with primary and secondary category properties."
         }
       ],
       "navTitle": "Agent workflow"
@@ -121,11 +114,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Running locally meant the bot was a process on my machine, and the repo even has a small helper just for killing stray copies of it, since two instances polling at once gets you a Conflict error from Telegram. Towards the end of May I moved it onto AWS."
-        },
-        {
-          "type": "text",
-          "content": "[missing decision rationale] Explain what prompted the move from a locally run bot to AWS Lambda, and why Lambda rather than a small always-on server."
+          "content": "Running locally meant the bot was a process on my machine, and the repo even has a small restart helper whose first job is killing stray copies of it, since two instances polling at once gets you a Conflict error from Telegram (the one saved log, from 26 and 27 May, is mostly those). Towards the end of May I moved it onto AWS."
         },
         {
           "type": "text",
@@ -153,14 +142,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "Some of the plan never got built. The /setinstructions command for changing the classification rules without redeploying, and a search for asking the stash things in plain language, are still sitting in the planned features, and while the agent can list entries, it only does that to recategorise them. The last recorded change is the cover images on 4 June."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] Add any record of how much StashPA was used, how often its titles or categories needed correcting, or what it cost per month; without it this page describes the pipeline, not how well it worked."
-        },
-        {
-          "type": "text",
-          "content": "[missing current status] State whether the Lambda deployment is still running or was taken down, and why work stopped after June 2026."
         }
       ],
       "navTitle": "Limitations"
