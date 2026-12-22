@@ -93,7 +93,7 @@ function fullRoute(id) {
 }
 // Switching trips: the view and the routes' prominence ease over SWAP_MS from the trip just left (e from 0 to 1).
 const SWAP_MS = 900, swap = { e: 1, from: '', start: 0, cx: 0, cy: 0, k: 1 };
-function useTrip(id) {
+function loadTrip(id) {
   trip = TRIPS[id] || TRIPS['2024'];
   S = trip.stops.map(([t, lon, lat, name, kanji, side, prom]) => ({ t, x: PX(lon), y: PY(lat), name, kanji, side, prom }));
   // Each leg (stop i to stop i + 1) as the lines actually travelled (routes.py), flattened to segments with their
@@ -493,6 +493,7 @@ function draw() {
 
 /* ---------- The sheet: a paper margin round the map, a double neatline, and degree marks in the margin ---------- */
 let M = 0; // the sheet's margin (none: the map runs to the edge; sheet() is kept but not drawn)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function sheet() {
   screen();
   ctx.fillStyle = C.paper;
@@ -549,7 +550,7 @@ function inset() {
 
 /* ---------- A moment from the film near each stop it shows (data.moments, src/moments.cjs) ---------- */
 const momentBox = $('#jm-moment'), momentFlip = momentBox.querySelector('.moment-flip'), momentImg = momentBox.querySelector('img'), momentPath = momentBox.querySelector('path');
-let momentAt = null, momentAngle = -40, momentSize = 0;
+let momentAngle = -40, momentSize = 0;
 // The arm's directions, in order of preference: up and right, up and left, down and right, down and left.
 const ARMS = [-40, -140, 40, 140];
 // The bubble's outline in the arm's own frame (the traveller at the origin, the still's centre along +x): a paper rim
@@ -588,7 +589,7 @@ function moment(me) {
   const x = sx(me.x), y = sy(me.y);
   momentBox.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   want(s ? pics[s.name] : null);
-  if (!s) { momentAt = null; return; }
+  if (!s) return;
   const d = compact ? 88 : 128, arm = d / 2 + (compact ? 34 : 46), h = d / 2 + 8;
   if (momentSize !== d) { momentSize = d; momentPath.setAttribute('d', bubble(d, arm)); }
   // Keep the arm's direction while the still stays clear of the edges and the panels; otherwise turn it to the first
@@ -606,7 +607,6 @@ function moment(me) {
     momentAngle = a + 360 * Math.round((momentAngle - a) / 360);
     momentBox.style.setProperty('--a', momentAngle + 'deg');
   }
-  momentAt = s;
 }
 
 /* ---------- The film: the right side at full height; its muted loop plays while the chapter is in view ---------- */
@@ -742,12 +742,12 @@ $('#jm-trips').innerHTML = ['2024', '2023'].map((id) => TRIPS[id]).map((t) => `<
 function choose(id) {
   if (id === trip.meta.id) return;
   Object.assign(swap, { from: trip.meta.id, start: performance.now(), cx, cy, k, e: reduced.matches ? 1 : 0 });
-  useTrip(id); setUpInterface(); makeTimeline(); track(false);
+  loadTrip(id); setUpInterface(); makeTimeline(); track(false);
   needsDraw = true; paint();
 }
 for (const b of root.querySelectorAll('#jm-trips button')) b.onclick = () => choose(b.dataset.trip);
 // 2024–25 opens by default.
-useTrip('2024'); makeTimeline(); setUpInterface();
+loadTrip('2024'); makeTimeline(); setUpInterface();
 // No sliding on the first load: the film starts in place.
 root.classList.add('still'); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
 resize(); settle();
