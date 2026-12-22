@@ -28,6 +28,16 @@ const project: Project = {
         {
           "type": "text",
           "content": "Most of my work was on getting live job data into that process, while my teammate did most of the scoring, sphere and serving application. That division matters to the account: the interface and matching engine were team work, and the ingestion pipeline was the part I primarily owned."
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/careersphere/pycon-results.webp",
+          "alt": "The PyCon Singapore 2026 hackathon results page, Top Performing Teams: CareerSphere first, by Rohan Kulshrestha (NTU) and Kieran Ho (NUS), with the second- and third-placed teams blurred, and CareerSphere at the top of the full ranking in the Job & Skills track.",
+          "caption": "The hackathon’s [results page](https://pycon.sg/hackathon_entries/results.html), captured on 22 December 2026, with the other placed teams blurred.",
+          "dimensions": {
+            "width": 3024,
+            "height": 1670
+          }
         }
       ]
     },

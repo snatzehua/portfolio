@@ -23,6 +23,7 @@ The website layout is unchanged. Covers and article figures have different jobs:
 | `bank-account-fraud/final-recency.webp` | `bt-4012-project-2026/reports/baf-study-v1/final_recency.png` | Optimized technical chart: month-7 recall at a 1% review queue for all-history, recent and matched training samples. Month-7 results; the write-up's closing section covers the reused holdout. |
 | `amazon-recommendation/sentiment-vs-rating.webp` | `bt4222` sentiment notebook (embedded output) | Lossless technical chart: sentiment score against star rating for the 1% check sample; supports the leakage caveat, not a recommendation gain. |
 | `bitcoin-fraud-graph/neighbourhood.webp` | `bt-4012-competition-2026/docs/figures/3_neighbourhood.png` | Lossless technical chart: neighbour classes and degree distributions by class; supports the homophily comparison. |
+| `careersphere/pycon-results.webp` | Headless Chrome capture of https://pycon.sg/hackathon_entries/results.html, 22 December 2026 (1512×835 at 2×) | The official results page showing CareerSphere first; the three other placed teams' cards are blurred, as on the teammate's own site. |
 
 Raster copies preserve the source composition; only encoding and bounded downscaling change. Original diagrams stay available rather than being generated or recreated as purported evidence.
 
