@@ -75,3 +75,13 @@
   .technical-diagram-step strong { margin-bottom: 4px; }
   .technical-diagram-arrow { top: auto; bottom: -23px; left: 16px; right: auto; transform: rotate(90deg); }
 }
+
+/* AI disclosure (ai-badge.tsx): between the cover and the write-up, a near-white panel with a clay border and a white round mark
+   holding a clay spark (author request 21 December 2026), the label in bold, then a note. */
+.ai-badge { display: flex; align-items: center; gap: 16px; margin: 0 0 40px; padding: 16px 20px; border: 1px solid #8a604955; border-radius: var(--radius-panel); background: #fdfaf5; }
+.ai-badge-mark { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #8a604933; }
+.ai-badge-mark svg { fill: var(--clay); }
+.ai-badge-text { display: grid; gap: 2px; }
+.ai-badge-label { color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.4; }
+.ai-badge-note { color: var(--text-body); font-size: 14px; line-height: 1.55; }
+@media (max-width: 600px) { .ai-badge { gap: 14px; padding: 14px 16px; margin-bottom: 32px; } }

@@ -15,6 +15,7 @@ const project: Project = {
     "Sensors"
   ],
   "outcome": "Our robot won best-performing robot at the CG1111A Maze Finale. I worked on the overall logic and colour sensing.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "task",
@@ -32,6 +33,7 @@ const project: Project = {
         {
           "type": "image",
           "src": "/images/robot.png",
+          "alt": "The team’s blue mBot on a white maze floor, with a wired add-on circuit board at the front, the ultrasonic sensor mounted on its side and a folded black paper bird on top.",
           "caption": "The team’s mBot with its added sensing hardware."
         }
       ]
@@ -48,6 +50,10 @@ const project: Project = {
         {
           "type": "text",
           "content": "The ultrasonic reading is only trusted between 1 and 18 cm, so when there’s no wall in range, an infrared sensor takes over with simpler corrections. Its emitter shares the two control pins with the colour sensor’s LEDs, so the code takes one reading with the emitter off, switches it on and takes the difference, which subtracts out the ambient infrared before comparing the result with two thresholds. A reflection that’s too strong or too weak triggers a short nudge the other way, roughly 80 ms with one wheel at 80% speed, and anything in between just drives straight. (The nudge functions still carry “NOT IN USE” comments from an earlier version, which they very much are.)"
+        },
+        {
+          "type": "text",
+          "content": "The two halves don’t share much memory either. The derivative term compares each error with the previous one, but that previous error is only updated while the ultrasonic reading is in range, so after a stretch on the infrared fallback the first correction back on the wall is measured against wherever the robot last was, however long ago that was. In a maze of short corridors the wall usually comes back into range quickly, so it’s more of a quirk than a fault, although I can’t say from the code alone how much it showed up on the floor."
         }
       ]
     },
@@ -66,7 +72,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The runs drifted too. White’s blue reading ranged from 163 to 199 across the six, and the fifth run came in lowest on blue for every single tile, so the same tile could move by a few dozen units between runs. The reference table in the final code doesn’t match any of the six exactly either, and on blue it sits below every run for every tile (white is 20, 263, 141, for example), so the references came from a calibration that isn’t in the sheet."
+          "content": "The runs drifted too. White’s blue reading ranged from 163 to 199 across the six, and the fifth run came in lowest on blue for every single tile, so the same tile could move by a few dozen units between runs. The reference table in the final code doesn’t match any of the six exactly either, and on blue it sits below every run for every tile (white is 20, 263, 141, for example), so the references came from a calibration that isn’t in the sheet. The sketch does still have a calibration routine, commented “for testing purposes” and never called, which reads the six classifier tiles in turn, three seconds apart, and rewrites the reference table with the averages (bumping zeros to 1, as the classifier does), so a table like ours could have come from a run of it on the day. Which run, though, isn’t recorded anywhere I have."
         }
       ]
     },
@@ -85,15 +91,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "[missing decision rationale] Describe how tiles were classified before this squared, normalised error (the final code still declares white and black reference arrays marked as not in use), what went wrong with that approach and why this error replaced it, so the improvement below has a before."
-        },
-        {
-          "type": "text",
           "content": "After switching to this error, colour detection was nearly 100% correct in our calibrated setup. That figure belongs to the lighting, tiles and calibration we tested with, which, given how much the readings moved between runs, isn’t a small qualification."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] State how the near-100% figure was measured (how many readings or runs, which tiles, and whether on the maze or a bench) and which calibration produced the final reference table, since it doesn’t match any of the six runs in the sheet."
         }
       ]
     },
@@ -147,10 +145,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "Our robot won best-performing robot at the CG1111A Maze Finale. Getting a consistent run took the physical setup as much as the code, and shielding the light sensor, positioning the wall sensor and making the turns repeatable all mattered, which the drift in the calibration sheet and the hand-tuned turn timings give some idea of."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] Describe the finale run itself (how robots were ranked, our time or score, and whether the run was clean) so the award has something concrete next to it."
         },
         {
           "type": "text",

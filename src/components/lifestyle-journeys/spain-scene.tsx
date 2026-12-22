@@ -24,7 +24,9 @@ export default function SpainScene() {
   return (
     <section {...scene(1, sp.spain)}>
       <div className={`${s.stage} ${sp.stage}`}>
-        <Label index={1} className={sp.spainLabel} />
+        <Label index={1} className={sp.spainLabel}>
+          <p>A spur-of-the-moment decision to walk 120 km through Spain over five days. Some of the most fun I ever had.</p>
+        </Label>
         <BusStop className={sp.shelter} />
         <Pack className={sp.pack} />
         <div className={sp.table}>

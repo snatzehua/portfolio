@@ -8,6 +8,15 @@ export const fullProjectWriteupSlugs = [
   "crop-yield-research",
   "gdelt-sentiment",
   "room",
+  "hmm-pos-tagger",
+  "jurai",
+  "hack4good-marketplace",
+  "autonomous-robot",
+  "stashpa",
+  "bank-account-fraud",
+  "amazon-recommendation",
+  "bitcoin-fraud-graph",
+  "travlah",
 ] as const;
 
 export function hasFullProjectWriteup(slug: string): boolean {

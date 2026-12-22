@@ -20,6 +20,9 @@ The website layout is unchanged. Covers and article figures have different jobs:
 | `pos-tagger.svg` | Authored from the HMM structure in `pos-tagger/pos_tagger.py` | Vector method illustration showing hidden tags and observed words. Explicitly illustrative, not model output. Replaces the context-poor accuracy screenshot as cover; the original screenshot is preserved. |
 | `strait-detections.webp` | `state-of-the-strait/figures/chips_2026-09-29.png` | Optimized full cutout strip, with the source README's ship/cloud interpretation in the caption. Contains modified Copernicus Sentinel data (2026), accessed through Microsoft Planetary Computer. |
 | `baf-development.webp` | `bt-4012-project-2026/reports/baf-study-v1/monthly.png` | Optimized development-only exploratory chart. Caption identifies months 0–6 and excludes the held-out month. |
+| `bank-account-fraud/final-recency.webp` | `bt-4012-project-2026/reports/baf-study-v1/final_recency.png` | Optimized technical chart: month-7 recall at a 1% review queue for all-history, recent and matched training samples. Month-7 results; the write-up's closing section covers the reused holdout. |
+| `amazon-recommendation/sentiment-vs-rating.webp` | `bt4222` sentiment notebook (embedded output) | Lossless technical chart: sentiment score against star rating for the 1% check sample; supports the leakage caveat, not a recommendation gain. |
+| `bitcoin-fraud-graph/neighbourhood.webp` | `bt-4012-competition-2026/docs/figures/3_neighbourhood.png` | Lossless technical chart: neighbour classes and degree distributions by class; supports the homophily comparison. |
 
 Raster copies preserve the source composition; only encoding and bounded downscaling change. Original diagrams stay available rather than being generated or recreated as purported evidence.
 

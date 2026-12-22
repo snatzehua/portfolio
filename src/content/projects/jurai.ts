@@ -15,6 +15,7 @@ const project: Project = {
     "LightRAG"
   ],
   "outcome": "The prototype produces a structured, cited assessment through a jury–critic loop. I worked on the frontend and LightRAG ingestion.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -28,10 +29,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "So the idea was to take a feature description and a target region and come back with a first-pass report in JSON, saying whether the feature needs region-specific compliance logic, which laws and clauses apply and why, with a citation behind each point, so a reviewer starts from something organised instead of a blank page. [Team README](https://github.com/lcwlouis/techjam-2025/blob/3b51e7c/README.md)"
-        },
-        {
-          "type": "text",
-          "content": "[missing problem context] Say whether the geo-compliance brief and the internal codenames came from the TechJam problem statement, and what drew the team (or me) to this problem over the others on offer."
         }
       ]
     },
@@ -66,8 +63,13 @@ const project: Project = {
         {
           "type": "image",
           "src": "/images/projects/jurai.webp",
+          "alt": "Flowchart: a user enters a feature name, description, region, iteration count M and chunk count K; a terminology populator appends codename explanations; a past-similar-cases agent queries LightRAG; four jury agents run in parallel, each searching legal documents and looping with a report critique agent until the report passes or M iterations are reached; a summariser agent merges the results and returns them to the user.",
           "caption": "Our team workflow diagram from the hackathon, showing terminology enrichment, the past-case lookup, parallel juries with their legal-document tool, critic revisions and the final summariser. The committed code ended up with five juries rather than four and calls LightRAG directly instead of through a separate agent. The model names are historical examples from the prototype, not a current provider configuration.",
-          "technical": true
+          "technical": true,
+          "dimensions": {
+            "width": 1396,
+            "height": 1484
+          }
         },
         {
           "type": "text",
@@ -105,15 +107,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "[missing decision rationale] Explain whether choosing LightRAG for past verdicts was my call or the team's, and why a knowledge graph seemed a better fit than plain vector search for verdicts that refer to the same laws and features."
-        },
-        {
-          "type": "text",
           "content": "By the final commit the six workspaces held seventeen stored reports, and looking at them now they show what happens when every run counts as precedent. Repeat runs are stored as separate cases, so the NSP auto-flagging feature appears three times in the US-wide workspace. The workspace follows whichever region was selected rather than anything in the feature, so a “Canada-first” personalised-feed test turns up under California, Utah, the US and No Specific Region. And because the ingest step runs the codename expansion again on a report that had already been expanded once, a few entries read “PF (Personalized feed) (Personalized feed)”. More to the point, nothing stops a wrong verdict from being retrieved as a similar past case for the next feature. [Stored workspaces](https://github.com/lcwlouis/techjam-2025/tree/3b51e7c/backend/rags/light_rag/workspaces)"
-        },
-        {
-          "type": "text",
-          "content": "[missing decision rationale] Say whether skipping a human approval step before a report became a past case was a deliberate shortcut for the demo or something we didn't get to."
         }
       ]
     },
@@ -124,11 +118,11 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The jury and critic loops gave us the most trouble near the end. Early on the jurors had the tool that ends the loop, so a jury could declare itself done without the critic ever weighing in. I took it away from them so only the critic could end the loop, and told the critic to call it when its critique was exactly “No major issues found.”, which I loosened to “contains” about an hour and a half later. I also had a go at duplicate messages in the frontend stream, raised the fixed loop limit from one pass to three around the same time a teammate made it a user setting, and tidied up critic names that didn't match their juries. [Loop fixes](https://github.com/lcwlouis/techjam-2025/commit/8d6bc19)"
+          "content": "The jury and critic loops gave us the most trouble near the end. Early on the jurors had the tool that ends the loop, so a jury could declare itself done without the critic ever weighing in. I took it away from them so only the critic could end the loop and told the critic to call it when its critique was exactly “No major issues found.”, and then about an hour and a half later actually handed the critic the tool (which helps) and loosened “exactly” to “contains”. I also had a go at duplicate messages in the frontend stream, raised the fixed loop limit from one pass to three around the same time a teammate made it a user setting, and tidied up critic names that didn't match their juries. [Loop fixes](https://github.com/lcwlouis/techjam-2025/commit/8d6bc19)"
         },
         {
           "type": "text",
-          "content": "A teammate's last pipeline commit moved the exit back to the jurors, who now call it once the critique comes back clean, and the critic no longer has the tool at all. So the loop in the repository isn't quite the one I left, and nothing in the repository compares the two. The same commit also added the LightRAG lookup before the juries, the web search fallback and the fifth jury. [Final pipeline commit](https://github.com/lcwlouis/techjam-2025/commit/44bc248)"
+          "content": "A teammate's last pipeline commit moved the exit back to the jurors, who now call it once the critique comes back clean, and the critic no longer has the tool at all, although its prompt still tells it to call the tool, and the jurors' prompt still wants the critique to be *exactly* the magic phrase while the critic's says *contains*. So the loop in the repository isn't quite the one I left, and nothing in the repository compares the two. The same commit also added the LightRAG lookup before the juries, the web search fallback and the fifth jury. [Final pipeline commit](https://github.com/lcwlouis/techjam-2025/commit/44bc248)"
         },
         {
           "type": "text",

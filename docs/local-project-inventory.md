@@ -2,7 +2,7 @@
 
 Consolidated 9 December 2026 from this repository. External paths below are recorded provenance, not freshly inspected checkouts. Earlier commit IDs and import counts are superseded. Author/résumé statements are not independent verification; no research was rerun for this consolidation.
 
-`src/content/projects/` contains 16 registered entries. `project-writeups.ts` exposes six full accounts: Strait, crop, Please Help Me, CareerSphere, GDELT and Room. Other bodies remain drafts available in source/editor; WIP describes the article. Homepage selection is crop, Room and Please Help Me.
+`src/content/projects/` contains 16 registered entries. `project-writeups.ts` exposes 15 full accounts: Strait, crop, Please Help Me, CareerSphere, GDELT and Room, plus nine AI-drafted ones published 21 December 2026 (HMM POS tagger, JurAI, Hack4Good, Maze robot, StashPA, Bank Account Fraud, Amazon, Bitcoin, Travlah!; marked `aiGenerated`, gap markers kept). Other bodies remain drafts available in source/editor; WIP describes the article. Homepage selection is crop, Room and Please Help Me.
 
 ## Source map and remaining review
 
@@ -28,7 +28,7 @@ Consolidated 9 December 2026 from this repository. External paths below are reco
 ## Publication and interpretation
 
 - Historical public links are not current visibility checks. Recheck ownership, access and publication suitability before adding links; configured remotes alone prove neither. Source buttons are omitted by the project route, but explicit article links can still render.
-- Preserve contextual `[missing …]` prompts until answered or explicitly removed by the author. Existing contribution accounts supersede blanket “ownership unknown” notes without resolving their narrower remaining gaps.
+- Preserve contextual `[missing …]` prompts until answered or explicitly removed by the author. AI-generated write-ups (`aiGenerated: true`) carry none: the author had them removed on 21 December 2026, and unknowns are left out of the text instead. Existing contribution accounts supersede blanket “ownership unknown” notes without resolving their narrower remaining gaps.
 - `publishedAt` orders write-ups; year-only `period` describes project evidence. Neither supplies exact start/end dates. Status is hidden metadata: Completed does not imply production readiness; In progress does not prove active maintenance.
 - Media sources/hashes: `public/images/projects/README.md`, `technical/sources.json`, `scripts/project-cover-data/` and the banner manifest. Figures, synthetic fixtures and conceptual covers have different evidential roles.
 

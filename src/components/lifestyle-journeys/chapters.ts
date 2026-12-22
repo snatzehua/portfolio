@@ -1,7 +1,7 @@
-import type { Chapter, ChapterPosition } from "./journey-scroller";
+import type { Chapter } from "./journey-scroller";
 
 /*
- * The Lifestyle chapters as data (no styles), read by the page (scene.tsx, journeys.tsx). Names and titles are the author's; scene() and Label take a chapter by its index here.
+ * The Lifestyle chapters as data (no styles), read by the page (scene.tsx). Names and titles are the author's; scene() and Label take a chapter by its index here.
  */
 export const allChapters: (Chapter & { title: string })[] = [
   { id: "norway", name: "Norway", title: "Exploits in Norway" },
@@ -12,19 +12,12 @@ export const allChapters: (Chapter & { title: string })[] = [
   { id: "forge", name: "At the forge", title: "At the forge" },
 ];
 /* Off the page for now (author request, 9 December 2026), with the camera roll: their scenes stay on disk
-   (sports-bar-scene.tsx, europe-scene.tsx, japan-scene.tsx, platform-scene.tsx, forge-scene.tsx, camera-roll.tsx). */
-const shelved = new Set(["europe", "japan", "forge"]);
+   (sports-bar-scene.tsx, europe-scene.tsx, platform-scene.tsx, forge-scene.tsx, camera-roll.tsx). Japan came back on
+   21 December 2026 as the map (japan-map-scene.tsx); its Shibuya scene (japan-scene.tsx) stays on disk. */
+const shelved = new Set(["europe", "forge"]);
 
-const live = allChapters.filter((chapter) => !shelved.has(chapter.id));
+export const liveChapters = allChapters.filter((chapter) => !shelved.has(chapter.id));
 
-/**
- * A chapter's place among those on the page, zero-padded ("01" of "03"). Its heading and the corner tag both count with
- * it, so restoring or shelving a chapter renumbers them together.
- */
-export function chapterPosition(id: string): ChapterPosition {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return { number: pad(live.findIndex((chapter) => chapter.id === id) + 1), total: pad(live.length) };
-}
+/* Chapter headings carry no count since 21 December 2026 (author request), so shelving or restoring one renumbers
+   nothing. */
 
-/** The chapters on the page, in order, each with its place: the corner tag and its menu, and the homepage list. */
-export const chapters = live.map((chapter) => ({ ...chapter, ...chapterPosition(chapter.id) }));

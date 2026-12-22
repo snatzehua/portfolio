@@ -38,6 +38,8 @@
   background: radial-gradient(80vw 70svh at 40% 45%, #f6efe2, transparent 75%), linear-gradient(#ece3d3, #e0d4bf);
 }
 .spainLabel { left: 6vw; top: 12svh; z-index: 30; }
+/* Wide screens: the title's line wraps before the shelter's left edge (27vw + 6.79svh, see --gx), with a gap. */
+@media (min-width: 701px) { .spainLabel { max-width: min(30rem, calc(21vw + 6.79svh - 28px)); } }
 
 /*
  * The bus shelter (bus-stop.tsx) and the waymarker beside it, centred as a group (author request, 7 December 2026, when
@@ -179,22 +181,28 @@
      moved to the middle of the screen; it slides back as the sheet opens. */
   .mapSpot {
     --W: min(76vw, 50svh);
-    left: calc(50% - var(--W) / 2); top: calc(55svh - var(--W) * .745); z-index: 0;
+    left: calc(50% - var(--W) / 2); top: calc(60svh - var(--W) * .745); z-index: 0;
     translate: calc((1 - var(--mu)) * var(--W) * .25) 0; transform: none;
   }
   /* The point the credential turns about: what shows of it stays centred there (--sc, --sf 0 below). */
   .turn {
-    display: block; position: absolute; z-index: 1; left: 50%; top: 56svh; width: 0; height: 0; transform-style: preserve-3d;
+    display: block; position: absolute; z-index: 1; left: 50%; top: 61svh; width: 0; height: 0; transform-style: preserve-3d;
     --ang: calc(var(--tn) * 90deg - (1 - var(--r)) * 12deg);
     --lift: sin(calc(var(--g) * 180deg));
     --sdx: sin(var(--ang)); --sdy: cos(var(--ang));
     translate: calc(var(--ph) * -16vw) calc((1 - var(--r)) * 70svh); rotate: var(--ang); scale: calc(1 + .06 * var(--lift));
   }
-  /* A page is 18svh wide, so the open credential (4 pages) runs from 20svh to 92svh down; the same size closed (no zoom, as on desktop). */
-  .credential { --w: min(18svh, 40vw); --keep: initial; --sc: 0px; --sf: 0px; --grow: 0; top: calc(var(--w) * -.74); translate: none; rotate: none; scale: none; }
+  /* A page is 17svh wide, so the open credential (4 pages) runs from 27svh to 95svh down, under the title and its line; the same size closed (no zoom, as on desktop). */
+  .credential { --w: min(17svh, 40vw); --keep: initial; --sc: 0px; --sf: 0px; --grow: 0; top: calc(var(--w) * -.74); translate: none; rotate: none; scale: none; }
   .phoneSpot {
     left: auto; right: 4vw; top: auto; bottom: 4svh; height: 40svh;
     transform-origin: 50% 180%;
     translate: calc((1 - var(--ph)) * 60vw) 0; --turn: calc((1 - var(--ph)) * 35deg - 3deg); rotate: var(--turn);
   }
+}
+/* Shorter phones (iPhone SE and similar): the title's line takes more of the height, so the credential is a little
+   smaller and lower, running from 36svh to 94svh open. */
+@media (max-width: 700px) and (max-height: 760px) {
+  .turn { top: 65svh; }
+  .credential { --w: min(14.5svh, 40vw); }
 }

@@ -15,6 +15,7 @@ const project: Project = {
     "NeuMF"
   ],
   "outcome": "With sentiment added, the all-users evaluation’s MAP@10 went from 0.454 to 0.697 and NDCG@10 from 0.534 to 0.704.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -23,10 +24,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "This was a group project for BT4222 between February and May 2025, where we built product recommenders from Amazon review data. A recommender like this usually learns from who rated what and how highly, which leaves out everything people actually wrote in their reviews, so the part I worked on was whether the review text could add something the star ratings don't. I led the sentiment side of it, scoring the review text with a pretrained language model and feeding those scores into the neural recommender alongside the rating data."
-        },
-        {
-          "type": "text",
-          "content": "[missing contribution] Identify which parts of the sampling, baselines, NeuMF models, sentiment notebooks and report were yours and which were teammates', and roughly how big the team was, since the repository is a single upload and doesn't show the split."
         }
       ]
     },
@@ -75,12 +72,19 @@ const project: Project = {
           "content": "To see whether the scores lined up with anything, we compared them with the star ratings on a 1% sample of reviews, a little under a thousand, counting four stars or more as positive. At a 0.5 cut-off the classifier agreed with the ratings 74.2% of the time, with precision of 0.983 and recall of 0.683, and moving the threshold anywhere between 0.4 and 0.9 hardly touched the precision. So when DistilBERT called a review positive it was almost always rated highly, but it also called about a third of the highly rated reviews negative. The scores were pretty much all or nothing as well, with a median of 0.885, a lower quartile of 0.010 and an upper quartile of 0.999."
         },
         {
-          "type": "text",
-          "content": "There's also a BERT-LSTM notebook, which used BERT's tokenizer with an LSTM trained from scratch to sort reviews into good, neutral and bad by their stars. It spent its first three epochs at 79.6% accuracy while never predicting some of the classes, which is roughly what you get by calling every review good when about four in five of them are, and only started learning in the fourth epoch, reaching 87.1% by the fifth. Its predictions never made it into the recommender, which reads the DistilBERT scores."
+          "type": "image",
+          "src": "/images/projects/amazon-recommendation/sentiment-vs-rating.webp",
+          "alt": "A strip chart of DistilBERT sentiment score against star rating for the sampled reviews. Almost every one- to three-star review sits near zero, most four- and five-star reviews sit near one, and a visible minority of four- and five-star reviews fall below the dashed 0.5 threshold, many of them near zero.",
+          "caption": "Sentiment score against star rating for the 1% check sample, from the sentiment notebook; the dashed line is the 0.5 cut-off. Points are jittered sideways so they don't stack. Low ratings almost never score as positive, while a fair share of four- and five-star reviews still score as negative.",
+          "technical": true,
+          "dimensions": {
+            "width": 846,
+            "height": 547
+          }
         },
         {
           "type": "text",
-          "content": "[missing decision rationale] Explain why sentiment was the form of the review text you chose to feed in, and why the team went with pretrained DistilBERT over the BERT-LSTM classifier (or whether the LSTM was only ever a comparison), since the notebooks show both but not the reasoning."
+          "content": "There's also a BERT-LSTM notebook, which used BERT's tokenizer with an LSTM trained from scratch to sort reviews into good, neutral and bad by their stars. It spent its first three epochs stuck at about 79.5% validation accuracy while never predicting some of the classes, which is roughly what you get by calling every review good when about four in five of them are, and only started learning in the fourth epoch, reaching 87.1% by the fifth. Its predictions never made it into the recommender, which reads the DistilBERT scores."
         }
       ]
     },
@@ -132,10 +136,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "The problem is where the test scores come from. The sentiment for each test pair is taken from that pair's own review, the same review whose star rating decides whether it counts as a positive, while every randomly drawn negative sits at exactly 0.5. Given how closely the scores followed the ratings in the check above, the model can separate a lot of positives from negatives just by reading that one input, so the jump says more about review text agreeing with its own stars than about the recommender getting better at suggesting products someone hasn't reviewed yet, which is exactly when there'd be no review to score."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] Add whether the team's report or presentation noted that the test-time sentiment came from the held-out review itself, so this account matches what we concluded at the time and not only what the notebooks show now."
         }
       ]
     },

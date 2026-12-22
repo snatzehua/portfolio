@@ -1,10 +1,10 @@
 import SectionHeader from "@/components/portfolio/section-header";
 import EssayViewer from "@/components/portfolio/photo-gallery";
 import JourneyScroller from "./journey-scroller";
-import { chapters } from "./chapters";
 import NorwayScene from "./norway-scene";
 import RouteScene from "./route-scene";
 import SpainScene from "./spain-scene";
+import JapanMapScene from "./japan-map-scene";
 import s from "./journeys.module.css";
 
 /*
@@ -29,12 +29,14 @@ export default function LifestyleJourneys() {
       </div>
 
       <EssayViewer>
-        <JourneyScroller chapters={chapters}>
+        <JourneyScroller>
           <NorwayScene />
 
           <SpainScene />
 
           <RouteScene />
+
+          <JapanMapScene />
         </JourneyScroller>
       </EssayViewer>
     </div>

@@ -16,6 +16,7 @@ const project: Project = {
     "PyTorch"
   ],
   "outcome": "My selected LightGBM, GraphSAGE and GAT blend scored 0.95113 ROC AUC on the private competition split.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -27,17 +28,18 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "Most of the training file isn't labelled either. Of its 141,772 transactions, only 31,235 have a label, and 3,644 of those are illicit, so roughly 11.7% of what I could learn from was fraud. That share also swings around a lot from one step to the next, from under 2% in the first six steps to as much as 36% in some later ones, and the test period includes step 43, where the original Elliptic data marks a dark-market shutdown. I ran the experiments between 18 and 23 October 2026, with Claude Code helping me write the code and keep the experiment log, and the competition closed on the 24th."
+          "content": "Most of the training file isn't labelled either. Of its 141,772 transactions, only 31,235 have a label, and 3,644 of those are illicit, so roughly 11.7% of what I could learn from was fraud. That share also swings around a lot from one step to the next, from under 2% in the first six steps to as much as 36% in some later ones, and the test period includes step 43, where the original Elliptic data marks a dark-market shutdown. I ran the experiments between 18 and 23 October 2026, before the competition closed on the 24th. Claude Code and OpenAI Codex helped throughout, with the code, running and analysing the experiments and drafting the report and documentation (my AI usage declaration for the module says as much), and most of the numbers below come from the experiment log kept along the way."
         },
         {
           "type": "image",
           "src": "/images/projects/technical/bitcoin-timeline.png",
+          "alt": "Bar chart of labelled licit and illicit training transactions for time steps 1 to 35, grey bars for unlabelled test transactions in steps 36 to 49, and a line showing the illicit share in training rising and falling sharply between steps.",
           "caption": "Original project data-audit figure: labelled training transactions by time step, hidden-label test transactions in grey, and the changing illicit share in training. It explains the temporal validation problem; it is not model performance or a post-hoc reconstruction of test labels.",
-          "technical": true
-        },
-        {
-          "type": "text",
-          "content": "[missing contribution] Describe how the modelling decisions were split between me and Claude Code, for example which ideas I proposed, which it suggested and how I chose between them, so the reader can see which judgments were mine."
+          "technical": true,
+          "dimensions": {
+            "width": 1920,
+            "height": 1120
+          }
         }
       ]
     },
@@ -51,12 +53,29 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "So I computed neighbour features on what I called the visible graph, the labelled training transactions plus the test transactions, and kept the plain degree counts on the full edge list since those were consistent in both periods. The graph was clearly worth the trouble, too. Illicit transactions cluster tightly around shared hubs, and 23.4% of an illicit transaction's links went to other illicit transactions, against 1.5% for a licit one, so knowing who a transaction traded with says a fair bit about it."
+          "content": "So I computed neighbour features on what I called the visible graph, the labelled training transactions plus the test transactions, and kept the plain degree counts on the full edge list since those were consistent in both periods. The graph was clearly worth the trouble, too. Illicit transactions cluster tightly around shared hubs, and 23.4% of an illicit transaction's links went to other illicit transactions, against 1.5% for a licit one, so knowing who a transaction traded with says a fair bit about it. Most illicit transactions only have one link, though, and the clusters form around a small group of illicit hubs with somewhere between 30 and 150 links each."
+        },
+        {
+          "type": "image",
+          "src": "/images/projects/bitcoin-fraud-graph/neighbourhood.webp",
+          "alt": "Left, stacked bars of where each class's links go: for illicit transactions 17% to licit, 23% to illicit and 59% to unknown neighbours; for licit transactions 53% to licit, a sliver to illicit and 45% to unknown. Right, log-scale degree distributions for licit, illicit and unknown transactions, with medians of 2, 1 and 2 links.",
+          "caption": "Original data-audit figure from the training data. Left: the share of each class's links going to licit (blue), illicit (orange) and unlabelled (grey) neighbours. Right: the share of transactions with at least a given number of links, on log scales. It describes the training graph, not model output.",
+          "technical": true,
+          "dimensions": {
+            "width": 2080,
+            "height": 800
+          }
         },
         {
           "type": "image",
           "src": "/images/projects/bitcoin-graph.webp",
-          "caption": "An anonymised transaction graph and an illicit-node neighbourhood. This figure illustrates the data structure."
+          "alt": "Network drawing of all 1,653 transactions in time step 28, mostly grey unlabelled chains with a blue cluster of licit transactions and smaller orange clusters of illicit ones, beside a zoomed view of the 107 transactions within three hops of one illicit hub.",
+          "caption": "Original data-audit figure. Left: every transaction in time step 28 (1,369 unlabelled in grey, 199 licit in blue, 85 illicit in orange), which form one connected graph. Right: the 107 transactions within three hops of one illicit hub. It shows the data structure, not model predictions.",
+          "technical": true,
+          "dimensions": {
+            "width": 1400,
+            "height": 700
+          }
         }
       ]
     },
@@ -66,7 +85,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "My first submission was a plain LightGBM on all 165 features and all 35 training steps. It scored 0.9966 ROC AUC averaged over two time-based validation folds (train on steps 1 to 23 and score 24 to 29, then train on 1 to 29 and score 30 to 35) and 0.94067 on the public leaderboard, which put it at about 67th of the 71 teams there at the time. A Random Forest I tried scored 0.92120, a whole 0.00001 above the Kaggle-provided baseline, so the provided baseline was very likely a Random Forest as well."
+          "content": "My first submission was a plain LightGBM on all 165 features and all 35 training steps. It scored 0.9966 ROC AUC averaged over two time-based validation folds (train on steps 1 to 23 and score 24 to 29, then train on 1 to 29 and score 30 to 35) and 0.94067 on the public leaderboard, which put it at about 67th of the 71 teams there at the time. I never actually got the Evaluation page through the Kaggle CLI, so ROC AUC as the leaderboard metric is an inference from how the scores behaved, although the scores leave little room for anything else. A Random Forest I tried scored 0.92120, a whole 0.00001 above the Kaggle-provided baseline, so the provided baseline was very likely a Random Forest as well."
         },
         {
           "type": "text",
@@ -120,7 +139,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "Across my first nine submissions, validation AUC and the public score had a Spearman correlation of −0.23, which is to say validation was no help at all for picking between them. I tried rebuilding it. Re-running each submitted model from eight earlier cutoffs, I compared 40 scoring schemes, and the best one trained up to step 17 and scored steps 18 to 35. That brought validation AUCs down into the leaderboard's range and raised the correlation to 0.63, and it got all 18 comparisons between good and clearly bad models right, but only 6 of 11 between good models. When I shuffled the leaderboard scores, the best of 40 schemes still reached at least 0.63 about 31% of the time, so even that improvement wasn't convincing, and it got every comparison involving the GraphSAGE blend wrong."
+          "content": "Across my first nine submissions, validation AUC and the public score had a Spearman correlation of −0.23, which is to say validation was no help at all for picking between them. I tried rebuilding it. Re-running each submitted model from eight earlier cutoffs, I compared 40 scoring schemes, and the best one trained up to step 17 and scored steps 18 to 35. That brought validation AUCs down into the leaderboard's range and raised the correlation to 0.63, and it got all 18 comparisons between good and clearly bad models right, but only 6 of 11 between good models. When I shuffled the leaderboard scores, the best of 40 schemes still reached at least 0.63 about 31% of the time, so even that improvement wasn't convincing, and it got all five comparisons between the GraphSAGE blend and another good model wrong."
         },
         {
           "type": "text",
@@ -160,7 +179,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "The models produce scores on different scales, so blending their ranks gives a shared ordering. The resulting score is useful for ranking transactions, although it should not be read as a calibrated probability of fraud."
+          "content": "The models produce scores on different scales, so blending their ranks gives them a shared ordering to agree or disagree on. What comes out is good for ranking transactions against each other, but I wouldn't read it as a calibrated probability of fraud, since the rank step throws that information away."
         },
         {
           "type": "text",
@@ -178,15 +197,11 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "[missing decision rationale] Confirm which two submissions were finally selected on Kaggle and why #18 ended up in the pair instead of following the logged plan exactly, so the selection reads as a decision rather than an outcome."
-        },
-        {
-          "type": "text",
           "content": "The private split didn't agree with the public one any more than my validation had. #16, my best public score at 0.95938, scored 0.94573 privately, and the plain LightGBM and GraphSAGE blend from 20 October (#9) would have been my best private result at 0.95294, but I didn't select it. I'm using the selected submission's result here rather than picking the best private score after the fact from all 18. It's also a ranking score on one held-out set of anonymised transactions, so it says how well the blend ordered this competition's test period, not how a deployed fraud system would do."
         },
         {
           "type": "text",
-          "content": "The competition closed on 24 October with a few ideas still on the list, like local-feature versions of GAT and temporal graph models, and the neural models never got proper tuning (no learning-rate or epoch search)."
+          "content": "The competition ended with a few ideas still on the list, like local-feature versions of GAT and temporal graph models, and the neural models never got proper tuning (no learning-rate or epoch search)."
         }
       ]
     }

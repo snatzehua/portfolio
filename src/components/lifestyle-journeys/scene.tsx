@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { media } from "@/content/media";
-import { allChapters, chapterPosition } from "./chapters";
+import { allChapters } from "./chapters";
 import s from "./journeys.module.css";
 
 /* Shared parts for the Lifestyle chapters: scene frame props, chapter label and viewer photo (the chapter list is chapters.ts). */
@@ -22,16 +22,15 @@ export function Photo({ src, alt, className, sizes = "40vw", aspect, priority }:
 }
 
 /**
- * A chapter's heading: "01 / 03 · name" over its title, both from chapters.ts. The kicker is the chapter's name, the
- * same words as the corner tag and its menu (author decision, 9 December 2026). Shelved scenes still pass their own
+ * A chapter's heading: its name over its title, both from chapters.ts (the "01 / 03" count was removed on 21 December 2026). The kicker is the chapter's name (author
+ * decision, 9 December 2026; the corner tag that repeated it was removed on 21 December 2026). Shelved scenes still pass their own
  * `kicker` and `title`; drop both when restoring one, and set the chapter's name and title in chapters.ts instead.
  */
 export function Label({ index, kicker, title, children, className }: { index: number; kicker?: string; title?: string; children?: ReactNode; className?: string }) {
   const { id, name, title: chapterTitle } = allChapters[index];
-  const { number, total } = chapterPosition(id);
   return (
     <header className={`${s.label} ${className ?? ""}`}>
-      <p className={s.kicker}>{number} / {total} · {kicker ?? name}</p>
+      <p className={s.kicker}>{kicker ?? name}</p>
       <h2 id={`${id}-title`}>{title ?? chapterTitle}</h2>
       {children}
     </header>

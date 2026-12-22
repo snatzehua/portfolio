@@ -32,6 +32,8 @@ export interface Project {
   repository?: string;
   demo?: string;
   outcome: string;
+  /** The write-up was drafted by AI from the project's sources; the article shows the AI-generated badge at its top. */
+  aiGenerated?: true;
   sections: ArticleSection[];
 }
 

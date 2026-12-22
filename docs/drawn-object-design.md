@@ -69,7 +69,7 @@ Rendering quality (10 December 2026, after the author pointed to how Stripe Pres
 ## Lifestyle chapters
 
 - Page top: just the Lifestyle heading (the "Camera stack" post-it beside it was removed at the author's request on 15 December 2026).
-- Each chapter's heading is "01 / 03 · name" over the author's title. The name is the chapter's `name` in `chapters.ts`, shared with the corner tag and its menu, so the three always match (Norway; Spain, on foot; Amsterdam → Milan → Rome). The tag appears once the first chapter reaches the top of the screen, and on phones shows only the count, since the heading just below gives the name.
+- Each chapter's heading is the chapter's name over the author's title (its "01 / 03" count was removed at the author's request on 21 December 2026). The name is the chapter's `name` in `chapters.ts` (Norway; Spain, on foot; Amsterdam → Milan → Rome). The corner tag with the count and a chapter menu was removed at the author's request on 21 December 2026.
 
 ### 01 Norway (`norway-scene.tsx`, `a-frame.tsx`, `gable-window.tsx`, `vlog-camera.tsx`, `norway.module.css`)
 
@@ -94,6 +94,7 @@ Two FlixBus leg tickets (Amsterdam → Milano behind, Milano → Roma in front),
 ### Shelved (off the page since 9 December 2026; components kept)
 
 - **European favourites**: `sports-bar-scene.tsx`, a flat bar wall (no side walls) with the Budapest film on a projector screen and the other films filling the wall as TVs and frames (`row()` sizes each row to its width); wall films loop from small silent copies in `public/videos/lifestyle/loops/` and only the main screen has a Watch button. `europe-scene.tsx` is the older photo-wall version.
-- **Japan**: `japan-scene.tsx`, Shibuya Crossing at dusk after the author's reference; the city is static SVG from `shibuya-city.ts`, served from `/lifestyle/shibuya/{dusk,night}-{wide,tall}.svg`; the film plays on the rounded tower's portrait screen and the four photos sit 2 × 2 on QFRONT's landscape screen. `platform-scene.tsx` is a station-platform prototype.
+- **Japan** (live since 21 December 2026): `japan-map-scene.tsx`, a map rather than a drawn object: shaded relief in natural colours, both trips with the selected one prominent, the route coloured by transport and the traveller as a pictogram disc; the film fills the right side and the map follows its scenes (each place from its first shot, caption or not). Its label is the shared Label in white over a corner darkened from the top left. The study and its data pipeline are in `output/japan-cartographic` (README there).
+- **Japan, shelved**: `japan-scene.tsx`, Shibuya Crossing at dusk after the author's reference; the city is static SVG from `shibuya-city.ts`, served from `/lifestyle/shibuya/{dusk,night}-{wide,tall}.svg`; the film plays on the rounded tower's portrait screen and the four photos sit 2 × 2 on QFRONT's landscape screen. `platform-scene.tsx` is a station-platform prototype.
 - **At the forge** (`forge-scene.tsx`) and the closing **camera roll** (`camera-roll.tsx`, `polaroid-string.tsx`).
 - The unused earlier objects (`cabin-window`, `trail-phone`, `camino-marker`, `noren`, `kakejiku`, `ema-rack`) were deleted on 13 December 2026; they are in git history.

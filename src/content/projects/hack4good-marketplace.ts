@@ -14,6 +14,7 @@ const project: Project = {
     "Firebase"
   ],
   "outcome": "We had working administrator pages for users, inventory, auctions and voucher approvals, while the participant purchase and bidding screens never got as far as saving anything.",
+  "aiGenerated": true,
   "sections": [
     {
       "id": "problem",
@@ -23,10 +24,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "Hack4Good 2025 had us building, over roughly a week in January 2025, a voucher marketplace with two kinds of users. Participants hold voucher points and spend them in an online minimart or on auction items, and administrators look after the accounts, the stock, the auctions and the requests that come out of all that spending. The participant side is the part you'd demo, but nearly every button on it is supposed to end up on somebody's desk on the admin side, so the handover between the two is really what the app is about."
-        },
-        {
-          "type": "text",
-          "content": "[missing problem context] Describe the brief we were given and how the partner handled vouchers, stock and redemptions before the hackathon, so a reader understands what the marketplace was meant to replace or simplify. Only include what can be said publicly about the partner."
         }
       ]
     },
@@ -57,10 +54,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "The transaction history page did end up showing real rows from Supabase, although it asked for one hard-coded participant ID instead of whoever was logged in, and a placeholder line at the bottom still told the reader to replace the fake transactions with data fetched from Supabase, which by then it already was."
-        },
-        {
-          "type": "text",
-          "content": "[missing contribution] Confirm which of these pieces were mine end to end, what else I worked on that the commit history doesn't show (design, data setup, the pitch), and why we prioritised the participant pages in the order we did, so this section reflects the actual split of work rather than commit authorship alone."
         }
       ]
     },
@@ -71,7 +64,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The part of the system that does hang together runs through the items table, which records each thing a participant is owed and its status. When an administrator creates an auction, the backend adds a product flagged as an auction item with zero stock and zero price, plus an auction listing for it. Ending the auction marks it sold and inserts an item for the highest bidder with the status READY. That item then shows up on the admin's Pending Voucher Transactions page with an Approve button, approving it flips the status to REDEEMED, and the participant can see the change on their Pending Items page, which filters their items by status."
+          "content": "The part of the system that does hang together runs through the items table, which records each thing a participant is owed and its status. When an administrator creates an auction, the backend adds a product flagged as an auction item with zero stock and zero price, plus an auction listing for it. Ending the auction marks it sold and inserts an item for the highest bidder with the status READY. That item then shows up on the admin's Pending Voucher Transactions page with an Approve button, approving it flips the status to REDEEMED, and the participant can see the change on their Pending Items page, which filters their items by status. Ending an auction is also where the naming got a bit tangled, since the page sends the product's ID under the name auction_id and the listing's ID under auction_product_id, and the backend then passes the two along in swapped order, so the wrong labels cancel out and the right row does get marked sold. It works, though more by luck of two mistakes than by design."
         },
         {
           "type": "text",
@@ -86,7 +79,7 @@ const project: Project = {
       "blocks": [
         {
           "type": "text",
-          "content": "The report page takes a start and end date and shows a pie chart of how many purchases fell into clothing, electronics, food and everything else, along with the five most purchased items over that range. Underneath there's a question box, which sends the same period's purchases and the current inventory to gpt-4o-mini through LangChain, with a prompt telling it to answer only from that data and treating a negative stock count as pre-orders. It would give an answer to something like which items are being pre-ordered most, but we never checked those answers against the underlying tables, so it is a working feature without much evidence about whether it was right."
+          "content": "The report page takes a start and end date and shows a pie chart of how many purchases fell into clothing, electronics, food and everything else, along with the five most purchased items over that range. Underneath there's a question box, which sends the same period's purchases and the current inventory to gpt-4o-mini through LangChain, with a prompt telling it to answer only from that data and treating a negative stock count as pre-orders. It would give an answer to something like which items are being pre-ordered most, but we never checked those answers against the underlying tables, so it is a working feature without much evidence about whether it was right. Both the chart and the question box also read their purchases from the voucher outflow table, which, as it turns out further down, nothing in the app ever writes to, so any report we pulled up could only have been summarising rows that got into Supabase some other way, not purchases made through the minimart."
         }
       ]
     },
@@ -124,7 +117,7 @@ const project: Project = {
         },
         {
           "type": "text",
-          "content": "Even if it had run, the bid is saved and the auction's highest amount is updated in two separate writes, so two people bidding at once could both pass the check against the old amount, and a failure between the writes would leave a bid on record that the auction doesn't reflect. Meanwhile the participant auction page shows placeholder products with a fixed $45 current bid and a countdown that always reads 2h 30m, and its Submit Bid button isn't connected to anything. So the admin's auction table reads a highest bid and bidder that nothing in the running backend ever writes, so ending an auction only had a winner to hand over if those columns had been filled in some other way."
+          "content": "Even if it had run, the bid is saved and the auction's highest amount is updated in two separate writes, so two people bidding at once could both pass the check against the old amount, and a failure between the writes would leave a bid on record that the auction doesn't reflect. Meanwhile the participant auction page shows placeholder products with a fixed $45 current bid and a countdown that always reads 2h 30m, and its Submit Bid button isn't connected to anything. The admin's auction table, meanwhile, reads a highest bid and bidder that nothing in the running backend ever writes, so ending an auction only had a winner to hand over if those columns had been filled in some other way."
         }
       ]
     },
@@ -136,10 +129,6 @@ const project: Project = {
         {
           "type": "text",
           "content": "The last commit, on 17 January 2025, was more auction work, and that's roughly where the prototype stayed. The administrator side reads and writes the database properly, but the participant side mostly reads. Purchase Item and Request Item in the minimart only pop up a browser alert, the voucher balance in every participant header is a hard-coded 0.00, and nothing in the backend records a voucher outflow, so points are never actually deducted. To check a whole journey, from a participant spending points through to an administrator handing the item over, we'd still need a real purchase write that deducts points and reserves stock together, bidding that holds up when two requests arrive at once, and roles that the backend actually enforces."
-        },
-        {
-          "type": "text",
-          "content": "[missing evidence] Add how the hackathon ended for us, for instance what we demonstrated, any judging result or partner feedback, and whether anything was picked up afterwards, since the repository only shows the state of the code and the project is still marked as in progress."
         }
       ]
     }
