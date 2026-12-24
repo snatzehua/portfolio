@@ -93,6 +93,14 @@ const project: Project = {
         {
           "type": "text",
           "content": "Session changes, acceptance history and the undo record are then written in one SQLite transaction, so a failed write can't leave half a plan applied. Undo restores the previous sessions only while the workspace still matches the state right after acceptance; if I've edited things since, it refuses rather than overwriting newer work. Locked sessions still go through conflict checks too. All of that gives replanning a controlled way to change the calendar, though it doesn't say anything about whether the chosen schedule is any good."
+        },
+        {
+          "type": "text",
+          "content": "A separate branch, still unmerged, works on what happens once a session is over. It grew out of an earlier version of the app, so it doesn't include the six candidates or the placement learning described here. On that branch I can mark a session as done, finished early, partly done or skipped, and if there's work left I say how many minutes, so the calendar replans from that figure instead of treating the slot as progress. It only publishes the next three days by default but forecasts 30, which lets work due later claim time early enough. There's also an optional nightly review that applies its changes without waiting for me to accept them, and it stays off unless I turn it on."
+        },
+        {
+          "type": "text",
+          "content": "That branch's 75 automated tests pass, and its recorded browser check followed a partly finished session through to a revised calendar on a disposable database, so it shows the replanning works on made-up records and says nothing yet about my own weeks."
         }
       ]
     },
