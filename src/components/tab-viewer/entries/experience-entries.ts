@@ -59,8 +59,7 @@ export const experienceEntries: ExperienceEntry[] = [
     title: "Data Science Intern",
     subtitle: "Government Technology Agency (GovTech) · Internal Audit",
     startYear: 2026,
-    endYear: "Present",
-    isCurrent: true,
+    endYear: 2026,
     image: "/images/experience/03e053c00a03ed937548f5ea8275db46.png",
     details: [
       "Co-built AuditMate, an LLM-assisted audit-question and response-tracking tool shipped to 30+ auditors.",
