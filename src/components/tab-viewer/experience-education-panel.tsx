@@ -1,5 +1,6 @@
 import SectionHeader from "@/components/portfolio/section-header";
 import Image from "next/image";
+import CodingStats from "./coding-stats";
 import {
   experienceEntries,
   type ExperienceEntry,
@@ -130,6 +131,16 @@ export default function ExperienceEducationPanel() {
           <h2 id="education-heading">Education</h2>
         </div>
         <Timeline entries={educationEntries} label="Education timeline" />
+      </section>
+      <section
+        id="competitive-programming"
+        className="timeline-subsection"
+        aria-labelledby="competitive-programming-heading"
+      >
+        <div className="timeline-subsection-heading">
+          <h2 id="competitive-programming-heading">Competitive programming</h2>
+        </div>
+        <CodingStats />
       </section>
     </div>
   );

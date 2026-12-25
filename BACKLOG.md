@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-26 — Background: a "Competitive programming" section under Education (`coding-stats.tsx`, data in `src/content/coding-stats.ts`): contest results, then the Codeforces rating and LeetCode per-language counts, each linked and dated, refreshed weekly (author request).
 - 2026-12-26 — Background: removed the white circles around the NUS, Raffles, Synapxe and MINDEF (RSAF) logos, on `/experience` and the homepage passes; the originals stay in `public/images/` (author request).
 - 2026-12-26 — Reading: added "Love and ambition" by Kahlil Lalji (Society & ideas) and DeepSeek's 3FS (Software engineering) to the Bookshelf.
 - 2026-12-25 — Project prints: a lit lamp now lights the whole frame, down both sides and faintly along the bottom, not just the top rail (author request).
