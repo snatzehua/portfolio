@@ -11,18 +11,14 @@
 .jm-track { position: relative; }
 
 /* The chapter's label (Label, scene.tsx) in white over the darkened corner; the region under it. */
-.jm-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(85% 62% at 0 0, #0b1611c2, #0b161170 42%, #0b161100 72%); }
+.jm-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(105% 74% at 0 0, #0b1611d1, #0b1611ad 42%, #0b161100 84%); }
 .jm #jm-label { position: absolute; z-index: 3; left: var(--pad); top: max(7svh, 40px); max-width: min(30rem, 40vw); color: #fff; pointer-events: none; text-shadow: 0 1px 12px #0b161166; }
 .jm #jm-label > header { position: static; max-width: none; }
+.jm #jm-label > header > p:last-of-type { opacity: 1; }
 .jm #jm-stage > :is(#jm-travel, #jm-scale, #jm-trips, #jm-inset, #jm-moment, #jm-hint) { z-index: 2; }
 @media (max-width: 700px) {
   .jm #jm-label { top: 60px; max-width: none; right: var(--pad); }
-  .jm-scrim { background: radial-gradient(140% 48% at 0 0, #0b1611c9, #0b161170 45%, #0b161100 78%); }
-  /* On phones the trip selector sits in the darkened corner too. */
-  .jm #jm-trips button { color: #ffffffb3; }
-  .jm #jm-trips button:is(:hover, :focus-visible) { color: #fff; }
-  .jm #jm-trips button[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
-  .jm #jm-trips button:focus-visible { outline-color: #fff; }
+  .jm-scrim { background: linear-gradient(#0b1611d1, #0b1611a8 210px, #0b161100 380px); }
 }
 
 .jm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -62,6 +58,11 @@
 .jm #jm-scale, .jm #jm-hint { display: none; }
 .jm #jm-trips { top: 14px; left: var(--pad); right: auto; }
 .jm #jm-region { font-size: 14px; }
+  /* On phones the trip selector sits in the darkened corner too. */
+  .jm #jm-trips button { color: #ffffffb3; }
+  .jm #jm-trips button:is(:hover, :focus-visible) { color: #fff; }
+  .jm #jm-trips button[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+  .jm #jm-trips button:focus-visible { outline-color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .jm #jm-hint { display: none; } }
 
