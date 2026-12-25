@@ -51,7 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
-- 2026-12-26 — Lifestyle: the Japan chapter has a line under its title like the other three (author request; wording drafted from the map's itinerary, for the author to edit); the map's shading reaches further so it stays readable, and the phone trip selector is white on it as intended.
+- 2026-12-26 — Lifestyle: the Japan chapter has a line under its title like the other three (author request; wording drafted from the map's itinerary, for the author to edit); the map's shading reaches further so it stays readable, and the phone trip selector is white on it as intended. The label is sized by the map's own width so it clears the locator map, which hides when the map is under 540px wide.
 - 2026-12-26 — Background: a "Competitive programming" section under Education (`coding-stats.tsx`, data in `src/content/coding-stats.ts`): contest results, then the Codeforces rating and LeetCode per-language counts, each linked and dated, refreshed weekly (author request).
 - 2026-12-26 — Background: removed the white circles around the NUS, Raffles, Synapxe and MINDEF (RSAF) logos, on `/experience` and the homepage passes; the originals stay in `public/images/` (author request).
 - 2026-12-26 — Reading: added "Love and ambition" by Kahlil Lalji (Society & ideas) and DeepSeek's 3FS (Software engineering) to the Bookshelf.
