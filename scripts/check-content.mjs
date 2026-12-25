@@ -135,5 +135,5 @@ for (const [name, stats] of Object.entries({ codeforcesStats, leetcodeStats })) 
   assert(isDay(stats.asOf), `${name} asOf must be a valid YYYY-MM-DD date: ${stats.asOf}`);
 }
 assert(isCount(codeforcesStats.rating) && isCount(codeforcesStats.maxRating) && codeforcesStats.maxRating >= codeforcesStats.rating, 'Codeforces ratings must be whole numbers, with maxRating at least rating');
-assert(leetcodeStats.solvedByLanguage.length > 0 && leetcodeStats.solvedByLanguage.every(({ language, solved }) => language.trim() && isCount(solved)), 'LeetCode needs a language and a whole number solved per row');
-console.log(`coding stats: Codeforces ${codeforcesStats.rating} (${codeforcesStats.asOf}), LeetCode ${leetcodeStats.solvedByLanguage.length} languages (${leetcodeStats.asOf}) checked.`);
+assert(['easy', 'medium', 'hard'].every(level => Number.isInteger(leetcodeStats.solved[level]) && leetcodeStats.solved[level] >= 0), 'LeetCode needs whole numbers solved for easy, medium and hard');
+console.log(`coding stats: Codeforces ${codeforcesStats.rating} (${codeforcesStats.asOf}), LeetCode ${Object.values(leetcodeStats.solved).join('/')} (${leetcodeStats.asOf}) checked.`);

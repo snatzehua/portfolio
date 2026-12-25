@@ -16,7 +16,9 @@ export default function CodingStats() {
         </div>
         <div>
           <dt><ExternalLink href={leetcodeStats.url}>LeetCode solved</ExternalLink></dt>
-          {leetcodeStats.solvedByLanguage.map(({ language, solved }) => <dd key={language}>{solved} {language}</dd>)}
+          <dd>{leetcodeStats.solved.easy} easy</dd>
+          <dd>{leetcodeStats.solved.medium} medium</dd>
+          <dd>{leetcodeStats.solved.hard} hard</dd>
         </div>
       </dl>
       <p className="meta-line"><span>Last updated <time dateTime={updated}>{dateFormat.format(new Date(`${updated}T00:00:00Z`))}</time></span></p>
