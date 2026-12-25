@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-25 — Project prints: a lit lamp now lights the whole frame, down both sides and faintly along the bottom, not just the top rail (author request).
 - 2026-12-25 — Project medals: a band of light crosses the award seal when its print is pointed at or keyboard-focused, on the homepage and `/projects`, and the disc stays a little brighter meanwhile (author request).
 - 2026-12-25 — Writing: "Multi-Agent Collaboration Routing" (ICPC 2026 Online Challenge 2, `icpc-challenge-2.ts`) in Extras, drafted from the author's solver, README and test scripts, with three drawn figures (originals in `public/images/icpc-challenge-2/`) and benchmarks rerun on generated cases. The problem is linked and described briefly, not reproduced, because the challenge rules ask participants to keep the competition questions confidential. No contest score or rank until the author supplies one.
 - 2026-12-24 — Background: the GovTech Data Science Intern role has ended (author request), so it reads 2026 and its pass is off the homepage.
