@@ -68,7 +68,7 @@ Run from the repository root with npm and the committed `package-lock.json`: `np
 
 ## Background (`/experience`)
 
-Experience and Education data live in `src/components/tab-viewer/entries/`. Both render as date-range rows sorted by end year (Present first), then start year, descending, with aligned logos; current rows have a green side rule and light tint. Anchors: `#work-experience`, `#education`.
+Experience and Education data live in `src/components/tab-viewer/entries/`. Both render as date-range rows sorted by end year (Present first), then start year, descending, with aligned logos; current rows have a green side rule and light tint. Competitive programming follows Education (`coding-stats.tsx`, 26 December 2026, author request): contest results, then the Codeforces rating and LeetCode per-language counts from `src/content/coding-stats.ts`, each linked to its source; the profiles' numbers carry the date they were read and are refreshed weekly (LeetCode languages are never added up, since a problem can count in two). Anchors: `#work-experience`, `#education`, `#competitive-programming`.
 
 ## Lifestyle (`/lifestyle`)
 
