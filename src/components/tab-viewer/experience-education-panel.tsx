@@ -112,36 +112,31 @@ export default function ExperienceEducationPanel() {
         title="Background"
         headingId="experience-heading"
       />
-      <section
-        id="work-experience"
-        className="timeline-subsection"
-        aria-labelledby="work-experience-heading"
-      >
-        <div className="timeline-subsection-heading">
-          <h2 id="work-experience-heading">Work experience</h2>
-        </div>
-        <Timeline entries={experienceEntries} label="Experience timeline" />
-      </section>
-      <section
-        id="education"
-        className="timeline-subsection"
-        aria-labelledby="education-heading"
-      >
-        <div className="timeline-subsection-heading">
-          <h2 id="education-heading">Education</h2>
-        </div>
-        <Timeline entries={educationEntries} label="Education timeline" />
-      </section>
-      <section
-        id="competitive-programming"
-        className="timeline-subsection"
-        aria-labelledby="competitive-programming-heading"
-      >
-        <div className="timeline-subsection-heading">
-          <h2 id="competitive-programming-heading">Competitive programming</h2>
-        </div>
+      <div className="background-layout">
         <CodingStats />
-      </section>
+        <div className="background-timelines">
+          <section
+            id="work-experience"
+            className="timeline-subsection"
+            aria-labelledby="work-experience-heading"
+          >
+            <div className="timeline-subsection-heading">
+              <h2 id="work-experience-heading">Work experience</h2>
+            </div>
+            <Timeline entries={experienceEntries} label="Experience timeline" />
+          </section>
+          <section
+            id="education"
+            className="timeline-subsection"
+            aria-labelledby="education-heading"
+          >
+            <div className="timeline-subsection-heading">
+              <h2 id="education-heading">Education</h2>
+            </div>
+            <Timeline entries={educationEntries} label="Education timeline" />
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
