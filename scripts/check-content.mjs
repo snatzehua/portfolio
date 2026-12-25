@@ -126,3 +126,19 @@ assert(bookshelfHighlightCount <= 12, `At most 12 Bookshelf highlights fit the h
 console.log(`bookshelf: ${bookshelfEntries.length} entries (${bookshelfHighlightCount} highlights); fields, https URLs, types, categories, dates and duplicates checked.`);
 console.log(`Project periods: ${projects.length}/${projects.length} year-only; ${fullProjectWriteupSlugs.length} full writeups and ${projects.length - fullProjectWriteupSlugs.length} preserved drafts shown as WIP.`);
 await checkProjectCovers(projects.map(project => project.cover));
+
+const { codeforcesStats, leetcodeStats, contestResults } = loadContent('src/content/coding-stats.ts');
+const isCount = value => Number.isInteger(value) && value > 0;
+const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+for (const [name, stats] of Object.entries({ codeforcesStats, leetcodeStats })) {
+  assert(stats.url.startsWith('https://'), `${name} url must be https`);
+  assert(isDay(stats.asOf), `${name} asOf must be a valid YYYY-MM-DD date: ${stats.asOf}`);
+}
+assert(isCount(codeforcesStats.rating) && isCount(codeforcesStats.maxRating) && codeforcesStats.maxRating >= codeforcesStats.rating, 'Codeforces ratings must be whole numbers, with maxRating at least rating');
+assert(leetcodeStats.solvedByLanguage.length > 0 && leetcodeStats.solvedByLanguage.every(({ language, solved }) => language.trim() && isCount(solved)), 'LeetCode needs a language and a whole number solved per row');
+for (const contest of contestResults) {
+  for (const field of ['title', 'href', 'detail', ...('result' in contest ? ['result'] : [])]) assert(typeof contest[field] === 'string' && contest[field].trim(), `Contest result missing ${field}: ${contest.title}`);
+  assert(/^(https:\/\/|\/)/.test(contest.href), `Contest href must be https or a site path: ${contest.href}`);
+  assert(isDay(contest.date.length === 7 ? `${contest.date}-01` : contest.date), `Contest date must be YYYY-MM or YYYY-MM-DD: ${contest.date}`);
+}
+console.log(`coding stats: Codeforces ${codeforcesStats.rating} (${codeforcesStats.asOf}), LeetCode ${leetcodeStats.solvedByLanguage.length} languages (${leetcodeStats.asOf}), ${contestResults.length} contests checked.`);
