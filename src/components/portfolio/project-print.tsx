@@ -49,7 +49,7 @@ const ProjectPrint = memo(function ProjectPrint({ project, lit, priority = false
           </span>
         </span>
         <span className="print-drop" aria-hidden="true" />
-        {project.award && <span className="print-medal-hang"><PrintMedal place={project.award.place} /></span>}
+        {project.award && <span className="print-medal-hang"><PrintMedal place={project.award.place} /><span className="print-medal-shine" aria-hidden="true" /></span>}
       </span>
       <div className="print-label">
         {/* Just the name, its years on a smaller line under it, and what it is (author, 15 December 2026: the medium and credit lines went, and the award line,
