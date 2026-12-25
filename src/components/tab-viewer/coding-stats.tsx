@@ -23,11 +23,9 @@ export default function CodingStats() {
           <dd>{leetcodeStats.solved.hard} hard</dd>
         </div>
         <div>
-          <dt>
-            <ExternalLink href={kattisStats.url}>Kattis score</ExternalLink>
-            <span className="coding-stats-date">As of <time dateTime={kattisStats.asOf}>{formatDay(kattisStats.asOf)}</time></span>
-          </dt>
+          <dt><ExternalLink href={kattisStats.url}>Kattis score</ExternalLink></dt>
           <dd>{kattisStats.score}</dd>
+          <dd className="coding-stats-date">As of <time dateTime={kattisStats.asOf}>{formatDay(kattisStats.asOf)}</time></dd>
         </div>
       </dl>
       <p className="meta-line"><span>Last updated <time dateTime={updated}>{formatDay(updated)}</time></span></p>

@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-26 — Background: the Extras numbers sit under their labels, left-aligned, instead of on the right (author request).
 - 2026-12-26 — Background: the Extras table shows LeetCode problems solved as easy, medium and hard instead of by language, and the Kattis score (updated by hand, with its own date) (author request).
 - 2026-12-26 — Background: the Work experience, Education and side-table headings are the size of Essays and Extras on Writing (19px), and "Coding stats" is now headed "Extras" (author request; briefly "At a glance").
 - 2026-12-26 — Lifestyle: the Japan chapter has a line under its title like the other three (author request; wording drafted from the map's itinerary, for the author to edit); the map's shading reaches further so it stays readable, and the phone trip selector is white on it as intended. The label is sized by the map's own width so it clears the locator map, which hides when the map is under 540px wide.
