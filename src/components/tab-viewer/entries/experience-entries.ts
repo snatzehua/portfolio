@@ -16,7 +16,7 @@ export const experienceEntries: ExperienceEntry[] = [
     startYear: 2022,
     endYear: 2022,
     subtitle: "Republic of Singapore Air Force (RSAF)",
-    image: "/images/experience/MINDEF-logo-circle.png",
+    image: "/images/experience/mindef-crest.png",
     details: ["Air Grading in Jandakot, Australia"],
     year: "2022",
   },
@@ -25,7 +25,7 @@ export const experienceEntries: ExperienceEntry[] = [
     subtitle: "National University of Singapore (NUS)",
     startYear: 2024,
     endYear: 2026,
-    image: "/images/education/NUS-logo-circle.png",
+    image: "/images/education/nus-crest.png",
     details: [
       "CS1010 Programming Methodology teaching assistant",
       "CP3880 Advanced Technology Attachment Programme (ATAP) tutor",
@@ -39,7 +39,7 @@ export const experienceEntries: ExperienceEntry[] = [
     subtitle: "Synapxe Pte Ltd",
     startYear: 2025,
     endYear: 2025,
-    image: "/images/experience/synapxe-logo-edited.png",
+    image: "/images/experience/synapxe-logo.png",
     details: [
       "Automated data migration and processing workflows for HEALIX using AWS, Python, Bash and Excel VBA.",
       "Developed AWS Lambda tooling to publish researchers’ results to Tableau.",
@@ -74,7 +74,7 @@ export const experienceEntries: ExperienceEntry[] = [
     startYear: 2026,
     endYear: "Present",
     isCurrent: true,
-    image: "/images/education/NUS-logo-circle.png",
+    image: "/images/education/nus-crest.png",
     details: [
       "Research on cross-sectional equity return prediction and model interpretability.",
       "Comparing linear, tree-based and deep-learning models in a cost-aware long–short equity strategy.",

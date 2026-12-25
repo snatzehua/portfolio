@@ -11,7 +11,6 @@
 .timeline-present .timeline-year { color: var(--accent); font-weight: 500; }
 .timeline-entry-header { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; align-items: center; }
 .timeline-logo { width: 72px; height: 72px; object-fit: contain; flex-shrink: 0; }
-.timeline-logo[src*="synapxe"] { border-radius: 50%; background: #fff; }
 .timeline-entry h3 { font-size: 17px; font-weight: 550; line-height: 1.5; letter-spacing: -.025em; }
 .timeline-organisation { font-size: 14px; color: var(--muted); margin-top: 3px; }
 .timeline-entry-header .timeline-year { margin-top: 6px; }

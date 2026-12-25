@@ -41,7 +41,7 @@ Open work, lasting decisions and completed changes.
 - Keep the navigation off-white; the full-width green strip was rejected.
 - Do not restore "Projects, experiments, and things I'm still figuring out" or its small muted treatment.
 - Background dates belong on one compact line below the organisation; the stacked start/dash/end range was rejected.
-- Keep Synapxe's white circle and clip its square corners; the multiply treatment was superseded.
+- Background logos sit straight on the page with no white circle behind them (author request, 26 December 2026; replaces the earlier decision to keep Synapxe's circle). White that belongs to a crest, such as the NUS shield, stays.
 - Separate Extras and Bookshelf with a fine rule; tinted panels and a heavy charcoal rule were rejected.
 - Keep shelf shading, but omit the rejected edge lines and hover drop shadow.
 - Do not revive the rejected first-person Camino gravel-trail/boots scene.
@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-26 — Background: removed the white circles around the NUS, Raffles, Synapxe and MINDEF (RSAF) logos, on `/experience` and the homepage passes; the originals stay in `public/images/` (author request).
 - 2026-12-26 — Reading: added "Love and ambition" by Kahlil Lalji (Society & ideas) and DeepSeek's 3FS (Software engineering) to the Bookshelf.
 - 2026-12-25 — Project prints: a lit lamp now lights the whole frame, down both sides and faintly along the bottom, not just the top rail (author request).
 - 2026-12-25 — Project medals: a band of light crosses the award seal when its print is pointed at or keyboard-focused, on the homepage and `/projects`, and the disc stays a little brighter meanwhile (author request).
