@@ -116,11 +116,25 @@
 
 /* The award seal (print-medal.tsx, author requests 14 December 2026), pasted flat over the frame's top-right corner,
    its disc a little in from the moulding's corner (down and to the left, author, 14 December 2026) and turned very slightly, sized with the print and kept inside the window. It lies on the
-   frame, so its shadow is tight and falls just down and to the right; it doesn't move. */
+   frame, so its shadow is tight and falls just down and to the right; it doesn't move; only the light on its metal does (.print-medal-shine, below). */
 .print-wall .print-medal-hang { --seal: clamp(50px, 17cqi, 68px); position: absolute; z-index: 3; top: calc(var(--print-moulding) * -.5 - var(--seal) * .4375 + var(--seal) * .28); /* the disc's centre (28 of 64 units down) a little below and left of the moulding's corner */ transform-origin: 50% 27%;
   right: calc(-1 * min(var(--seal) * .5 + var(--print-moulding) * .5 - var(--seal) * .3, var(--print-bleed) - 10px)); /* never past the window's edge */
   width: var(--seal); pointer-events: none; rotate: 3deg; }
 .print-wall .print-medal { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(.6px 1px .5px #16181673) drop-shadow(1.5px 2.5px 2px #16181638); }
+/* The shine (author request, 25 December 2026): pointing at or keyboard-focusing the print sends one band of light
+   across the seal's metal, from the lit side to the shaded one, and leaves the disc a little brighter until the pointer
+   goes. Clipped to the disc (25 of 64 units round, centred at 32, 28), so the ribbon stays matt. Its own layer above the
+   drawing, transform and opacity only. On leaving it fades out first, then the band returns to its start unseen. */
+.print-wall .print-medal-shine { position: absolute; top: calc(var(--seal) * .0469); left: 10.94%; width: 78.12%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 34% 28%, #ffffff45, #ffffff12 55%, #fff0 80%); transition: opacity var(--motion-base) ease; }
+.print-wall .print-medal-shine::before { content: ""; position: absolute; inset: -25% 0; background: linear-gradient(90deg, #fff0 22%, #ffffff8c 42%, #fffffff2 50%, #ffffff8c 58%, #fff0 78%);
+  transform: rotate(25deg) translateX(-125%); transition: transform 0s linear var(--motion-base); }
+.print-wall .print-link:focus-visible .print-medal-shine { opacity: 1; }
+.print-wall .print-link:focus-visible .print-medal-shine::before { transform: rotate(25deg) translateX(125%); transition: transform calc(var(--motion-slow) * 2) var(--motion-route-ease); }
+@media (hover: hover) {
+  .print-wall .print-link:hover .print-medal-shine { opacity: 1; }
+  .print-wall .print-link:hover .print-medal-shine::before { transform: rotate(25deg) translateX(125%); transition: transform calc(var(--motion-slow) * 2) var(--motion-route-ease); }
+}
 
 /* The museum label, as wide as the frame above it (author request, 13 December 2026): a printed card mounted on thin board, its lit face edged top and left, the board's edge showing
    right and below, a crisp contact shadow and a short cast shadow. The title, its years under it, the tag if any,
