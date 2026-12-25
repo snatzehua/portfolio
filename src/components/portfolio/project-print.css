@@ -11,7 +11,7 @@
    link.
 
    A lit lamp adds light where it falls, strongest just under the lamp and falling off downwards: on the wall round the
-   top of the frame (.print-pool, behind the frame and a little wider), on the frame's top rail (.print-frame-light), on
+   top of the frame (.print-pool, behind the frame and a little wider), on the frame, down its sides (.print-frame-light), on
    the mat (.print-mat-light, with the top rail's sharper shadow), and on the print (the .print-dim shade of an unlit
    print lifts and .print-light brightens the top of the picture). Brightened at the author's request, 13 December
    2026. The hood's lower lip shows the lit reflector, and the frame casts a soft shadow straight down. Every one of
@@ -80,8 +80,12 @@
 .print-wall .print-frame { position: relative; display: block; width: 100%; border: var(--print-moulding) solid; border-color: #3d423e #252926 #1e211f #333834;
   box-shadow: 0 0 0 .5px #16181666, 1px 2px 2px #272b2847, 7px 10px 14px -6px #272b2866; }
 .print-wall .print-frame::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--print-moulding) * -1); box-shadow: inset 1px 1px 0 #ffffff2e, inset -1px -1px 0 #00000052; pointer-events: none; }
-.print-wall .print-frame-light { position: absolute; z-index: 1; top: calc(var(--print-moulding) * -1); left: calc(var(--print-moulding) * -1); right: calc(var(--print-moulding) * -1); height: var(--print-moulding); pointer-events: none;
-  background: radial-gradient(ellipse 72% 300% at 50% 0, #fffaf0b3, #fffaf059 55%, #fffaf000); }
+/* The lamp's light on the moulding, all the way round (author request, 25 December 2026; it lit only the top rail):
+   strongest under the lamp, running down both sides and fading to a trace along the bottom. A ring the moulding's
+   width, the middle masked out; the sides' own shades show through, so the mitres stay. */
+.print-wall .print-frame-light { position: absolute; z-index: 1; inset: calc(var(--print-moulding) * -1); border: var(--print-moulding) solid transparent; pointer-events: none;
+  background: radial-gradient(ellipse 115% 130% at 50% 0, #fffaf0b3, #fffaf073 40%, #fffaf047 65%, #fffaf01a) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; }
 /* The frame's shadow straight down the wall, cast by the lamp above. */
 .print-wall .print-drop { position: absolute; z-index: -1; top: calc(100% + var(--print-moulding)); left: calc(var(--print-moulding) * -1 + 3%); right: calc(var(--print-moulding) * -1 + 3%); height: 14px; pointer-events: none;
   background: radial-gradient(ellipse 60% 100% at 50% 0, #272b2840, #272b2814 55%, #272b2800); }
