@@ -49,6 +49,8 @@ const entries: BookshelfEntry[] = [
   { title: "Casual Exo2Ego: From Third-Person Recordings to First-Person Videos", url: "https://huggingface.co/papers/2612.16424", source: "Meng-Li Shih et al., Hugging Face Papers", type: "paper", category: "ai-ml", addedAt: "2026-12-13" },
   { title: "tiny-gpu: a minimal GPU design in Verilog to learn how GPUs work from the ground up", url: "https://github.com/adam-maj/tiny-gpu", source: "adam-maj on GitHub", type: "tool", category: "software", addedAt: "2026-12-13" },
   { title: "What It Actually Takes to Build on the Second Frontier of Intelligence", url: "https://www.langchain.com/blog/second-frontier-of-intelligence", source: "LangChain Blog", type: "article", category: "ai-ml", addedAt: "2026-12-13" },
+  { title: "Love and ambition", url: "https://www.bykahlil.com/writing/love-and-ambition", source: "Kahlil Lalji", type: "essay", category: "society", addedAt: "2026-12-26" },
+  { title: "Fire-Flyer File System (3FS): a high-performance distributed file system for AI training and inference", url: "https://github.com/deepseek-ai/3FS", source: "deepseek-ai on GitHub", type: "tool", category: "software", addedAt: "2026-12-26" },
 ];
 
 export const bookshelfEntries: BookshelfEntry[] = [...entries].sort((a, b) => b.addedAt.localeCompare(a.addedAt));
