@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-25 — Writing: "Multi-Agent Collaboration Routing" (ICPC 2026 Online Challenge 2, `icpc-challenge-2.ts`) in Extras, drafted from the author's solver, README and test scripts, with three drawn figures (originals in `public/images/icpc-challenge-2/`) and benchmarks rerun on generated cases. The problem is linked and described briefly, not reproduced, because the challenge rules ask participants to keep the competition questions confidential. No contest score or rank until the author supplies one.
 - 2026-12-24 — Background: the GovTech Data Science Intern role has ended (author request), so it reads 2026 and its pass is off the homepage.
 - 2026-12-21 — Lifestyle: removed the chapter tag in the top-right corner (the "01 / 04" count, the chapter name and its jump menu) and then the count on each chapter's heading too, at the author's request. AI-generated write-ups: removed every `[missing …]` gap marker at the author's request (unknowns are left out of the text, not invented); standing rule in CLAUDE.md.
 - 2026-12-24 — Weekly update: Please Help Me now covers the unmerged rolling-calendar branch (session outcomes, three-day publishing with a 30-day forecast, optional nightly review), marked as unmerged and separate from the six-candidate version.
