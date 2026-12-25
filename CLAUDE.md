@@ -68,7 +68,7 @@ Run from the repository root with npm and the committed `package-lock.json`: `np
 
 ## Background (`/experience`)
 
-Experience and Education data live in `src/components/tab-viewer/entries/`. Both render as date-range rows sorted by end year (Present first), then start year, descending, with aligned logos; current rows have a green side rule and light tint. A small "Extras" table (`coding-stats.tsx`, 26 December 2026, author request) sits in a side column on desktop and above the timelines at 900px and below: the Codeforces rating and LeetCode problems solved by difficulty from `src/content/coding-stats.ts`, each linked to its profile and refreshed weekly; its one "Last updated" is the older of the two sources' dates. Anchors: `#work-experience`, `#education`, `#coding-stats`.
+Experience and Education data live in `src/components/tab-viewer/entries/`. Both render as date-range rows sorted by end year (Present first), then start year, descending, with aligned logos; current rows have a green side rule and light tint. A small "Extras" table (`coding-stats.tsx`, 26 December 2026, author request) sits in a side column on desktop and above the timelines at 900px and below: the Codeforces rating and LeetCode problems solved by difficulty from `src/content/coding-stats.ts`, each linked to its profile and refreshed weekly; its one "Last updated" is the older of the two sources' dates; the Kattis score has its own date and changes only when the author sends one, since Kattis disallows automated reading of profiles. Anchors: `#work-experience`, `#education`, `#coding-stats`.
 
 ## Lifestyle (`/lifestyle`)
 

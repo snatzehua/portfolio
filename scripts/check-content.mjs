@@ -127,13 +127,14 @@ console.log(`bookshelf: ${bookshelfEntries.length} entries (${bookshelfHighlight
 console.log(`Project periods: ${projects.length}/${projects.length} year-only; ${fullProjectWriteupSlugs.length} full writeups and ${projects.length - fullProjectWriteupSlugs.length} preserved drafts shown as WIP.`);
 await checkProjectCovers(projects.map(project => project.cover));
 
-const { codeforcesStats, leetcodeStats } = loadContent('src/content/coding-stats.ts');
+const { codeforcesStats, leetcodeStats, kattisStats } = loadContent('src/content/coding-stats.ts');
 const isCount = value => Number.isInteger(value) && value > 0;
 const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
-for (const [name, stats] of Object.entries({ codeforcesStats, leetcodeStats })) {
+for (const [name, stats] of Object.entries({ codeforcesStats, leetcodeStats, kattisStats })) {
   assert(stats.url.startsWith('https://'), `${name} url must be https`);
   assert(isDay(stats.asOf), `${name} asOf must be a valid YYYY-MM-DD date: ${stats.asOf}`);
 }
 assert(isCount(codeforcesStats.rating) && isCount(codeforcesStats.maxRating) && codeforcesStats.maxRating >= codeforcesStats.rating, 'Codeforces ratings must be whole numbers, with maxRating at least rating');
 assert(['easy', 'medium', 'hard'].every(level => Number.isInteger(leetcodeStats.solved[level]) && leetcodeStats.solved[level] >= 0), 'LeetCode needs whole numbers solved for easy, medium and hard');
-console.log(`coding stats: Codeforces ${codeforcesStats.rating} (${codeforcesStats.asOf}), LeetCode ${Object.values(leetcodeStats.solved).join('/')} (${leetcodeStats.asOf}) checked.`);
+assert(Number.isFinite(kattisStats.score) && kattisStats.score > 0, 'Kattis score must be a positive number');
+console.log(`coding stats: Codeforces ${codeforcesStats.rating} (${codeforcesStats.asOf}), LeetCode ${Object.values(leetcodeStats.solved).join('/')} (${leetcodeStats.asOf}), Kattis ${kattisStats.score} (${kattisStats.asOf}) checked.`);
