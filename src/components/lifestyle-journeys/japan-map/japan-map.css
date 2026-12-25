@@ -68,7 +68,7 @@
 
 /* The map's own area: the canvas and everything on it. With a film, the film takes the right side at the screen's full
    height (below the map on phones), and the map has the rest. */
-.jm #jm-stage { position: absolute; inset: 0; }
+.jm #jm-stage { position: absolute; inset: 0; container: jm-stage / inline-size; }
 .jm.has-film #jm-stage { right: var(--col); }
 .jm { --side: clamp(132px, 10.5vw, 168px); --mat: 4px; --top: calc(max(4svh, 22px) + 44px); --foot: max(4svh, 22px);
   /* The portrait film at the screen's full height (at most half the width, cropped at its sides past that). */
@@ -128,6 +128,22 @@
 .jm #jm-north text { font: 600 9px var(--sans); fill: var(--ink); }
 .jm #jm-north path { fill: var(--ink); }
 @media (max-width: 700px) { .jm #jm-inset { display: none; } }
+/* Beside the film the map can be much narrower than the window (the film's width follows the window's height), so the
+   label is sized by the map: it stops short of the locator, and on a map too narrow for both the locator gives way, as on
+   phones, and the shade runs the full width under the label. */
+@media (min-width: 701px) {
+  .jm #jm-label { max-width: min(30rem, 100% - 2 * var(--pad) - var(--side) - 20px); }
+  .jm #jm-label h2 { font-size: clamp(36px, min(5.2vw, 8.4cqw), 74px); }
+  @container jm-stage (max-width: 540px) {
+    .jm #jm-inset { display: none; }
+    .jm #jm-label { max-width: calc(100% - 2 * var(--pad)); }
+    .jm-scrim { background: linear-gradient(#0b1611d1, #0b1611a8 230px, #0b161100 400px); }
+    .jm #jm-trips button { color: #ffffffb3; }
+    .jm #jm-trips button:is(:hover, :focus-visible) { color: #fff; }
+    .jm #jm-trips button[aria-pressed="true"] { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+    .jm #jm-trips button:focus-visible { outline-color: #fff; }
+  }
+}
 
 /* Phones: after the journey, the film on its own, the screen's full width, as the other chapters' films (Film). */
 .jm-phone-film { display: none; }
