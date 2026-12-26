@@ -112,31 +112,27 @@ export default function ExperienceEducationPanel() {
         title="Background"
         headingId="experience-heading"
       />
-      <div className="background-layout">
-        <CodingStats />
-        <div className="background-timelines">
-          <section
-            id="work-experience"
-            className="timeline-subsection"
-            aria-labelledby="work-experience-heading"
-          >
-            <div className="timeline-subsection-heading">
-              <h2 id="work-experience-heading">Work experience</h2>
-            </div>
-            <Timeline entries={experienceEntries} label="Experience timeline" />
-          </section>
-          <section
-            id="education"
-            className="timeline-subsection"
-            aria-labelledby="education-heading"
-          >
-            <div className="timeline-subsection-heading">
-              <h2 id="education-heading">Education</h2>
-            </div>
-            <Timeline entries={educationEntries} label="Education timeline" />
-          </section>
+      <CodingStats />
+      <section
+        id="work-experience"
+        className="timeline-subsection"
+        aria-labelledby="work-experience-heading"
+      >
+        <div className="timeline-subsection-heading">
+          <h2 id="work-experience-heading">Work experience</h2>
         </div>
-      </div>
+        <Timeline entries={experienceEntries} label="Experience timeline" />
+      </section>
+      <section
+        id="education"
+        className="timeline-subsection"
+        aria-labelledby="education-heading"
+      >
+        <div className="timeline-subsection-heading">
+          <h2 id="education-heading">Education</h2>
+        </div>
+        <Timeline entries={educationEntries} label="Education timeline" />
+      </section>
     </div>
   );
 }

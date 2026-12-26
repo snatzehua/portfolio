@@ -3,7 +3,7 @@
 .timeline-subsection + .timeline-subsection { margin-top: 52px; }
 .timeline-subsection-heading { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 /* The same size as Essays and Extras on /writing (.writing-group > h2). */
-.timeline-subsection-heading h2, .coding-stats h2 { font-size: 19px; font-weight: 600; line-height: 1.5; letter-spacing: -.02em; }
+.timeline-subsection-heading h2 { font-size: 19px; font-weight: 600; line-height: 1.5; letter-spacing: -.02em; }
 .timeline-year-group { padding: 28px 20px; border-left: 3px solid transparent; border-bottom: 1px solid var(--line); }
 .timeline-year { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; line-height: 1.5; }
 .timeline-date-divider { padding-inline: 4px; }
@@ -17,28 +17,18 @@
 .timeline-entry-header .timeline-year { margin-top: 6px; }
 .timeline-entry ul { list-style: disc; padding-left: 18px; margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
 
-/* "Extras": a small table in a side column on desktop, above the timelines once the columns stack. */
-.background-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 56px; align-items: start; }
-.background-timelines { grid-column: 1; grid-row: 1; min-width: 0; }
-.coding-stats { grid-column: 2; grid-row: 1; font-size: 14px; line-height: 1.6; }
-.coding-stats h2 { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.coding-stats dl { margin: 0; }
-.coding-stats dl > div { display: flex; flex-wrap: wrap; column-gap: 14px; padding-block: 12px; border-bottom: 1px solid var(--line); }
-.coding-stats dt { flex-basis: 100%; }
-.coding-stats dt a { color: inherit; text-decoration: none; }
-.coding-stats dt a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
-/* Each value sits under its label, on the left; LeetCode's three counts share a line. */
-.coding-stats dd { margin: 0; color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
-.coding-stats .coding-stats-date { flex-basis: 100%; color: var(--muted); font-size: 13px; font-weight: 400; }
-.coding-stats .meta-line { margin-top: 12px; }
-
-@media (max-width: 900px) {
-  .background-layout { grid-template-columns: minmax(0, 1fr); row-gap: 44px; }
-  .background-timelines, .coding-stats { grid-column: 1; grid-row: auto; }
-}
+/* The coding stats: one line under the title, the date at its far end; it wraps on small screens. */
+.coding-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 30px; margin: -14px 0 44px; font-size: 15px; line-height: 1.6; }
+.coding-stats a { color: inherit; text-decoration: none; }
+.coding-stats a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
+.coding-stats strong { margin-left: 3px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* .meta-line shifts itself left by its hidden first dot (1.1em); the negative margin brings the date back to the edge. */
+.coding-stats .meta-line { width: auto; margin-right: -1.1em; margin-left: auto; }
 
 @media (max-width: 600px) {
   .timeline-year-group { padding-inline: 12px; }
   .timeline-entry-header { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; }
   .timeline-logo { width: 64px; height: 64px; }
+  .coding-stats { column-gap: 22px; }
+  .coding-stats .meta-line { flex-basis: 100%; margin-left: 0; }
 }
