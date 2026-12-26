@@ -41,7 +41,7 @@ Open work, lasting decisions and completed changes.
 - Keep the navigation off-white; the full-width green strip was rejected.
 - Do not restore "Projects, experiments, and things I'm still figuring out" or its small muted treatment.
 - Background dates belong on one compact line below the organisation; the stacked start/dash/end range was rejected.
-- Keep Synapxe's white circle and clip its square corners; the multiply treatment was superseded.
+- Background logos sit straight on the page with no white circle behind them (author request, 26 December 2026; replaces the earlier decision to keep Synapxe's circle). White that belongs to a crest, such as the NUS shield, stays.
 - Separate Extras and Bookshelf with a fine rule; tinted panels and a heavy charcoal rule were rejected.
 - Keep shelf shading, but omit the rejected edge lines and hover drop shadow.
 - Do not revive the rejected first-person Camino gravel-trail/boots scene.
@@ -51,6 +51,16 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-27 — Background: the Extras side table is now one line under the title (Codeforces, LeetCode total, Kattis) with a single, latest "Updated" date (author choice from four designs).
+- 2026-12-26 — Background: the Extras numbers sit under their labels, left-aligned, instead of on the right (author request).
+- 2026-12-26 — Background: the Extras table shows LeetCode problems solved as easy, medium and hard instead of by language, and the Kattis score (updated by hand, with its own date) (author request).
+- 2026-12-26 — Background: the Work experience, Education and side-table headings are the size of Essays and Extras on Writing (19px), and "Coding stats" is now headed "Extras" (author request; briefly "At a glance").
+- 2026-12-26 — Lifestyle: the Japan chapter has a line under its title like the other three (author request; wording drafted from the map's itinerary, for the author to edit); the map's shading reaches further so it stays readable, and the phone trip selector is white on it as intended. The label is sized by the map's own width so it clears the locator map, which hides when the map is under 540px wide.
+- 2026-12-26 — Background: a small "Coding stats" table beside the timelines (`coding-stats.tsx`, data in `src/content/coding-stats.ts`): linked Codeforces rating and LeetCode counts by language with one "Last updated" date, refreshed weekly (author request; replaces the first, full-width "Competitive programming" section and its contest rows).
+- 2026-12-26 — Background: removed the white circles around the NUS, Raffles, Synapxe and MINDEF (RSAF) logos, on `/experience` and the homepage passes; the originals stay in `public/images/` (author request).
+- 2026-12-26 — Reading: added "Love and ambition" by Kahlil Lalji (Society & ideas) and DeepSeek's 3FS (Software engineering) to the Bookshelf.
+- 2026-12-25 — Project prints: a lit lamp now lights the whole frame, down both sides and faintly along the bottom, not just the top rail (author request).
+- 2026-12-25 — Project medals: a band of light crosses the award seal when its print is pointed at or keyboard-focused, on the homepage and `/projects`, and the disc stays a little brighter meanwhile (author request).
 - 2026-12-25 — Writing: "Multi-Agent Collaboration Routing" (ICPC 2026 Online Challenge 2, `icpc-challenge-2.ts`) in Extras, drafted from the author's solver, README and test scripts, with three drawn figures (originals in `public/images/icpc-challenge-2/`) and benchmarks rerun on generated cases. The problem is linked and described briefly, not reproduced, because the challenge rules ask participants to keep the competition questions confidential. No contest score or rank until the author supplies one.
 - 2026-12-24 — Background: the GovTech Data Science Intern role has ended (author request), so it reads 2026 and its pass is off the homepage.
 - 2026-12-21 — Lifestyle: removed the chapter tag in the top-right corner (the "01 / 04" count, the chapter name and its jump menu) and then the count on each chapter's heading too, at the author's request. AI-generated write-ups: removed every `[missing …]` gap marker at the author's request (unknowns are left out of the text, not invented); standing rule in CLAUDE.md.
