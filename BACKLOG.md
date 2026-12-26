@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-27 — Background: the Extras side table is now one line under the title (Codeforces, LeetCode total, Kattis) with a single, latest "Updated" date (author choice from four designs).
 - 2026-12-26 — Background: the Extras numbers sit under their labels, left-aligned, instead of on the right (author request).
 - 2026-12-26 — Background: the Extras table shows LeetCode problems solved as easy, medium and hard instead of by language, and the Kattis score (updated by hand, with its own date) (author request).
 - 2026-12-26 — Background: the Work experience, Education and side-table headings are the size of Essays and Extras on Writing (19px), and "Coding stats" is now headed "Extras" (author request; briefly "At a glance").

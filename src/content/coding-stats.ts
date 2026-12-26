@@ -1,6 +1,6 @@
 /**
- * The small stats table beside Background (/experience#coding-stats). Its "Last updated" is the older of the Codeforces and
- * LeetCode dates; Kattis shows its own.
+ * The line of stats under the Background title (/experience#coding-stats). It shows LeetCode's total and one "Updated"
+ * date, the latest of the three `asOf` dates (author decision, 27 December 2026).
  *
  * `codeforcesStats` and `leetcodeStats` are refreshed weekly: change only the numbers and that source's `asOf`, and leave
  * both alone when its site can't be read, so a number never carries a newer date than its check. Where to read them:
