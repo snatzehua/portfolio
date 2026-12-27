@@ -2,8 +2,9 @@
  * The line of stats under the Background title (/experience#coding-stats). It shows LeetCode's total and one "Updated"
  * date, the latest of the three `asOf` dates (author decision, 27 December 2026).
  *
- * `codeforcesStats` and `leetcodeStats` are refreshed weekly: change only the numbers and that source's `asOf`, and leave
- * both alone when its site can't be read, so a number never carries a newer date than its check. Where to read them:
+ * `codeforcesStats` and `leetcodeStats` are refreshed daily by GitHub Actions (.github/workflows/coding-stats.yml, which
+ * edits these fields in place through scripts/refresh-coding-stats.mjs). A source's `asOf` is the day its current numbers
+ * were first read, so it moves only when they change. The sources:
  * - Codeforces: https://codeforces.com/api/user.info?handles=snatzehua (`rating`, `maxRating`).
  * - LeetCode: solved problems by difficulty, from its public GraphQL endpoint:
  *   https://leetcode.com/graphql?query=%7BmatchedUser(username%3A%22snatzehua%22)%7BsubmitStatsGlobal%7BacSubmissionNum%7Bdifficulty%20count%7D%7D%7D%7D
