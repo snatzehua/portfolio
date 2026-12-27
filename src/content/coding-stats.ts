@@ -18,9 +18,9 @@ export type KattisStats = { url: string; score: number; asOf: string };
 
 export const codeforcesStats: CodeforcesStats = {
   url: "https://codeforces.com/profile/snatzehua",
-  rating: 1173,
-  maxRating: 1173,
-  asOf: "2026-12-25",
+  rating: 1261,
+  maxRating: 1261,
+  asOf: "2026-12-27",
 };
 
 export const leetcodeStats: LeetcodeStats = {
