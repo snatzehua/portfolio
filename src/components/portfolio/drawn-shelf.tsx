@@ -10,7 +10,7 @@ import "./drawn-shelf-css3d.css";
 // The drawn Bookshelf, one set of objects at two lengths (rules in docs/drawn-object-design.md; objects in
 // shelf-objects.ts; styling in drawn-shelf.css, then drawn-shelf-css3d.css). Since 28 December 2026 (author decision,
 // after trying a CSS 3D and a Three.js version) the objects are real CSS 3D boxes (spine, top and both sides) standing
-// on a plank that is a box too, all seen slightly from above in an oblique projection (drawn-shelf-css3d.css), lit
+// on a plank that is a box too, all in a perspective that follows the page's scrolling (drawn-shelf-css3d.css), lit
 // from the front left like the framed prints on the projects page.
 // - "home": one row (the author's highlights, or a mix across fields) that scrolls sideways if it overflows. Each
 //   object is its own link; on touch screens, where spines are too narrow to tap, the whole shelf is one link to the list.
@@ -65,23 +65,41 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
  *  library labels its shelves (author request, 13 December 2026): since 14 December a thin brass sign screwed to the
  *  wall beside the books, centred on their height (it was a brass plate on a black block standing on the plank). It
  *  scrolls with the books, is not a link and ignores the pointer, so a drag can start on it. */
-/** The homepage's last book leans left at LEAN_DEG against its neighbour (author, 28 December 2026). Pivoting on its
- *  near foot, it stands out from the neighbour just far enough that its side rests on the neighbour's top corner, or,
- *  if it is the shorter, its top corner on the neighbour's side. */
-const LEAN_DEG = 11;
-function lean(neighbour: number, height: number) {
-  const angle = LEAN_DEG * Math.PI / 180;
-  const gap = Math.min(height * Math.sin(angle), neighbour * Math.tan(angle));
-  return { "--lean": `${LEAN_DEG}deg`, "--lean-gap": `${gap.toFixed(1)}px` };
+/** The homepage's books lean left on one another (author, 28 December 2026: "lean all the books… slightly more all the way
+ *  down"; only the last one leaned before). The first field stands straight, as what the rest lean on; from the next
+ *  field on, each book leans a little more than the one before it, from LEAN_FROM to LEAN_TO degrees. Each pivots on its near
+ *  foot, set out from its neighbour just far enough to rest on it: its side on the neighbour's top corner or, if it is
+ *  too short to reach that, its top corner on the neighbour's side. Returns each book's angle, the gap before it and
+ *  how far up its side the two touch (null for a straight one). */
+const LEAN_FROM = 2.5, LEAN_TO = 11.5;
+function leans(items: ShelfItem[]) {
+  const next = items.findIndex((item, i) => i > 0 && item.fieldStart);
+  const first = next > 0 ? next : items.length - 1;
+  const steps = items.length - 1 - first;
+  let before = 0; // the neighbour's angle, in radians
+  return items.map((item, i) => {
+    if (i === 0 || i < first) return null;
+    const degrees = steps > 0 ? LEAN_FROM + (LEAN_TO - LEAN_FROM) * (i - first) / steps : LEAN_TO;
+    const angle = degrees * Math.PI / 180, { width, height } = items[i - 1];
+    // The neighbour's right side, measured from its near foot: its lower corner, then its top corner.
+    const footX = width * Math.cos(before), footY = width * Math.sin(before);
+    const topX = footX - height * Math.sin(before), topY = footY + height * Math.cos(before);
+    const reach = item.height * Math.cos(angle);
+    const foot = reach >= topY ? topX + topY * Math.tan(angle)
+      : footX - (reach - footY) * Math.tan(before) + item.height * Math.sin(angle);
+    before = angle;
+    return { "--lean": `${degrees.toFixed(2)}deg`, "--lean-gap": `${(foot - width).toFixed(1)}px`, "--lean-rest": `${(Math.min(reach, topY) / Math.cos(angle)).toFixed(1)}px` };
+  });
 }
 
 function Books({ items, touch, index, lifted, onPoint, plaque }: { items: ShelfItem[]; touch: boolean; index: boolean; lifted: string | null; onPoint: Point; plaque?: string }) {
+  const lean = index ? [] : leans(items);
   return <ul className="drawn-shelf-books" aria-hidden={touch || undefined} onMouseLeave={() => onPoint(null)}>
     {plaque && <li className="drawn-shelf-plaque-slot" aria-hidden="true"><span className="drawn-shelf-plaque"><span>{plaque}</span></span></li>}
-    {items.map((item, i) => { const leaning = !index && i === items.length - 1 && i > 0; return <li key={item.entry.url} data-url={item.entry.url}
+    {items.map((item, i) => { const leaning = lean[i] ?? null; return <li key={item.entry.url} data-url={item.entry.url}
       className={[i > 0 && item.fieldStart && !leaning && "drawn-shelf-field-start", leaning && "is-leaning", lifted === item.entry.url && "is-lifted"].filter(Boolean).join(" ") || undefined}
-      style={{ "--item-w": `${item.width}px`, "--item-h": `${item.height}px`, ...(leaning ? lean(items[i - 1].height, item.height) : {}) } as CSSProperties}><span className="shelf-stand"><ShelfObject item={item} touch={touch} index={index} onPoint={onPoint} /></span></li>; })}
-    <li aria-hidden="true" style={{ "--item-h": "96px" } as CSSProperties}><span className="shelf-stand"><span className="drawn-shelf-bookend" /></span></li>
+      style={{ "--item-w": `${item.width}px`, "--item-h": `${item.height}px`, ...leaning } as CSSProperties}><span className="shelf-stand"><ShelfObject item={item} touch={touch} index={index} onPoint={onPoint} /></span></li>; })}
+    <li aria-hidden="true" style={{ "--item-h": "96px" } as CSSProperties}><span className="shelf-stand"><span className="drawn-shelf-bookend"><span className="drawn-shelf-bookend-side" /><span className="drawn-shelf-bookend-side drawn-shelf-bookend-side-r" /></span></span></li>
   </ul>;
 }
 
