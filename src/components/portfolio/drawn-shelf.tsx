@@ -18,8 +18,7 @@ import "./drawn-shelf-css3d.css";
 //   scrolling sideways past the edges of the column when it overflows (drag, arrows, the scrub rule, or a trackpad). The
 //   shelves are seen from an eye level at the middle of the screen: one below it is seen from above (more of the tops of
 //   its books and of its plank), one above it from below (the tops go, the plank's underside shows), changing as the
-//   page scrolls. A muted light follows the mouse pointer over them (cast shadows turn away from it, a faint sheen
-//   crosses the spines), and they carry some wear and a plaster wall. The list below is the accessible version, so the shelves are hidden from assistive technology and
+//   page scrolls. They carry some wear and a plaster wall, with fixed shading and no cast shadows. The list below is the accessible version, so the shelves are hidden from assistive technology and
 //   their spines and controls are mouse-only (spines are spans on touch screens). `lifted` tips, and scrolls into view,
 //   the spine of the row being pointed at in the list; `onPoint` reports the spine being pointed at, so its row can light
 //   up.
@@ -38,7 +37,6 @@ export function useTouch() {
 }
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 type Point = (url: string | null) => void;
 
@@ -56,7 +54,6 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
     </span></span>
     {item.call && <span className="shelf-item-call" aria-hidden="true"><span>arXiv</span><span>{item.call[0]}</span><span>{item.call[1]}</span></span>}
     {item.kind && <span className="shelf-item-kind" aria-hidden="true"><span>{item.kind}</span></span>}
-    {index && <span className="shelf-item-sheen" aria-hidden="true" />}
   </>;
   if (touch) return <span className={className}>{face}</span>;
   return <a className={className} href={entry.url} target="_blank" rel="noopener noreferrer" draggable={false} tabIndex={index ? -1 : undefined}
@@ -67,7 +64,7 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
 /** The objects of one shelf, ending in a bookend. On /reading each shelf starts with a plaque naming its field, as a
  *  library labels its shelves (author request, 13 December 2026): since 14 December a thin brass sign screwed to the
  *  wall beside the books, centred on their height (it was a brass plate on a black block standing on the plank). It
- *  scrolls with the books, takes the pointer light, is not a link and ignores the pointer, so a drag can start on it. */
+ *  scrolls with the books, is not a link and ignores the pointer, so a drag can start on it. */
 /** The homepage's last book leans left at LEAN_DEG against its neighbour (author, 28 December 2026). Pivoting on its
  *  near foot, it stands out from the neighbour just far enough that its side rests on the neighbour's top corner, or,
  *  if it is the shorter, its top corner on the neighbour's side. */
@@ -227,84 +224,6 @@ function useSpineFit(root: RefObject<HTMLDivElement | null>, key: string) {
   }, [root, key]);
 }
 
-/** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
-const LIGHT_SPREAD = 560;
-/** The light follows the pointer a little behind it, and comes on and goes off gently (time constants, ms). */
-const LIGHT_LAG_MS = 90;
-const LIGHT_FADE_MS = 260;
-
-/** /reading: a muted light held where the mouse pointer is over the shelves (author request, 13 December 2026). Per
- *  object: --sx, where the light is across from it (1, the resting light from the front left, casts its shadow right;
- *  -1, a light to its right, casts it left), and --sy, where it is up or down (above it, the shadow drops); on the
- *  shelves, --glow, how far the pointer light is on (0 at rest), which shows a faint sheen moving across the spines.
- *  The cast shadows, the plank shadows' slant and the sheen follow these in drawn-shelf.css; nothing changes layout.
- *  Off on touch screens and with reduced motion, where the resting light stays. */
-function useShelfLight(root: RefObject<HTMLDivElement | null>, rowCount: number) {
-  useEffect(() => {
-    const el = root.current;
-    // The homepage shelf has its own light (home-shelf-light.tsx), so it passes no rows.
-    if (!el || !rowCount || reducedMotion() || matchMedia("(hover: none)").matches) return;
-    const objects = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-books > li")];
-    const light = { x: 0, y: 0, toX: 0, toY: 0, on: 0, goal: 0, frame: 0, last: 0, pausedUntil: 0, resume: 0 };
-    const tick = (time: number) => {
-      // Held still while the bookcase scrolls sideways (measuring every object each frame then made the scroll stutter,
-      // author, 28 December 2026); it catches up once the bookcase rests.
-      if (performance.now() < light.pausedUntil) {
-        light.frame = 0;
-        clearTimeout(light.resume);
-        light.resume = window.setTimeout(run, light.pausedUntil - performance.now() + 16);
-        return;
-      }
-      const dt = Math.min(64, Math.max(0, time - light.last));
-      light.last = time;
-      const follow = 1 - Math.exp(-dt / LIGHT_LAG_MS), fade = 1 - Math.exp(-dt / LIGHT_FADE_MS);
-      light.x += (light.toX - light.x) * follow;
-      light.y += (light.toY - light.y) * follow;
-      light.on += (light.goal - light.on) * fade;
-      if (Math.abs(light.goal - light.on) < .002) light.on = light.goal;
-      const height = innerHeight, boxes = objects.map(li => li.getBoundingClientRect());
-      objects.forEach((li, i) => {
-        const box = boxes[i];
-        if (box.bottom < -120 || box.top > height + 120) return;
-        const across = clamp((box.left + box.width / 2 - light.x) / LIGHT_SPREAD, -1, 1);
-        const down = clamp((box.top + box.height / 2 - light.y) / LIGHT_SPREAD, -1, 1);
-        li.style.setProperty("--sx", (1 + (across - 1) * light.on).toFixed(3));
-        li.style.setProperty("--sy", (down * light.on).toFixed(3));
-      });
-      el.style.setProperty("--glow", light.on.toFixed(3));
-      const moving = Math.abs(light.toX - light.x) > .5 || Math.abs(light.toY - light.y) > .5 || light.on !== light.goal;
-      light.frame = moving ? requestAnimationFrame(tick) : 0;
-    };
-    const run = () => { if (!light.frame) { light.last = performance.now(); light.frame = requestAnimationFrame(tick); } };
-    const move = (event: globalThis.PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      light.toX = event.clientX;
-      light.toY = event.clientY;
-      if (light.on === 0) { light.x = light.toX; light.y = light.toY; }
-      light.goal = 1;
-      run();
-    };
-    const leave = () => { light.goal = 0; run(); };
-    // Objects move under a still light when the page or a shelf scrolls.
-    const moved = (event: Event) => {
-      if (event.target instanceof HTMLElement && event.target.classList.contains("drawn-shelf-scroller")) light.pausedUntil = performance.now() + 140;
-      if (light.on > 0) run();
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    el.addEventListener("scroll", moved, { capture: true, passive: true });
-    addEventListener("scroll", moved, { passive: true });
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("scroll", moved, { capture: true });
-      removeEventListener("scroll", moved);
-      cancelAnimationFrame(light.frame);
-      clearTimeout(light.resume);
-    };
-  }, [root, rowCount]);
-}
-
 type Props = {
   entries: BookshelfEntry[];
   variant: "home" | "index";
@@ -326,7 +245,6 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   const root = useRef<HTMLDivElement>(null);
   // index: one shelf per field, in the fields' order.
   const rows = index ? bookshelfCategories.map(category => items.filter(item => item.entry.category === category)).filter(row => row.length > 0) : [];
-  useShelfLight(root, index ? rows.length : 0);
   useSpineFit(root, rows.map(row => row.map(item => item.entry.url).join()).join("|") + (touch ? "t" : ""));
   const modes = " is-3d is-css3d";
 
