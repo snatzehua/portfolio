@@ -1,5 +1,7 @@
-/* PROTOTYPE (28 December 2026, books-3d-prototypes): the two new ways to draw the Bookshelf, switched by
-   shelf-renderer.tsx. Neither applies until the browser has picked one, so the server's drawing is the current shelf. */
+/* The Bookshelf in 3D (author decision, 28 December 2026, from a CSS 3D and a Three.js prototype). The shelf renders
+   as CSS 3D (.is-css3d) from the server on, and switches to the Three.js drawing (.is-three, shelf-three.ts) once that
+   has drawn its first frame; without WebGL it stays CSS 3D. The older painted-perspective rules in drawn-shelf.css
+   remain as the base these override. */
 
 .shelf-item-side { display: none; }
 .drawn-shelf-scroll, .drawn-shelf-stage { position: relative; }
@@ -13,7 +15,7 @@
 .drawn-shelf.is-3d .shelf-stand::after { content: none; }
 .drawn-shelf-home.is-3d .drawn-shelf-caption { margin-top: 30px; }
 
-/* ---- CSS 3D: real boxes in one shared perspective per shelf. ----
+/* ---- CSS 3D (the fallback): real boxes in one shared perspective per shelf. ----
    The viewpoint is a real eye at the middle of the window, 1400px in front of the page (useCss3dEye sets --p-x/--p-y
    on each shelf), shared by every object on the shelf, so objects to the left show their right sides and objects to
    the right their left sides, and a shelf below the middle shows the tops of its books and its plank. Each object is
@@ -64,12 +66,3 @@
 .drawn-shelf.is-three .drawn-shelf-books > li::before, .drawn-shelf.is-three .drawn-shelf-books > li::after, .drawn-shelf.is-three .drawn-shelf-plank::after { content: none; }
 .drawn-shelf.is-three .drawn-shelf-plank { background: none; }
 .drawn-shelf.is-three .shelf-stand { perspective: none !important; }
-
-/* ---- The prototype switch. ---- */
-.shelf-renderer-switch { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 999px;
-  background: color-mix(in srgb, var(--paper) 92%, transparent); box-shadow: 0 6px 20px -8px #272b2855; backdrop-filter: blur(6px); font-size: 13px; }
-.shelf-renderer-switch-label { padding: 0 8px 0 10px; color: var(--muted); }
-.shelf-renderer-switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
-.shelf-renderer-switch button:hover { color: var(--accent); }
-.shelf-renderer-switch button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
-.shelf-renderer-switch-note { position: absolute; right: 0; bottom: calc(100% + 8px); max-width: 360px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 1.4; }

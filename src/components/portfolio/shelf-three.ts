@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ShelfItem, ShelfObject } from "./shelf-objects";
 
-// PROTOTYPE (28 December 2026): the Bookshelf drawn by Three.js. The DOM shelf keeps its layout, links, hover, focus,
+// The Bookshelf drawn by Three.js (author decision, 28 December 2026, chosen over a CSS 3D prototype). The DOM shelf keeps its layout, links, hover, focus,
 // scrolling and accessibility exactly as before; this draws modelled objects over it, each where its DOM object stands,
 // in one WebGL canvas per shelf (pointer-events: none). The camera is a real eye at the middle of the window, at
 // EYE_DISTANCE in front of the page, with an off-axis frustum whose window is the canvas, so every object lines up with
