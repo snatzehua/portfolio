@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-28 — Bookshelf lean, view and edges (author request): the white lines between books are gone at rest and on hover; bookends are shaded steel boxes against the last book; the homepage books lean on one another, a little more along the row, and its shelf has the scroll-following perspective of `/reading`.
 - 2026-12-28 — Bookshelf without shadows (author request): the light that followed the mouse and every cast shadow are gone from both shelves; the books carry fixed shading instead. It fixes the low frame rate on `/reading`, where each light movement repainted every book.
 - 2026-12-28 — Background: the Codeforces rating carries its rank title (Pupil, Specialist, …) in that rank's colour, darkened where needed for contrast (author request). The daily refresh reads it from Codeforces' own `rank` field and adds the field to a checkout that lacks it; no live fetch on page load (scheduled updates kept).
 - 2026-12-28 — Bookshelf view and light (author request): `/reading` has its scroll-following perspective back, now on the scroller with a CSS view timeline (no script); the homepage light follows the mouse anywhere on the page; below 1050px the homepage row scrolls with its plank under the whole row (fixes the leaning book hanging off at 1024px); spine titles may take four lines.
