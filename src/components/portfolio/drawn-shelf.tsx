@@ -68,12 +68,22 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
  *  library labels its shelves (author request, 13 December 2026): since 14 December a thin brass sign screwed to the
  *  wall beside the books, centred on their height (it was a brass plate on a black block standing on the plank). It
  *  scrolls with the books, takes the pointer light, is not a link and ignores the pointer, so a drag can start on it. */
+/** The homepage's last book leans left at LEAN_DEG against its neighbour (author, 28 December 2026). Pivoting on its
+ *  near foot, it stands out from the neighbour just far enough that its side rests on the neighbour's top corner, or,
+ *  if it is the shorter, its top corner on the neighbour's side. */
+const LEAN_DEG = 11;
+function lean(neighbour: number, height: number) {
+  const angle = LEAN_DEG * Math.PI / 180;
+  const gap = Math.min(height * Math.sin(angle), neighbour * Math.tan(angle));
+  return { "--lean": `${LEAN_DEG}deg`, "--lean-gap": `${gap.toFixed(1)}px` };
+}
+
 function Books({ items, touch, index, lifted, onPoint, plaque }: { items: ShelfItem[]; touch: boolean; index: boolean; lifted: string | null; onPoint: Point; plaque?: string }) {
   return <ul className="drawn-shelf-books" aria-hidden={touch || undefined} onMouseLeave={() => onPoint(null)}>
     {plaque && <li className="drawn-shelf-plaque-slot" aria-hidden="true"><span className="drawn-shelf-plaque"><span>{plaque}</span></span></li>}
-    {items.map((item, i) => <li key={item.entry.url} data-url={item.entry.url}
-      className={[i > 0 && item.fieldStart && "drawn-shelf-field-start", lifted === item.entry.url && "is-lifted"].filter(Boolean).join(" ") || undefined}
-      style={{ "--item-w": `${item.width}px`, "--item-h": `${item.height}px` } as CSSProperties}><span className="shelf-stand"><ShelfObject item={item} touch={touch} index={index} onPoint={onPoint} /></span></li>)}
+    {items.map((item, i) => { const leaning = !index && i === items.length - 1 && i > 0; return <li key={item.entry.url} data-url={item.entry.url}
+      className={[i > 0 && item.fieldStart && !leaning && "drawn-shelf-field-start", leaning && "is-leaning", lifted === item.entry.url && "is-lifted"].filter(Boolean).join(" ") || undefined}
+      style={{ "--item-w": `${item.width}px`, "--item-h": `${item.height}px`, ...(leaning ? lean(items[i - 1].height, item.height) : {}) } as CSSProperties}><span className="shelf-stand"><ShelfObject item={item} touch={touch} index={index} onPoint={onPoint} /></span></li>; })}
     <li aria-hidden="true" style={{ "--item-h": "96px" } as CSSProperties}><span className="shelf-stand"><span className="drawn-shelf-bookend" /></span></li>
   </ul>;
 }

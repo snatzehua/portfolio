@@ -30,15 +30,17 @@
   mask-image: linear-gradient(90deg, #000 85%, #0000); }
   /* The fade at the row's end moves to the scroller: a mask on the list would flatten the boxes inside it. */
   .drawn-shelf-home.is-css3d .drawn-shelf-books { mask-image: none; } }
-/* /reading (author, the same day): a wide-angle warp. Books near the middle of the window face straight out; towards
-   either side they turn away, up to 28° about three-quarters of the way out, as if seen from the left or the right,
-   stepping back a little as they turn so they don't stand out over the plank's edge. Driven by the bookcase's own
-   sideways scroll (a view timeline), so the browser animates it without any script; the shadows on the wall and plank
-   stay put (only the stand turns). Browsers without view timelines show the books straight. */
-@keyframes shelf-turn { 0%, 12% { transform: translateZ(-12px) rotateY(28deg); } 50% { transform: translateZ(0) rotateY(0deg); } 88%, 100% { transform: translateZ(-12px) rotateY(-28deg); } }
-@supports (animation-timeline: view()) {
-  .drawn-shelf-index.is-css3d .shelf-stand { animation: shelf-turn linear both; animation-timeline: view(inline); }
-}
+/* No gaps between the objects (author, 28 December 2026: the 2px gaps showed the wall between the spines). The
+   /reading books stand straight (a wide-angle turn towards the sides was tried and undone the same day). */
+.drawn-shelf.is-css3d .drawn-shelf-books { gap: 0; }
+/* Homepage: the last book leans left against its neighbour (author, the same day), pivoting on its foot nearer the
+   neighbour, set out from it by --lean-gap so its side rests on the neighbour's top corner (or its top corner on the
+   neighbour's side, if it is the shorter); with it there, the bookend isn't drawn. Its wall shadow leans with it. */
+.drawn-shelf-home.is-css3d .drawn-shelf-books > li.is-leaning { margin-left: var(--lean-gap); }
+.drawn-shelf-home.is-css3d li.is-leaning > .shelf-stand { transform-origin: 0 100% 0; transform: rotate(calc(var(--lean) * -1)); }
+.drawn-shelf-home.is-css3d .drawn-shelf-books > li.is-leaning::before { transform-origin: 0 100%;
+  transform: rotate(calc(var(--lean) * -1)) translate3d(calc(7px * var(--sx, 1)), calc(3px + 6px * var(--sy, 0)), -67px); }
+.drawn-shelf-home.is-css3d .drawn-shelf-books:has(> li.is-leaning) > li:last-child { display: none; }
 /* No per-object viewpoint any more. */
 .drawn-shelf.is-css3d .shelf-stand { perspective: none !important; transition: none; }
 .drawn-shelf.is-css3d .shelf-item:is(:hover, :focus-visible), .drawn-shelf.is-css3d .is-lifted .shelf-item { transform: translateZ(4px) rotateX(-16deg); }
