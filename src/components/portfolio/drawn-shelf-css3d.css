@@ -2,7 +2,8 @@
    was taken out the same day: its canvas-made textures looked soft and low-resolution beside the framed prints).
    Every object is a real box and the plank is a box too, seen slightly from above (an oblique projection), lit like the framed
    prints on the projects page (project-print.css): one light from the front left, lit edges top and left, shade on
-   the right, soft layered shadows cast back onto the wall, to the right and down. The older painted-perspective rules
+   the right. The light is fixed and nothing casts a shadow (author, 28 December 2026: a light that followed the mouse
+   and moving shadows made every book repaint each frame, about 30fps on /reading). The older painted-perspective rules
    in drawn-shelf.css remain as the base these override. */
 
 .shelf-item-side { display: none; }
@@ -50,11 +51,9 @@
 .drawn-shelf.is-css3d .drawn-shelf-books { gap: 0; }
 /* Homepage: the last book leans left against its neighbour (author, the same day), pivoting on its foot nearer the
    neighbour, set out from it by --lean-gap so its side rests on the neighbour's top corner (or its top corner on the
-   neighbour's side, if it is the shorter); with it there, the bookend isn't drawn. Its wall shadow leans with it. */
+   neighbour's side, if it is the shorter); with it there, the bookend isn't drawn. */
 .drawn-shelf-home.is-css3d .drawn-shelf-books > li.is-leaning { margin-left: var(--lean-gap); }
 .drawn-shelf-home.is-css3d li.is-leaning > .shelf-stand { transform-origin: 0 100% 0; transform: rotate(calc(var(--lean) * -1)); }
-.drawn-shelf-home.is-css3d .drawn-shelf-books > li.is-leaning::before { transform-origin: 0 100%;
-  transform: rotate(calc(var(--lean) * -1)) translate3d(calc(7px * var(--sx, 1)), calc(3px + 6px * var(--sy, 0)), -67px); }
 .drawn-shelf-home.is-css3d .drawn-shelf-books:has(> li.is-leaning) > li:last-child { display: none; }
 /* No per-object viewpoint any more. */
 .drawn-shelf.is-css3d .shelf-stand { perspective: none !important; transition: none; }
@@ -63,43 +62,29 @@
 /* ---- Light and texture. ----
    Each spine takes the prints' edge light: a lit arris along its top and left, a shaded one along its right and foot,
    over its own material (cloth, leather, board, paper fibre, as before, drawn as vector noise so it stays sharp at
-   any zoom). The sides are the same material, the left side lit and the right in shade (the pointer light, --sx,
-   swings them), and darker towards the wall, where less light reaches. */
+   any zoom). The sides are the same material, the left side lit and the right in shade, darker towards the wall and
+   towards the plank, where less light reaches. */
 .drawn-shelf.is-css3d .shelf-item { box-shadow: inset 1px 1px 0 #ffffff33, inset -1px -1px 0 #0000004d; }
 .drawn-shelf.is-css3d .shelf-item-side { display: block; position: absolute; top: 0; width: var(--item-d, 60px); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); pointer-events: none;
-  background-color: var(--item-bg); background-image: linear-gradient(90deg, #0000, #0000002e), var(--tex, none);
+  background-color: var(--item-bg); background-image: linear-gradient(0deg, #00000042, #0000 34px), linear-gradient(90deg, #0000, #00000047), var(--tex, none);
   box-shadow: inset 0 0 0 999px rgb(20 22 20 / var(--shade)); }
-.drawn-shelf.is-css3d .shelf-item-side-l { left: 0; --shade: calc(.18 - .12 * var(--sx, 1)); }
-.drawn-shelf.is-css3d .shelf-item-side-r { left: 100%; --shade: calc(.3 + .12 * var(--sx, 1)); }
-.drawn-shelf.is-css3d .shelf-item-binder .shelf-item-side { background-image: linear-gradient(90deg, #0000, #0000002e), var(--pebble); }
-.drawn-shelf.is-css3d .shelf-item-paperback .shelf-item-side { background-image: linear-gradient(90deg, #0000, #0000001f), var(--fibre); }
+.drawn-shelf.is-css3d .shelf-item-side-l { left: 0; --shade: .06; }
+.drawn-shelf.is-css3d .shelf-item-side-r { left: 100%; --shade: .42; }
+.drawn-shelf.is-css3d .shelf-item-binder .shelf-item-side { background-image: linear-gradient(0deg, #00000038, #0000 34px), linear-gradient(90deg, #0000, #00000040), var(--pebble); }
+.drawn-shelf.is-css3d .shelf-item-paperback .shelf-item-side { background-image: linear-gradient(0deg, #0000002e, #0000 34px), linear-gradient(90deg, #0000, #00000038), var(--fibre); }
 
-/* ---- Shadows, from the same light as the prints'. ----
-   On the wall: each object casts a soft shadow back, to the right and down, a blurred plane just in front of the wall
-   (seen beside a shorter neighbour or past the end of the row), with a shade where the books stand close to the wall.
-   On the plank: a contact shade at each foot and a soft shadow running back to the wall, leaning away from the light.
-   They follow the pointer light (--sx, --sy); a tipped object's wall shadow softens. */
-.drawn-shelf.is-css3d .drawn-shelf-books > li::before { inset: auto 0 0 0; height: var(--item-h); clip-path: none; z-index: auto; box-shadow: none; border-radius: 2px;
-  background: #272b28; opacity: .3; filter: blur(4px);
-  transform: translate3d(calc(7px * var(--sx, 1)), calc(3px + 6px * var(--sy, 0)), -67px); }
-.drawn-shelf.is-css3d .drawn-shelf-books > li:is(:hover, :focus-within, .is-lifted)::before { opacity: .16; }
-/* Where the books stand close to the wall, little light reaches it: a shade on the wall behind each object, darkest
-   just above the plank, seen in the gaps between objects and over shorter neighbours (none on bare wall). */
-.drawn-shelf.is-css3d .drawn-shelf-books > li:not(:last-child) > .shelf-stand::before { content: ""; position: absolute; left: -1px; right: -1px; bottom: 0; height: min(150px, 100%); pointer-events: none;
-  transform: translateZ(-68px); background: linear-gradient(180deg, #272b2800, #272b2812 50%, #272b2838); }
-/* The contact shadow where each object meets the plank: a short shade lying on the plank just in front of its foot. */
-.drawn-shelf.is-css3d .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: auto; left: -1px; right: -1px; top: 100%; bottom: auto; height: 12px; border-radius: 0;
-  transform-origin: 50% 0; transform: translateY(-1px) rotateX(90deg); background: linear-gradient(180deg, #272b2880, #272b2826 45%, #272b2800); pointer-events: none; }
-.drawn-shelf.is-css3d .drawn-shelf-books > li::after { left: 0; width: 100%; top: 100%; bottom: auto; height: 70px; z-index: auto; filter: none; mask: none;
-  transform-origin: 50% 0; transform: translateY(-.5px) rotateX(-90deg) rotateY(180deg) skewX(calc(-34deg * var(--sx, 1)));
-  background: linear-gradient(180deg, #272b2873 0 1.5px, #272b283d 2.5px, #272b281f 30%, #272b2800 80%); }
+/* Fixed shading over each spine, the same on every object: the light falls off gently from head to foot and darkens
+   where the book meets the plank, which seats it there without a cast shadow; the head and tail are a little rubbed and
+   the corners lighter (wear). z-index 1 inside the object's own stacking context puts it over the labels. */
+.drawn-shelf.is-css3d .shelf-item::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(0deg, #14161447 0, #1416141f 7px, #14161400 26px), linear-gradient(180deg, #ffffff12, #fff0 38%, #14161400 55%, #1416141a),
+    linear-gradient(180deg, #ffffff24 0 1px, #ffffff10 1px 3px, #fff0 6px),
+    radial-gradient(circle at 0 0, #ffffff1f, #fff0 5px), radial-gradient(circle at 100% 0, #ffffff14, #fff0 5px); }
 
 /* ---- The plank: a box. ----
-   Its front face stands 12px in front of the spines, lit along its top arris and shaded along its foot, with the
-   prints' shadows on the wall below; its top runs back to the wall, lit at the front and darker where it meets the
+   Its front face stands 12px in front of the spines, lit along its top arris and shaded along its foot; its top runs back to the wall, lit at the front and darker where it meets the
    wall; its underside shows only from below. */
-.drawn-shelf.is-css3d .drawn-shelf-plank { transform: translateZ(12px);
-  box-shadow: 0 0 0 .5px #1618161f, 0 1px 2px #272b2847, 0 12px 16px -8px #272b2870; }
+.drawn-shelf.is-css3d .drawn-shelf-plank { transform: translateZ(12px); }
 .drawn-shelf.is-css3d .drawn-shelf-plank::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: auto; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) rotateY(180deg);
   backface-visibility: hidden; pointer-events: none; mask: none;
   background: linear-gradient(180deg, #fbf8f1 0 1px, #efe9de 2px, #e6dfd1 45%, #d8cebb 85%, #cfc4ae); }
@@ -107,7 +92,5 @@
    ways, and the underside never shows (on /reading, in perspective, each shows from its own side). */
 .drawn-shelf-home.is-css3d .drawn-shelf-plank::after { backface-visibility: visible; }
 .drawn-shelf-home.is-css3d .drawn-shelf-plank-under { display: none; }
-.drawn-shelf.is-css3d .drawn-shelf-plank-under { top: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg); backface-visibility: hidden;
+.drawn-shelf.is-css3d .drawn-shelf-plank-under { top: calc(100% - 1px); height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg); backface-visibility: hidden;
   background: linear-gradient(180deg, #c2b59d, #a99b83); border-radius: 0; }
-/* The bookend: no painted shadow in 3D (the flat one would sit on the wall plane at the wrong depth). */
-.drawn-shelf.is-css3d .drawn-shelf-bookend { box-shadow: none; }

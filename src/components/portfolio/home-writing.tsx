@@ -5,14 +5,13 @@ import { writingExcerpt } from "@/content/writing-excerpt";
 import { readTimeLabel } from "@/content/writing-read-time";
 import { bookshelfEntries, bookshelfHighlights } from "@/content/bookshelf";
 import HomeBookshelf from "./home-bookshelf";
-import HomeShelfLight from "./home-shelf-light";
 import { bookshelfMix } from "./shelf-objects";
 import "./writing-section.css";
 
 // The pinned note and the homepage shelf as objects in the room (13 December 2026). The note hangs from its tape on the
 // wall (.writing-section-pin); its shadows are drawn on the wall behind it (.writing-section-shadow, with the curl's own
-// shadow inside it) rather than on the note, so they stay on the wall while it lifts. The shelf is lit by the pointer
-// (HomeShelfLight); its wear and contact shadows are CSS only (writing-section.css).
+// shadow inside it) rather than on the note, so they stay on the wall while it lifts. The shelf's shading is
+// fixed and CSS only (drawn-shelf-css3d.css).
 function EntryMeta({ entry }: { entry: WritingEntry }) {
   return <p className="writing-idea-meta meta-line">
     <span>{entry.pinned ? "Pinned" : "Writing"}</span>
@@ -52,7 +51,7 @@ export default function HomeWriting() {
       {/* The drawn shelf carries no visible heading; "All reading" under it leads to the full Bookshelf on /reading (its
           own section since 13 December 2026), whose Overview link comes back here (#reading). */}
       <section className="writing-section-side home-bookshelf" id="reading" aria-label="Bookshelf">
-        <HomeShelfLight><HomeBookshelf entries={shelf} /></HomeShelfLight>
+        <HomeBookshelf entries={shelf} />
         <Link className="text-link home-bookshelf-more" href="/reading">All reading <span aria-hidden="true">→</span></Link>
       </section>
     </div>

@@ -9,8 +9,8 @@
    arris and a shaded right edge (--flat). Each surface carries the grain of what it is made of, as a fixed noise tile
    drawn once: woven book cloth (--cloth), leather (--leather), grained binder board (--pebble), paper fibre (--fibre).
    The shelf is seen from the same viewpoint as the objects, just above: the plank shows its top face running back to
-   the wall, and the objects stand on it a little behind its front edge. Each casts a soft shadow back and to the right,
-   across the plank and up the wall, seen where its right-hand neighbour is shorter. No wood texture. */
+   the wall, and the objects stand on it a little behind its front edge. Nothing casts a shadow
+   (author, 28 December 2026). No wood texture. */
 .drawn-shelf {
   margin-top: 8px;
   /* The plank's top face as seen (its depth, foreshortened), and how far behind its front edge the objects stand. */
@@ -29,24 +29,11 @@
 .drawn-shelf-books { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 2px; min-height: 232px; margin: 0 0 calc(var(--shelf-top) * -1); padding: 0 18px var(--shelf-set) 8px; list-style: none;
   background: linear-gradient(180deg, #0000 62%, #272b280c) 0 0 / 100% calc(100% - var(--shelf-top)) no-repeat; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .drawn-shelf-books > li { position: relative; display: flex; align-items: flex-end; flex: none; }
-/* Shadows: the li is not a stacking context (the perspective that tips an object sits on its .shelf-stand), so these
-   z-index -1 layers all paint in the row's own layer, on the wall and plank and beneath every object. They show only
-   beside a shorter neighbour or a gap, and a hovered object, raised above its neighbours, keeps its shadow without
-   casting it across them. ::after is the shadow cast back across the plank's top, from the object's foot to the wall
-   (skewed right, darkest at the foot); ::before carries it up the wall, cut off at the plank's back edge, and softens
-   while the object is tipped, since its top has come away from the wall. The bookend casts its own. */
-.drawn-shelf-books > li::before, .drawn-shelf-books > li::after { content: ""; position: absolute; z-index: -1; pointer-events: none; transition: opacity var(--motion-base) var(--motion-ease); }
-.drawn-shelf-books > li::before { inset: 8px 0 calc(var(--shelf-top) - var(--shelf-set)); box-shadow: 9px -1px 16px -3px #272b2866; clip-path: inset(-40px -40px 0 -40px); }
-.drawn-shelf-books > li::after { left: 0; width: 100%; bottom: -1px; height: calc(var(--shelf-top) - var(--shelf-set) + 1px); transform-origin: bottom left; transform: skewX(-42deg);
-  background: linear-gradient(0deg, #272b2866 0 1.5px, #272b2838 5px, #272b2814); filter: blur(1.5px); }
-.drawn-shelf-books > li:is(:hover, :focus-within, .is-lifted)::before { opacity: .55; }
-.drawn-shelf-books > li:last-child::before, .drawn-shelf-books > li:last-child::after { content: none; }
 /* The plank: its top face running back to the wall (shaded at the back, where the wall meets it and the objects stand),
-   a lit front arris, the front edge and a soft shadow on the wall below; ::before darkens the wall a little just above
+   a lit front arris, and the front edge; ::before darkens the wall a little just above
    its back edge. The list overlaps the top face, so the objects stand on it. */
 .drawn-shelf-plank { position: relative; height: calc(var(--shelf-top) + 13px); border-radius: 0 0 3px 3px;
-  background: linear-gradient(180deg, #d6cdbb, #e3dccd 40%, #ebe6da var(--shelf-top), #fbf8f1 var(--shelf-top) calc(var(--shelf-top) + 1px), #e0d7c6 calc(var(--shelf-top) + 1px), #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px));
-  box-shadow: 0 12px 14px -8px #272b2885; }
+  background: linear-gradient(180deg, #d6cdbb, #e3dccd 40%, #ebe6da var(--shelf-top), #fbf8f1 var(--shelf-top) calc(var(--shelf-top) + 1px), #e0d7c6 calc(var(--shelf-top) + 1px), #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px)); }
 .drawn-shelf-plank::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(180deg, #272b2800, #272b2812); pointer-events: none; }
 .shelf-item { position: relative; display: flex; justify-content: center; width: var(--item-w); height: var(--item-h); background-color: var(--item-bg); color: #f7f5ef; text-decoration: none; transform-origin: bottom center; transition: transform var(--motion-base) var(--motion-ease), filter var(--motion-base) var(--motion-ease); outline-offset: 3px; }
 /* The print on a spine: one vertical-rl block (English spines read top to bottom) centred across the spine, the title
@@ -142,9 +129,8 @@
 .shelf-item-paperback { --item-d: 54px; --board: 1px; --spine-t: 1px; }
 .shelf-item-binder { --item-d: 66px; --board: 4px; --spine-t: 3px; --square: 4px; }
 /* Bookend: a steel L seen edge-on, from the same viewpoint as the objects: the upright's top edge folds back like an
-   object's top, and the foot is a plate lying on the plank, running back from the upright's foot. It casts its own
-   shadow up the wall. */
-.drawn-shelf-bookend { position: relative; display: block; width: 5px; height: 96px; margin-left: 8px; background: linear-gradient(90deg, #4a4f4c, #272b28); transform-style: preserve-3d; box-shadow: 9px -1px 14px -4px #272b2852; }
+   object's top, and the foot is a plate lying on the plank, running back from the upright's foot. */
+.drawn-shelf-bookend { position: relative; display: block; width: 5px; height: 96px; margin-left: 8px; background: linear-gradient(90deg, #4a4f4c, #272b28); transform-style: preserve-3d; }
 .drawn-shelf-bookend::before, .drawn-shelf-bookend::after { content: ""; position: absolute; left: 0; pointer-events: none; }
 .drawn-shelf-bookend::before { top: 0; width: 100%; height: 52px; transform-origin: top center; transform: rotateX(-90deg); background: linear-gradient(180deg, #7a7f7c, #5a5f5c); }
 .drawn-shelf-bookend::after { bottom: 0; width: 18px; height: 52px; transform-origin: bottom center; transform: rotateX(90deg); background: linear-gradient(0deg, #2f3330 0 2px, #7d827f 2px 3px, #6a6f6c 3px, #5d625f); }
@@ -156,7 +142,7 @@
 .drawn-shelf-caption { display: grid; gap: 2px; min-height: 44px; margin-top: 14px; color: var(--ink); font-size: 14px; line-height: 1.45; }
 .drawn-shelf-caption strong { font-weight: 550; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drawn-shelf-caption span { color: var(--muted); font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { .shelf-item, .shelf-stand, .drawn-shelf-books > li::before { transition: none; } .shelf-item:is(:hover, :focus-visible), .is-lifted .shelf-item { transform: none; } .drawn-shelf-books > li:not(:last-child):is(:hover, :focus-within, .is-lifted) > .shelf-stand { perspective: 520px; } }
+@media (prefers-reduced-motion: reduce) { .shelf-item, .shelf-stand { transition: none; } .shelf-item:is(:hover, :focus-visible), .is-lifted .shelf-item { transform: none; } .drawn-shelf-books > li:not(:last-child):is(:hover, :focus-within, .is-lifted) > .shelf-stand { perspective: 520px; } }
 .drawn-shelf-hint-touch { display: none; }
 @media (hover: none) { .drawn-shelf-hint-hover { display: none; } .drawn-shelf-hint-touch { display: inline; } }
 /* Phones: the homepage shelf scrolls sideways; fade the right edge so the overflow reads as more on the shelf. */
@@ -203,7 +189,7 @@
    shelf, so a shelf below the middle of the screen shows more of its objects' tops and one above it none (tops are
    hidden from below, as they would be: here each top plane is turned over, rotateY(180deg), so its front faces up and
    backface-visibility hides it once the eye drops below it; the planes are symmetric, so the turn doesn't show); --top-s shows that much of the plank's top face (a plane --top-max deep at
-   most, scaled from its front edge), with the objects' set-back, cast shadows and the wall shading above its back
+   most, scaled from its front edge), with the objects' set-back and the wall shading above its back
    edge following it; --under-s shows the plank's underside above eye level. Transforms and clip paths only. Until the
    script runs, and with reduced motion, the shelves keep the homepage's view (--top-s .5 is its 26px top face). */
 /* One eye for the whole shelf (author, 15 December 2026): --eye-y is where the eye sits relative to the line the
@@ -242,8 +228,6 @@
      (--shelf-set), so seen from below that edge hides their feet: they move down by up to --shelf-set and are cut off
      where the plank's front face begins. Their tops are already hidden from below, and the underside opens up. */
   clip-path: inset(-400px -400px calc(var(--shelf-set) * var(--under-s, 0)) -400px); }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::before { inset: 8px 0 0; clip-path: inset(-40px -40px calc((var(--top-max) - var(--shelf-set)) * var(--top-s, .5)) -40px); }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::after { height: calc(var(--top-max) - var(--shelf-set) + 1px); transform: skewX(-42deg) scaleY(var(--top-s, .5)); }
 :is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-plank { height: calc(var(--top-max) + 13px);
   background: linear-gradient(180deg, #272b280c var(--top-max), #fbf8f1 var(--top-max) calc(var(--top-max) + 1px), #e0d7c6 calc(var(--top-max) + 1px), #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px)); }
 :is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-plank::before { bottom: 13px; transform: translateY(calc(var(--top-max) * var(--top-s, .5) * -1)); }
@@ -251,38 +235,15 @@
   background: linear-gradient(180deg, #d6cdbb, #e3dccd 60%, #ebe6da); pointer-events: none; }
 .drawn-shelf-plank-under { position: absolute; left: 0; right: 0; top: 100%; height: var(--under-max); transform-origin: 50% 0; transform: scaleY(var(--under-s, 0));
   background: linear-gradient(180deg, #c4b7a0, #a99b83); border-radius: 0 0 2px 2px; pointer-events: none; }
-/* Light and wear on /reading (author request, 13 December 2026: a muted pointer light, and still texture).
-   Light: --sx and --sy per object and --glow on the shelves come from useShelfLight in drawn-shelf.tsx (at rest the
-   light from the front left: --sx 1, --sy 0, --glow 0, the homepage's look). Each object's shadow on the wall swings to
-   the side away from the light and drops when the light is above it; its shadow across the plank leans the same way;
-   a faint sheen (::after on .shelf-item-sheen) crosses each spine where the light catches it, only while the pointer
-   light is on. Wear (still): every spine's head and tail are a little rubbed and its corners lighter, the same on
-   every object (nothing is random). Each object also sits in a soft contact shadow where it meets the plank, and the
-   shelves hang on a faintly textured plaster wall that runs across the window and fades out above and below. */
+/* The shelves of /reading hang on a faintly textured plaster wall that runs across the window and fades out above and
+   below. */
 .drawn-shelf-index { --plaster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .19 0 0 0 0 .16 .42 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E");
   position: relative; isolation: isolate; }
 .drawn-shelf-index::before { content: ""; position: absolute; z-index: -1; top: 24px; bottom: -12px; left: calc(var(--bleed) * -1); right: calc(var(--bleed) * -1); background: var(--plaster);
   mask-image: linear-gradient(180deg, #0000, #000 120px, #000 calc(100% - 120px), #0000); pointer-events: none; }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 16px -3px #272b2866; }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li::after { transform: skewX(calc(-42deg * var(--sx, 1))) scaleY(var(--top-s, .5)); }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 14px -4px #272b2852; }
-:is(.drawn-shelf-index, .drawn-shelf-home) .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; bottom: -3px; height: 6px; border-radius: 50%;
-  background: radial-gradient(closest-side, #272b2852, #272b2800); pointer-events: none; }
-.shelf-item-sheen { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, #ffffff24 0 1px, #ffffff10 1px 3px, #fff0 6px calc(100% - 6px), #ffffff0e calc(100% - 3px), #ffffff1c calc(100% - 1px)),
-    radial-gradient(circle at 0 0, #ffffff1f, #fff0 5px), radial-gradient(circle at 100% 0, #ffffff14, #fff0 5px),
-    radial-gradient(circle at 0 100%, #ffffff1a, #fff0 5px), radial-gradient(circle at 100% 100%, #ffffff10, #fff0 5px); }
-.shelf-item-sheen::after { content: ""; position: absolute; inset: 0; opacity: calc(var(--glow, 0) * .7); --at: calc(50% - 28% * var(--sx, 1));
-  background: linear-gradient(90deg, #fff0 calc(var(--at) - 24%), #ffffff2b var(--at), #fff0 calc(var(--at) + 24%)); }
-/* The homepage shelf in the page (author request, 13 December 2026): it shares /reading's eye level, light and contact
-   shadows (the :is() rules above) but stands on the paper of the page rather than a plaster wall, so its shading is
-   lighter and has no edges: the wall's shade behind the objects (darker where the plank meets the wall) fades out to
-   either side instead of stopping in a rectangle, the objects' and bookend's shadows on the wall are a little fainter
-   and softer, and the plank's shadow on the wall below is shorter and lighter. */
+/* The homepage shelf stands on the paper of the page rather than a plaster wall, so the wall's shade behind the objects
+   fades out to either side instead of stopping in a rectangle. */
 .drawn-shelf-home .drawn-shelf-books { background-image: radial-gradient(ellipse 60% 100% at 50% 100%, #272b2810, #272b2808 55%, #272b2800); }
-.drawn-shelf-home .drawn-shelf-books > li::before { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 18px -4px #272b284d; }
-.drawn-shelf-home .drawn-shelf-bookend { box-shadow: calc(9px * var(--sx, 1)) calc(-1px + 6px * var(--sy, 0)) 15px -5px #272b283d; }
-.drawn-shelf-home .drawn-shelf-plank { box-shadow: 0 9px 14px -10px #272b2866, 0 2px 3px -2px #272b282e; }
 /* The wall shade the plank paints above its top face (on /reading a flat band that runs off the window's edges) fades
    out to either side here, matching the shade behind the objects where the two meet, and so does the darkening just
    above the plank's back edge. */
@@ -295,10 +256,8 @@
    serif capitals. The brass is brushed and lit from the front left, toned brown rather than gold, its bevels bright top
    and left and shaded bottom and right; the letters are cut in, dark bronze with their lower edges catching the light.
    The plate is barely a millimetre thick: its edge shows as a sliver along the top when the shelf is below eye level
-   (--top-s) and along the bottom when above it (--under-s), and it sits so close to the wall that its shadow is tight,
-   leaning away from the pointer light (--sx, --sy) like the books' shadows. It casts none of the objects' shadows. */
+   (--top-s) and along the bottom when above it (--under-s). */
 .drawn-shelf-books > li.drawn-shelf-plaque-slot { align-self: stretch; align-items: center; margin-right: 18px; pointer-events: none; }
-.drawn-shelf-books > li.drawn-shelf-plaque-slot::before, .drawn-shelf-books > li.drawn-shelf-plaque-slot::after { content: none; }
 .drawn-shelf-plaque { display: flex; align-items: center; justify-content: center; width: 124px; min-height: 40px; padding: 6px 18px; border-radius: 1.5px;
   background:
     radial-gradient(circle at 7px 50%, #f4e9cc 0 .6px, #a48c5c 1.3px, #5e4a2a 2.1px, #5e4a2a00 2.5px),
@@ -306,8 +265,7 @@
     repeating-linear-gradient(180deg, #ffffff12 0 1px, #00000010 1px 2px, #0000 2px 3px),
     linear-gradient(135deg, #e2d3ae, #c9b388 30%, #b39d71 58%, #a08a60 84%, #ab966b);
   box-shadow: inset 1px 1px 0 #fbf3dcb3, inset -1px -1px 0 #5c4a2c80,
-    0 calc(-1.5px * var(--top-s, .5)) 0 #8b7651, 0 calc(1.5px * var(--under-s, 0)) 0 #6e5c3e,
-    calc(1.5px * var(--sx, 1)) calc(2px + 2px * var(--sy, 0)) 2px #272b2840, calc(3px * var(--sx, 1)) calc(5px + 3px * var(--sy, 0)) 7px -2px #272b2833; }
+    0 calc(-1.5px * var(--top-s, .5)) 0 #8b7651, 0 calc(1.5px * var(--under-s, 0)) 0 #6e5c3e; }
 .drawn-shelf-plaque > span { font-family: var(--font-serif); font-size: 8.5px; font-weight: 700; line-height: 1.35; letter-spacing: .14em; text-transform: uppercase; text-align: center; text-wrap: balance;
   color: #46381f; text-shadow: 0 .6px 0 #f6ecd0a6, 0 -.4px 0 #2e241466; }
 @media (max-width: 900px) { .drawn-shelf-index { --bleed: 24px; } }
