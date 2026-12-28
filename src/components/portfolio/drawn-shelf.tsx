@@ -8,11 +8,10 @@ import "./drawn-shelf.css";
 import "./drawn-shelf-css3d.css";
 
 // The drawn Bookshelf, one set of objects at two lengths (rules in docs/drawn-object-design.md; objects in
-// shelf-objects.ts; styling in drawn-shelf.css). Since 28 December 2026 (author decision, from two prototypes) the
-// objects are drawn by Three.js over this DOM layout (shelf-three.ts: modelled books, one camera at the middle of the
-// window, a pointer-following key light and soft shadows); until it has drawn, and without WebGL, the same layout shows
-// as CSS 3D boxes in one shared perspective per shelf (drawn-shelf-css3d.css). The DOM keeps the links, focus, hover,
-// scrolling and accessibility either way.
+// shelf-objects.ts; styling in drawn-shelf.css, then drawn-shelf-css3d.css). Since 28 December 2026 (author decision,
+// after trying a CSS 3D and a Three.js version) the objects are real CSS 3D boxes (spine, top and both sides) standing
+// on a plank that is a box too, all seen in one shared perspective per shelf from a fixed point just above it, lit
+// from the front left like the framed prints on the projects page.
 // - "home": one row (the author's highlights, or a mix across fields) that scrolls sideways if it overflows. Each
 //   object is its own link; on touch screens, where spines are too narrow to tap, the whole shelf is one link to the list.
 // - "index": the Bookshelf on /reading (its own section since 13 December 2026), one shelf per field, stacked (author request, 13 December 2026), each
@@ -181,55 +180,47 @@ function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][
   </>;
 }
 
-/** The CSS 3D shelf (shown until the Three.js shelf has drawn its first frame, and wherever WebGL is unavailable): one
- *  perspective per shelf, its viewpoint held at the middle of the window (in the shelf's own coordinates, so it stays
- *  put as the page and the bookcase scroll). With reduced motion it stays at the defaults in drawn-shelf-css3d.css
- *  (centred, a little above). */
-function useCss3dEye(root: RefObject<HTMLDivElement | null>, rowCount: number, active: boolean) {
+/** How far above the line a shelf's objects stand on the eye sits (screen px), and how far in front of the page
+ *  (drawn-shelf-css3d.css's perspective). From there every shelf shows a little of its books' tops and its plank's
+ *  top face, the same on every shelf wherever it is on the screen. */
+const EYE_ABOVE = 560;
+
+/** The shared viewpoint of each shelf: across, the middle of the window; up, EYE_ABOVE over the shelf's feet. It is
+ *  held in the shelf's own coordinates and doesn't follow the page as it scrolls up or down (author, 28 December
+ *  2026: the view used to shift with scrolling); it follows the bookcase when that scrolls sideways, so the viewer
+ *  stays where they stand. Measured on resize and sideways scroll only. */
+function useShelfEye(root: RefObject<HTMLDivElement | null>, rowCount: number) {
   useEffect(() => {
     const el = root.current;
-    if (!el || !active || reducedMotion()) return;
+    if (!el) return;
     const holders = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row, .drawn-shelf-scroll")];
     let frame = 0;
     const update = () => {
       frame = 0;
-      const cx = innerWidth / 2, cy = innerHeight / 2;
       for (const holder of holders) {
-        const box = holder.getBoundingClientRect();
-        holder.style.setProperty("--p-x", `${(cx - box.left).toFixed(1)}px`);
-        holder.style.setProperty("--p-y", `${(cy - box.top).toFixed(1)}px`);
+        // Looked up each time: the list is re-rendered (as a link on touch screens) after the first paint.
+        const books = holder.querySelector<HTMLElement>(".drawn-shelf-books");
+        const box = holder.getBoundingClientRect(), feet = books?.getBoundingClientRect().bottom ?? box.bottom;
+        holder.style.setProperty("--p-x", `${(innerWidth / 2 - box.left).toFixed(1)}px`);
+        holder.style.setProperty("--p-y", `${(feet - box.top - EYE_ABOVE).toFixed(1)}px`);
       }
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
-    document.addEventListener("scroll", request, { capture: true, passive: true });
+    // Sideways scrolling of the bookcase (or of the homepage row on narrow screens); page scrolling changes nothing.
+    const scrollers = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-scroller, .drawn-shelf-scroll")];
+    scrollers.forEach(scroller => scroller.addEventListener("scroll", request, { passive: true }));
+    const resize = new ResizeObserver(request);
+    resize.observe(el);
     addEventListener("resize", request);
     return () => {
-      document.removeEventListener("scroll", request, { capture: true });
+      scrollers.forEach(scroller => scroller.removeEventListener("scroll", request));
+      resize.disconnect();
       removeEventListener("resize", request);
       cancelAnimationFrame(frame);
       for (const holder of holders) { holder.style.removeProperty("--p-x"); holder.style.removeProperty("--p-y"); }
     };
-  }, [root, rowCount, active]);
-}
-
-/** The Three.js shelf (author decision, 28 December 2026, chosen from a CSS 3D and a Three.js prototype): loads three
- *  once the page has hydrated and draws the shelf over its DOM layout (shelf-three.ts). Until its first frame is drawn,
- *  and wherever WebGL is unavailable, the CSS 3D shelf shows. */
-function useThreeShelf(root: RefObject<HTMLDivElement | null>, entries: BookshelfEntry[], index: boolean, touch: boolean, setReady: (ready: boolean) => void) {
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    let stop: (() => void) | null = null, cancelled = false;
-    import("./shelf-three").then(({ mountShelfThree }) => {
-      if (cancelled) return;
-      const frame = index ? el.querySelector<HTMLElement>(".drawn-shelf-scroller") : el;
-      if (!frame) return;
-      stop = mountShelfThree({ root: el, frame, pad: index ? { x: 0, top: 0, bottom: 0 } : { x: 28, top: 0, bottom: 0 }, items: shelfItems(entries),
-        onReady: () => setReady(true), onError: message => console.warn(`Bookshelf: ${message}; showing the CSS 3D shelf.`) });
-    }).catch(error => console.warn("Bookshelf: Three.js did not load; showing the CSS 3D shelf.", error));
-    return () => { cancelled = true; stop?.(); setReady(false); };
-  }, [root, entries, index, touch, setReady]);
+  }, [root, rowCount]);
 }
 
 /** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
@@ -319,12 +310,9 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   const root = useRef<HTMLDivElement>(null);
   // index: one shelf per field, in the fields' order.
   const rows = index ? bookshelfCategories.map(category => items.filter(item => item.entry.category === category)).filter(row => row.length > 0) : [];
-  // Drawn by Three.js once it is ready; until then, and without WebGL, by the CSS 3D shelf (drawn-shelf-css3d.css).
-  const [threeReady, setThreeReady] = useState(false);
   useShelfLight(root, index ? rows.length : 0);
-  useCss3dEye(root, index ? rows.length : 1, !threeReady);
-  useThreeShelf(root, entries, index, touch, setThreeReady);
-  const modes = threeReady ? " is-3d is-three" : " is-3d is-css3d";
+  useShelfEye(root, index ? rows.length : 1);
+  const modes = " is-3d is-css3d";
 
   if (index) return <div ref={root} className={`drawn-shelf drawn-shelf-index${modes}`} aria-hidden="true">
     <p className="drawn-shelf-intro"><span>{idle}</span></p>
