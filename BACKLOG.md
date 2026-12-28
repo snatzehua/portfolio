@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-28 — Background: the Codeforces rating carries its rank title (Pupil, Specialist, …) in that rank's colour, darkened where needed for contrast (author request). The daily refresh reads it from Codeforces' own `rank` field and adds the field to a checkout that lacks it; no live fetch on page load (scheduled updates kept).
 - 2026-12-28 — Bookshelf in 3D (author decision, chosen from a CSS 3D and a Three.js prototype on `books-3d-prototypes`): the homepage and `/reading` shelves are drawn by Three.js over the unchanged DOM layout (`shelf-three.ts`: modelled books with bowed spines, boards and page blocks, spine art redrawn on canvas, one camera at the middle of the window, a key light that swings towards the mouse pointer, soft shadows on the plank and wall), loaded lazily (about 150 KB compressed); until it draws, and without WebGL, the shelf shows as CSS 3D boxes in one shared perspective (`drawn-shelf-css3d.css`). `useEyeLevel` was removed; the older painted-perspective rules in `drawn-shelf.css` remain as the base and can be pruned later.
 - 2026-12-27 — Background: a daily GitHub Action refreshes the Codeforces and LeetCode numbers on `main` and `dev` (Kattis stays manual).
 - 2026-12-27 — Background: the Extras side table is now one line under the title (Codeforces, LeetCode total, Kattis) with a single, latest "Updated" date (author choice from four designs).
