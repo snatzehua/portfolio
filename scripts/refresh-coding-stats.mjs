@@ -1,5 +1,6 @@
 /**
- * Refreshes the Codeforces and LeetCode numbers in src/content/coding-stats.ts. Run by .github/workflows/coding-stats.yml.
+ * Refreshes the Codeforces and LeetCode numbers in src/content/coding-stats.ts, and the Codeforces rank title that goes with
+ * the rating (Codeforces' own `rank` field, such as "pupil"). Run by .github/workflows/coding-stats.yml.
  *
  *   node scripts/refresh-coding-stats.mjs [checkout …]     (default: this repository)
  *
@@ -19,13 +20,21 @@ const wholeNumber = (value, name) => {
   return value;
 };
 
+/** Codeforces' rank titles, lowest first, as its API spells them. Kept in step with `codeforcesRanks` in coding-stats.ts. */
+export const CODEFORCES_RANKS = [
+  'newbie', 'pupil', 'specialist', 'expert', 'candidate master', 'master', 'international master', 'grandmaster',
+  'international grandmaster', 'legendary grandmaster',
+];
+
 export function parseCodeforces(body) {
   const user = body?.status === 'OK' ? body.result?.[0] : undefined;
   if (user?.handle?.toLowerCase() !== USERNAME) throw new Error('no such user in the answer');
   const rating = wholeNumber(user.rating, 'rating');
   const maxRating = wholeNumber(user.maxRating, 'maxRating');
   if (maxRating < rating) throw new Error('maxRating is below rating');
-  return { rating, maxRating };
+  const rank = user.rank;
+  if (!CODEFORCES_RANKS.includes(rank)) throw new Error(`unknown rank: ${JSON.stringify(rank)}`);
+  return { rating, maxRating, rank };
 }
 
 export function parseLeetcode(body) {
@@ -60,42 +69,57 @@ function findRecord(text, record) {
   return { body: match[0], start: match.index, end: match.index + match[0].length };
 }
 
-function fieldPattern(body, field, value) {
+/** A field's value is a whole number or a double-quoted string without quotes or backslashes inside. */
+const VALUE = '\\d+|"[^"\\\\\\n]*"';
+
+/** The pattern for one field; `optional` lets it be missing (a checkout from before the field was added). */
+function fieldPattern(body, field, value, optional = false) {
   const pattern = new RegExp(`(\\b${field}: )(${value})`, 'g');
-  if ([...body.matchAll(pattern)].length !== 1) throw new Error(`expected exactly one ${field}`);
-  return pattern;
+  const count = [...body.matchAll(pattern)].length;
+  if (count > 1 || (count === 0 && !optional)) throw new Error(`expected exactly one ${field}`);
+  return count ? pattern : null;
 }
 
+const asText = (value) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
+
+/** Reads the fields named (numbers, or strings such as `rank`); a field the record lacks reads as undefined. */
 export function readRecord(text, record, fields) {
   const { body } = findRecord(text, record);
-  const read = (field, value) => fieldPattern(body, field, value).exec(body)[2];
+  const read = (field, value, optional) => fieldPattern(body, field, value, optional)?.exec(body)[2];
+  const parse = (raw) => (raw === undefined ? undefined : raw.startsWith('"') ? raw.slice(1, -1) : Number(raw));
   return {
-    numbers: Object.fromEntries(fields.map((field) => [field, Number(read(field, '\\d+'))])),
+    values: Object.fromEntries(fields.map((field) => [field, parse(read(field, VALUE, true))])),
     asOf: read('asOf', '"\\d{4}-\\d{2}-\\d{2}"').slice(1, -1),
   };
 }
 
-export function writeRecord(text, record, numbers, asOf) {
+/** Writes the values and the date in place; a field the record lacks is added on its own line just above `asOf`. */
+export function writeRecord(text, record, values, asOf) {
   const { body, start, end } = findRecord(text, record);
   let next = body.replace(fieldPattern(body, 'asOf', '"[^"]*"'), `$1"${asOf}"`);
-  for (const [field, value] of Object.entries(numbers)) {
-    next = next.replace(fieldPattern(next, field, '\\d+'), (_, label) => `${label}${value}`);
+  for (const [field, value] of Object.entries(values)) {
+    if (typeof value === 'string' && /["\\\n]/.test(value)) throw new Error(`${field} holds a character it can't: ${value}`);
+    const pattern = fieldPattern(next, field, VALUE, true);
+    next = pattern
+      ? next.replace(pattern, (_, label) => `${label}${asText(value)}`)
+      : next.replace(/\n(\s*)asOf: /, (line, indent) => `\n${indent}${field}: ${asText(value)},${line}`);
   }
   return text.slice(0, start) + next + text.slice(end);
 }
 
 /**
- * Puts one source's numbers into every file text. If a file already holds them, its date is used (the earliest, if several
- * do), so `main` and `dev` end up identical and never conflict; otherwise the date is today.
+ * Puts one source's values (its numbers, and for Codeforces the rank title) into every file text. If a file already holds
+ * them, its date is used (the earliest, if several do), so `main` and `dev` end up identical and never conflict; otherwise
+ * the date is today.
  */
-export function applyNumbers(texts, record, numbers, today) {
-  const fields = Object.keys(numbers);
+export function applyNumbers(texts, record, values, today) {
+  const fields = Object.keys(values);
   const dates = texts
     .map((text) => readRecord(text, record, fields))
-    .filter((saved) => fields.every((field) => saved.numbers[field] === numbers[field]))
+    .filter((saved) => fields.every((field) => saved.values[field] === values[field]))
     .map((saved) => saved.asOf)
     .sort();
-  return texts.map((text) => writeRecord(text, record, numbers, dates[0] ?? today));
+  return texts.map((text) => writeRecord(text, record, values, dates[0] ?? today));
 }
 
 async function read({ url, parse }) {

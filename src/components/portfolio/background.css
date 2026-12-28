@@ -22,6 +22,15 @@
 .coding-stats a { color: inherit; text-decoration: none; }
 .coding-stats a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
 .coding-stats strong { margin-left: 3px; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The Codeforces rank title in Codeforces' own rank colours, darkened where the original falls short of 4.5:1 on the paper. */
+.codeforces-rank { margin-left: 2px; font-weight: 500; color: var(--rank-colour, var(--muted)); }
+.codeforces-rank[data-rank="newbie"] { --rank-colour: #6b6b6b; }
+.codeforces-rank[data-rank="pupil"] { --rank-colour: #008000; }
+.codeforces-rank[data-rank="specialist"] { --rank-colour: #027a73; }
+.codeforces-rank[data-rank="expert"] { --rank-colour: #0000ff; }
+.codeforces-rank[data-rank="candidate master"] { --rank-colour: #aa00aa; }
+.codeforces-rank:is([data-rank="master"], [data-rank="international master"]) { --rank-colour: #a65c00; }
+.codeforces-rank:is([data-rank="grandmaster"], [data-rank="international grandmaster"], [data-rank="legendary grandmaster"]) { --rank-colour: #cc0000; }
 /* .meta-line shifts itself left by its hidden first dot (1.1em); the negative margin brings the date back to the edge. */
 .coding-stats .meta-line { width: auto; margin-right: -1.1em; margin-left: auto; }
 
