@@ -8,7 +8,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 // already scaled by how far the light is on, so nothing is set on the wrapper (an inherited property there would
 // restyle the whole shelf every frame). writing-section.css turns these into the swinging wall shadows and the leaning
 // plank shadows; nothing changes layout. Listens only while the shelf is on screen, follows only a mouse, and runs a
-// frame loop only while the light is moving. Off on touch screens and with reduced motion, where the resting light
+// frame loop only while the light is moving. The pointer is followed anywhere on the page. Off on touch screens and with reduced motion, where the resting light
 // stays (the properties are removed once it has faded out, so the shelf is then exactly the resting one).
 
 /** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
@@ -72,13 +72,13 @@ function light(el: HTMLElement) {
     if (on === listening) return;
     listening = on;
     if (on) {
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", leave);
+      addEventListener("pointermove", move, { passive: true });
+      document.documentElement.addEventListener("pointerleave", leave);
       el.addEventListener("scroll", rowScroll, { capture: true, passive: true });
       addEventListener("resize", resize);
     } else {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
+      removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
       el.removeEventListener("scroll", rowScroll, { capture: true });
       removeEventListener("resize", resize);
       removeEventListener("scroll", run);
@@ -92,7 +92,9 @@ function light(el: HTMLElement) {
   return () => { watch.disconnect(); listen(false); };
 }
 
-/** Wraps the homepage shelf and lights it from the mouse pointer while it is on screen. */
+/** Wraps the homepage shelf and lights it from the mouse pointer, wherever the pointer is on the page (author, 28
+ *  December 2026; it followed only a pointer over the shelf before), while the shelf is on screen; it fades back to the
+ *  resting light when the pointer leaves the window. */
 export default function HomeShelfLight({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {

@@ -55,10 +55,10 @@
 .shelf-item-label { position: relative; display: flex; justify-content: center; align-items: flex-start; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 .shelf-item-print { writing-mode: vertical-rl; text-orientation: sideways; max-height: 100%; }
 .shelf-item-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-height: 100%; text-wrap: balance; }
-/* The title runs to up to three lines and its type is fitted to the spine (useSpineFit); only a title too long even at
+/* The title runs to up to four lines and its type is fitted to the spine (useSpineFit); only a title too long even at
    the smallest size keeps the ellipsis. */
 :is(.drawn-shelf-index, .drawn-shelf-home) .shelf-item-title { display: block; -webkit-line-clamp: unset; }
-:is(.drawn-shelf-index, .drawn-shelf-home) .shelf-item-title.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; }
+:is(.drawn-shelf-index, .drawn-shelf-home) .shelf-item-title.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; }
 .shelf-item-credit { display: block; margin-block-start: 5px; overflow: hidden; max-height: 100%; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-inter), sans-serif; font-size: 7.4px; line-height: 9.5px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; opacity: .82; }
 .shelf-item-kind { position: absolute; left: 0; right: 0; bottom: var(--kind-at, 15px); display: flex; justify-content: center; pointer-events: none; }
 .shelf-item-kind > span { writing-mode: vertical-rl; text-orientation: sideways; font-family: var(--font-geist-mono), monospace; font-size: 7px; line-height: 8px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }

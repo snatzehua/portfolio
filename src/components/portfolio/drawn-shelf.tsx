@@ -191,7 +191,7 @@ function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][
 }
 
 /** Fits each spine's whole title on its spine (author, 28 December 2026: long titles were cut off with an ellipsis).
- *  The title may run to three lines down the spine; where it doesn't fit at its own size, its type is made a little
+ *  The title may run to four lines down the spine; where it doesn't fit at its own size, its type is made a little
  *  smaller, step by step, down to 6.5px. Only a title too long even then keeps the ellipsis. Run once the fonts have
  *  loaded and whenever the rows change; it measures, so it never runs while scrolling. */
 const SPINE_MIN_PX = 6.5;
@@ -211,7 +211,7 @@ function useSpineFit(root: RefObject<HTMLDivElement | null>, key: string) {
         const style = getComputedStyle(title);
         const base = parseFloat(style.fontSize), ratio = parseFloat(style.lineHeight) / base || 1.15;
         const fits = (size: number) => title.scrollHeight <= title.clientHeight + 1 && print.offsetWidth <= label.clientWidth + .5
-          && title.scrollWidth <= size * ratio * 3 + 1;
+          && title.scrollWidth <= size * ratio * 4 + 1;
         let size = base;
         while (!fits(size) && size > SPINE_MIN_PX) {
           size = Math.max(SPINE_MIN_PX, size * .94);

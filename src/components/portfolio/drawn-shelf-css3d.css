@@ -17,19 +17,34 @@
 .drawn-shelf-home.is-3d .drawn-shelf-caption { margin-top: 30px; }
 
 /* ---- The view. ----
-   Seen a little from above and flat across (author, 28 December 2026): instead of a perspective, each shelf is drawn
+   Homepage: seen a little from above and flat across (author, 28 December 2026): instead of a perspective, the shelf is drawn
    in an oblique projection, every point lifted by .28 of its depth (y += .28 z), so fronts keep their exact shape, a
    little of every top shows, the same on every shelf and wherever it is on the screen, and nothing has to be measured
    or updated as the page or the bookcase scrolls (the earlier perspective followed the bookcase by script, which
    stuttered). The browser still sorts every face by depth. */
-.drawn-shelf-home.is-css3d .drawn-shelf-stage, .drawn-shelf-index.is-css3d .drawn-shelf-track { transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, .28, 1, 0, 0, 0, 0, 1); }
+.drawn-shelf-home.is-css3d .drawn-shelf-stage { transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, .28, 1, 0, 0, 0, 0, 1); }
+/* /reading keeps a true perspective that changes as you scroll (author, 28 December 2026): the eye is at the middle
+   of the window, so shelves below it show their tops and plank, shelves above it the plank's underside, and objects
+   off to either side a little of their inner side. The perspective sits on the bookcase's scroller, whose origin
+   stays put while its contents scroll sideways, and the eye's height follows the page through a view timeline: from
+   half a window above the bookcase as it comes into view to half a window below it as it leaves. The browser does
+   all of it; no script measures or updates anything while scrolling (a scripted version stuttered). */
+@keyframes shelf-eye { from { perspective-origin: 50% -50vh; } to { perspective-origin: 50% calc(100% + 50vh); } }
+.drawn-shelf-index.is-css3d .drawn-shelf-scroller { perspective: 1300px; perspective-origin: 50% 30%; }
+@supports (animation-timeline: view()) {
+  .drawn-shelf-index.is-css3d .drawn-shelf-scroller { animation: shelf-eye linear both; animation-timeline: view(block); }
+}
+.drawn-shelf-index.is-css3d :is(.drawn-shelf-case, .drawn-shelf-row) { transform-style: preserve-3d; }
 .drawn-shelf.is-css3d :is(.drawn-shelf-stage, .drawn-shelf-track, .drawn-shelf-link, .drawn-shelf-books, .drawn-shelf-books > li, .shelf-stand, .drawn-shelf-plank) { transform-style: preserve-3d; }
 .drawn-shelf.is-css3d .drawn-shelf-books { overflow: visible; }
-/* Narrow screens scroll the homepage row sideways, which clips it: room above for the tops of the tallest objects. */
-@media (max-width: 800px) { .drawn-shelf-home.is-css3d .drawn-shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-top: 30px; margin-top: -30px;
+/* Below 1050px the homepage row can be wider than its column, so it scrolls sideways (from 800px before; the leaning
+   book hung off the plank's end at 1024px), which clips it: room above for the tops of the tallest objects. */
+@media (max-width: 1050px) { .drawn-shelf-home.is-css3d .drawn-shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-top: 30px; margin-top: -30px;
   mask-image: linear-gradient(90deg, #000 85%, #0000); }
   /* The fade at the row's end moves to the scroller: a mask on the list would flatten the boxes inside it. */
-  .drawn-shelf-home.is-css3d .drawn-shelf-books { mask-image: none; } }
+  .drawn-shelf-home.is-css3d .drawn-shelf-books { mask-image: none; padding-right: 28px; }
+  /* The plank runs the row's whole length, so the books near the end (the leaning one most) stand on it. */
+  .drawn-shelf-home.is-css3d .drawn-shelf-stage { width: max-content; min-width: 100%; } }
 /* No gaps between the objects (author, 28 December 2026: the 2px gaps showed the wall between the spines). The
    /reading books stand straight (a wide-angle turn towards the sides was tried and undone the same day). */
 .drawn-shelf.is-css3d .drawn-shelf-books { gap: 0; }
@@ -88,10 +103,10 @@
 .drawn-shelf.is-css3d .drawn-shelf-plank::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: auto; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) rotateY(180deg);
   backface-visibility: hidden; pointer-events: none; mask: none;
   background: linear-gradient(180deg, #fbf8f1 0 1px, #efe9de 2px, #e6dfd1 45%, #d8cebb 85%, #cfc4ae); }
-/* Seen from above in the oblique view, the top face lies edge-on to the backface test, so it is drawn both ways, and
-   the underside never shows. */
-.drawn-shelf.is-css3d .drawn-shelf-plank::after { backface-visibility: visible; }
-.drawn-shelf.is-css3d .drawn-shelf-plank-under { display: none; }
+/* Seen from above in the homepage's oblique view, the top face lies edge-on to the backface test, so it is drawn both
+   ways, and the underside never shows (on /reading, in perspective, each shows from its own side). */
+.drawn-shelf-home.is-css3d .drawn-shelf-plank::after { backface-visibility: visible; }
+.drawn-shelf-home.is-css3d .drawn-shelf-plank-under { display: none; }
 .drawn-shelf.is-css3d .drawn-shelf-plank-under { top: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg); backface-visibility: hidden;
   background: linear-gradient(180deg, #c2b59d, #a99b83); border-radius: 0; }
 /* The bookend: no painted shadow in 3D (the flat one would sit on the wall plane at the wrong depth). */
