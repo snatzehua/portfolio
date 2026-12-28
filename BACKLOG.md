@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-29 — Project prints stand out from the wall (author request): the rail, picture lights and frames are shallow CSS 3D boxes under the `/reading` shelf's scroll-following perspective, on the homepage and `/projects`: tops show below the middle of the window, undersides and the lamp's lit reflector above it. No script; scrolling measured at 60fps, the same as without the depth; flat with reduced motion or without view timelines.
 - 2026-12-28 — Bookshelf lean, view and edges (author request): the white lines between books are gone at rest and on hover; bookends are shaded steel boxes against the last book; the homepage books lean on one another, a little more along the row, and its shelf has the scroll-following perspective of `/reading`.
 - 2026-12-28 — Bookshelf without shadows (author request): the light that followed the mouse and every cast shadow are gone from both shelves; the books carry fixed shading instead. It fixes the low frame rate on `/reading`, where each light movement repainted every book.
 - 2026-12-28 — Background: the Codeforces rating carries its rank title (Pupil, Specialist, …) in that rank's colour, darkened where needed for contrast (author request). The daily refresh reads it from Codeforces' own `rank` field and adds the field to a checkout that lacks it; no live fetch on page load (scheduled updates kept).

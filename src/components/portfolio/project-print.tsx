@@ -10,7 +10,9 @@ import "./project-print.css";
  * A project as a framed print hung on the wall, with a museum label under it: the homepage's selected projects
  * (home-projects.tsx, 13 December 2026) and every project on /projects (the same day, author request). It hangs on
  * two steel cables from a gallery rail and carries a brass picture light, on whenever `lit` (the homepage lights the
- * print its turning heading names; on /projects a print lights while pointed at or focused, via .print-wall-hover). Frame and label are one link. Render inside
+ * print its turning heading names; on /projects a print lights while pointed at or focused, via .print-wall-hover). Frame and label are one link.
+ * Rail, lamp and frame are shallow boxes standing out from the wall, seen from the middle of the window as the page
+ * scrolls (29 December 2026; all CSS, "Depth" in project-print.css). Render inside
  * <ul className="print-row"> within <div className="print-wall">; styles in project-print.css.
  */
 
@@ -32,11 +34,17 @@ const ProjectPrint = memo(function ProjectPrint({ project, lit, priority = false
   const onPointerEnter = onShow && ((event: PointerEvent) => { if (event.pointerType === "mouse") onShow(project.slug); });
   const onFocus = onShow && ((event: FocusEvent<HTMLAnchorElement>) => { if (event.currentTarget.matches(":focus-visible")) onShow(project.slug); });
   return <li className="print-piece" data-lit={lit || undefined}>
+    <span className="print-rail" aria-hidden="true" />
     <Link href={project.href} id={anchorId} className="print-link" onPointerEnter={onPointerEnter} onFocus={onFocus}>
       <span className="print-hanging" aria-hidden="true"><span className="print-cable" /><span className="print-cable" /></span>
       <span className="print-pool" aria-hidden="true" />
-      <span className="print-lamp" aria-hidden="true"><span className="print-lamp-lip" /></span>
+      <span className="print-lamp" aria-hidden="true">
+        <span className="print-lamp-cast" /><span className="print-lamp-stem" />
+        <span className="print-lamp-hood"><span className="print-lamp-end" /><span className="print-lamp-end" /><span className="print-lamp-lip" /><span className="print-lamp-glow" /></span>
+      </span>
       <span className="print-frame">
+        <span className="print-cast" aria-hidden="true" />
+        <span className="print-edges" aria-hidden="true"><span><span className="print-edge-light" /></span><span /><span /><span /></span>
         <span className="print-frame-light" aria-hidden="true" />
         <span className="print-mat">
           <span className="print-mat-light" aria-hidden="true" />
