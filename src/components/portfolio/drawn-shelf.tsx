@@ -10,7 +10,7 @@ import "./drawn-shelf-css3d.css";
 // The drawn Bookshelf, one set of objects at two lengths (rules in docs/drawn-object-design.md; objects in
 // shelf-objects.ts; styling in drawn-shelf.css, then drawn-shelf-css3d.css). Since 28 December 2026 (author decision,
 // after trying a CSS 3D and a Three.js version) the objects are real CSS 3D boxes (spine, top and both sides) standing
-// on a plank that is a box too, all seen in one shared perspective per shelf from a fixed point just above it, lit
+// on a plank that is a box too, all seen slightly from above in an oblique projection (drawn-shelf-css3d.css), lit
 // from the front left like the framed prints on the projects page.
 // - "home": one row (the author's highlights, or a mix across fields) that scrolls sideways if it overflows. Each
 //   object is its own link; on touch screens, where spines are too narrow to tap, the whole shelf is one link to the list.
@@ -180,67 +180,41 @@ function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][
   </>;
 }
 
-/** How far above the line a shelf's objects stand on the eye sits (screen px), and how far in front of the page
- *  (drawn-shelf-css3d.css's perspective). From there every shelf shows a little of its books' tops and its plank's
- *  top face, the same on every shelf wherever it is on the screen. */
-const EYE_ABOVE = 560;
-/** The eye's distance from the page (px); the same as the CSS perspective on each shelf. */
-const PERSPECTIVE = 1600;
-/** /reading: how far from the middle (px, at most half the window) an object is fully turned. */
-const TURN_SPAN = 560;
-
-/** The shared viewpoint of each shelf: across, the middle of the window; up, EYE_ABOVE over the shelf's feet. It is
- *  held in the shelf's own coordinates and doesn't follow the page as it scrolls up or down (author, 28 December
- *  2026: the view used to shift with scrolling); it follows the bookcase when that scrolls sideways, so the viewer
- *  stays where they stand. Measured on resize and sideways scroll only. It also gives each object its distance across
- *  from the eye: the homepage shelf uses it to cancel the sideways part of the perspective (--k), and /reading to
- *  turn the objects away from the middle (--turn, pivoting on the edge nearer the middle, --pivot). */
-function useShelfEye(root: RefObject<HTMLDivElement | null>, rowCount: number) {
+/** Fits each spine's whole title on its spine (author, 28 December 2026: long titles were cut off with an ellipsis).
+ *  The title may run to three lines down the spine; where it doesn't fit at its own size, its type is made a little
+ *  smaller, step by step, down to 6.5px. Only a title too long even then keeps the ellipsis. Run once the fonts have
+ *  loaded and whenever the rows change; it measures, so it never runs while scrolling. */
+const SPINE_MIN_PX = 6.5;
+function useSpineFit(root: RefObject<HTMLDivElement | null>, key: string) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const holders = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row, .drawn-shelf-scroll")];
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      for (const holder of holders) {
-        // Looked up each time: the list is re-rendered (as a link on touch screens) after the first paint.
-        const books = holder.querySelector<HTMLElement>(".drawn-shelf-books");
-        const box = holder.getBoundingClientRect(), feet = books?.getBoundingClientRect().bottom ?? box.bottom;
-        holder.style.setProperty("--p-x", `${(innerWidth / 2 - box.left).toFixed(1)}px`);
-        holder.style.setProperty("--p-y", `${(feet - box.top - EYE_ABOVE).toFixed(1)}px`);
-        // Each object's distance across from the eye, measured without its own transform (offsets ignore it).
-        const flat = holder.classList.contains("drawn-shelf-scroll"), half = innerWidth / 2;
-        for (const li of books ? [...books.children] as HTMLElement[] : []) {
-          const parent = li.offsetParent as HTMLElement | null;
-          if (!parent) continue;
-          const dx = parent.getBoundingClientRect().left + li.offsetLeft + li.offsetWidth / 2 - half;
-          if (flat) li.style.setProperty("--k", (-dx / PERSPECTIVE).toFixed(4));
-          else {
-            const turn = Math.max(-1, Math.min(1, dx / Math.min(half, TURN_SPAN)));
-            li.style.setProperty("--turn", turn.toFixed(3));
-            li.style.setProperty("--pivot", turn < 0 ? "100%" : "0%");
-          }
+    let cancelled = false;
+    const fit = () => {
+      if (cancelled) return;
+      for (const title of el.querySelectorAll<HTMLElement>(".shelf-item-title")) {
+        const label = title.closest<HTMLElement>(".shelf-item-label"), print = title.parentElement;
+        if (!label || !print) continue;
+        title.classList.remove("is-clamped");
+        title.style.removeProperty("font-size");
+        title.style.removeProperty("line-height");
+        const style = getComputedStyle(title);
+        const base = parseFloat(style.fontSize), ratio = parseFloat(style.lineHeight) / base || 1.15;
+        const fits = (size: number) => title.scrollHeight <= title.clientHeight + 1 && print.offsetWidth <= label.clientWidth + .5
+          && title.scrollWidth <= size * ratio * 3 + 1;
+        let size = base;
+        while (!fits(size) && size > SPINE_MIN_PX) {
+          size = Math.max(SPINE_MIN_PX, size * .94);
+          title.style.fontSize = `${size.toFixed(2)}px`;
+          title.style.lineHeight = `${(size * ratio).toFixed(2)}px`;
         }
+        if (!fits(size)) title.classList.add("is-clamped");
       }
     };
-    const request = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    // Sideways scrolling of the bookcase (or of the homepage row on narrow screens); page scrolling changes nothing.
-    const scrollers = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-scroller, .drawn-shelf-scroll")];
-    scrollers.forEach(scroller => scroller.addEventListener("scroll", request, { passive: true }));
-    const resize = new ResizeObserver(request);
-    resize.observe(el);
-    addEventListener("resize", request);
-    return () => {
-      scrollers.forEach(scroller => scroller.removeEventListener("scroll", request));
-      resize.disconnect();
-      removeEventListener("resize", request);
-      cancelAnimationFrame(frame);
-      for (const holder of holders) { holder.style.removeProperty("--p-x"); holder.style.removeProperty("--p-y"); }
-      for (const li of el.querySelectorAll<HTMLElement>(".drawn-shelf-books > li")) for (const name of ["--k", "--turn", "--pivot"]) li.style.removeProperty(name);
-    };
-  }, [root, rowCount]);
+    fit();
+    document.fonts?.ready.then(fit);
+    return () => { cancelled = true; };
+  }, [root, key]);
 }
 
 /** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
@@ -261,8 +235,16 @@ function useShelfLight(root: RefObject<HTMLDivElement | null>, rowCount: number)
     // The homepage shelf has its own light (home-shelf-light.tsx), so it passes no rows.
     if (!el || !rowCount || reducedMotion() || matchMedia("(hover: none)").matches) return;
     const objects = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-books > li")];
-    const light = { x: 0, y: 0, toX: 0, toY: 0, on: 0, goal: 0, frame: 0, last: 0 };
+    const light = { x: 0, y: 0, toX: 0, toY: 0, on: 0, goal: 0, frame: 0, last: 0, pausedUntil: 0, resume: 0 };
     const tick = (time: number) => {
+      // Held still while the bookcase scrolls sideways (measuring every object each frame then made the scroll stutter,
+      // author, 28 December 2026); it catches up once the bookcase rests.
+      if (performance.now() < light.pausedUntil) {
+        light.frame = 0;
+        clearTimeout(light.resume);
+        light.resume = window.setTimeout(run, light.pausedUntil - performance.now() + 16);
+        return;
+      }
       const dt = Math.min(64, Math.max(0, time - light.last));
       light.last = time;
       const follow = 1 - Math.exp(-dt / LIGHT_LAG_MS), fade = 1 - Math.exp(-dt / LIGHT_FADE_MS);
@@ -294,7 +276,10 @@ function useShelfLight(root: RefObject<HTMLDivElement | null>, rowCount: number)
     };
     const leave = () => { light.goal = 0; run(); };
     // Objects move under a still light when the page or a shelf scrolls.
-    const moved = () => { if (light.on > 0) run(); };
+    const moved = (event: Event) => {
+      if (event.target instanceof HTMLElement && event.target.classList.contains("drawn-shelf-scroller")) light.pausedUntil = performance.now() + 140;
+      if (light.on > 0) run();
+    };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     el.addEventListener("scroll", moved, { capture: true, passive: true });
@@ -305,6 +290,7 @@ function useShelfLight(root: RefObject<HTMLDivElement | null>, rowCount: number)
       el.removeEventListener("scroll", moved, { capture: true });
       removeEventListener("scroll", moved);
       cancelAnimationFrame(light.frame);
+      clearTimeout(light.resume);
     };
   }, [root, rowCount]);
 }
@@ -331,7 +317,7 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   // index: one shelf per field, in the fields' order.
   const rows = index ? bookshelfCategories.map(category => items.filter(item => item.entry.category === category)).filter(row => row.length > 0) : [];
   useShelfLight(root, index ? rows.length : 0);
-  useShelfEye(root, index ? rows.length : 1);
+  useSpineFit(root, rows.map(row => row.map(item => item.entry.url).join()).join("|") + (touch ? "t" : ""));
   const modes = " is-3d is-css3d";
 
   if (index) return <div ref={root} className={`drawn-shelf drawn-shelf-index${modes}`} aria-hidden="true">
