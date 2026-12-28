@@ -26,6 +26,15 @@
 .drawn-shelf.is-css3d :is(.drawn-shelf-stage, .drawn-shelf-track, .drawn-shelf-link, .drawn-shelf-books, .drawn-shelf-books > li, .shelf-stand, .drawn-shelf-plank) { transform-style: preserve-3d; }
 .drawn-shelf.is-css3d .drawn-shelf-books { overflow: visible; }
 @media (max-width: 800px) { .drawn-shelf-home.is-css3d .drawn-shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } }
+/* Homepage (author, 28 December 2026): the same look down from above, but flat across, so a book at either end of the
+   row looks the same as one in the middle. Each object is sheared sideways in proportion to its depth (x += k z, with
+   k = -dx / 1600 for an object dx from the middle), which cancels exactly the sideways part of the perspective. */
+.drawn-shelf-home.is-css3d .drawn-shelf-books > li { transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, var(--k, 0), 0, 1, 0, 0, 0, 0, 1); }
+/* /reading (author, the same day): a wide-angle warp. Books near the middle face straight out; towards either side
+   they turn away, up to 28° from 560px out (or the window's edge, if nearer), as if seen from the left or the right, each pivoting on its front
+   edge nearer the middle, so the side facing the middle comes into view between the spines. The shadows on the wall
+   and plank stay put (only the stand turns). */
+.drawn-shelf-index.is-css3d .shelf-stand { transform-origin: var(--pivot, 50%) 100% 0; transform: rotateY(calc(var(--turn, 0) * 28deg)); }
 /* No per-object viewpoint any more. */
 .drawn-shelf.is-css3d .shelf-stand { perspective: none !important; transition: none; }
 .drawn-shelf.is-css3d .shelf-item:is(:hover, :focus-visible), .drawn-shelf.is-css3d .is-lifted .shelf-item { transform: translateZ(4px) rotateX(-16deg); }

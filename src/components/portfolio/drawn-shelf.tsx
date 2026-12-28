@@ -184,11 +184,17 @@ function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][
  *  (drawn-shelf-css3d.css's perspective). From there every shelf shows a little of its books' tops and its plank's
  *  top face, the same on every shelf wherever it is on the screen. */
 const EYE_ABOVE = 560;
+/** The eye's distance from the page (px); the same as the CSS perspective on each shelf. */
+const PERSPECTIVE = 1600;
+/** /reading: how far from the middle (px, at most half the window) an object is fully turned. */
+const TURN_SPAN = 560;
 
 /** The shared viewpoint of each shelf: across, the middle of the window; up, EYE_ABOVE over the shelf's feet. It is
  *  held in the shelf's own coordinates and doesn't follow the page as it scrolls up or down (author, 28 December
  *  2026: the view used to shift with scrolling); it follows the bookcase when that scrolls sideways, so the viewer
- *  stays where they stand. Measured on resize and sideways scroll only. */
+ *  stays where they stand. Measured on resize and sideways scroll only. It also gives each object its distance across
+ *  from the eye: the homepage shelf uses it to cancel the sideways part of the perspective (--k), and /reading to
+ *  turn the objects away from the middle (--turn, pivoting on the edge nearer the middle, --pivot). */
 function useShelfEye(root: RefObject<HTMLDivElement | null>, rowCount: number) {
   useEffect(() => {
     const el = root.current;
@@ -203,6 +209,19 @@ function useShelfEye(root: RefObject<HTMLDivElement | null>, rowCount: number) {
         const box = holder.getBoundingClientRect(), feet = books?.getBoundingClientRect().bottom ?? box.bottom;
         holder.style.setProperty("--p-x", `${(innerWidth / 2 - box.left).toFixed(1)}px`);
         holder.style.setProperty("--p-y", `${(feet - box.top - EYE_ABOVE).toFixed(1)}px`);
+        // Each object's distance across from the eye, measured without its own transform (offsets ignore it).
+        const flat = holder.classList.contains("drawn-shelf-scroll"), half = innerWidth / 2;
+        for (const li of books ? [...books.children] as HTMLElement[] : []) {
+          const parent = li.offsetParent as HTMLElement | null;
+          if (!parent) continue;
+          const dx = parent.getBoundingClientRect().left + li.offsetLeft + li.offsetWidth / 2 - half;
+          if (flat) li.style.setProperty("--k", (-dx / PERSPECTIVE).toFixed(4));
+          else {
+            const turn = Math.max(-1, Math.min(1, dx / Math.min(half, TURN_SPAN)));
+            li.style.setProperty("--turn", turn.toFixed(3));
+            li.style.setProperty("--pivot", turn < 0 ? "100%" : "0%");
+          }
+        }
       }
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -219,6 +238,7 @@ function useShelfEye(root: RefObject<HTMLDivElement | null>, rowCount: number) {
       removeEventListener("resize", request);
       cancelAnimationFrame(frame);
       for (const holder of holders) { holder.style.removeProperty("--p-x"); holder.style.removeProperty("--p-y"); }
+      for (const li of el.querySelectorAll<HTMLElement>(".drawn-shelf-books > li")) for (const name of ["--k", "--turn", "--pivot"]) li.style.removeProperty(name);
     };
   }, [root, rowCount]);
 }
