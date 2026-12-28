@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { Link } from "next-view-transitions";
 import { bookshelfCategories, bookshelfCategoryLabels, bookshelfTypeLabels, type BookshelfEntry } from "@/content/types";
 import { shelfItems, type ShelfItem } from "./shelf-objects";
+import { ShelfRendererSwitch, useShelfRenderer } from "./shelf-renderer";
 import "./drawn-shelf.css";
+import "./drawn-shelf-css3d.css";
 
 // The drawn Bookshelf, one set of objects at two lengths (rules in docs/drawn-object-design.md; objects in
 // shelf-objects.ts; styling in drawn-shelf.css).
@@ -49,6 +51,8 @@ function ShelfObject({ item, touch, index, onPoint }: { item: ShelfItem; touch: 
   const className = `shelf-item shelf-item-${item.object === "ledger" ? "hardback shelf-item-ledger" : item.object}${item.object === "hardback" && item.width < 30 ? " shelf-item-slim" : ""}`;
   const face = <>
     <span className="shelf-item-top" aria-hidden="true" />
+    <span className="shelf-item-side shelf-item-side-l" aria-hidden="true" />
+    <span className="shelf-item-side shelf-item-side-r" aria-hidden="true" />
     <span className="shelf-item-label" aria-hidden="true"><span className="shelf-item-print">
       <span className="shelf-item-title">{item.title}</span>
       {item.credit && <span className="shelf-item-credit">{item.credit}</span>}
@@ -186,10 +190,10 @@ function ShelfCase({ rows, touch, lifted, pointed, point }: { rows: ShelfItem[][
  *  none at eye level to the full depth well below it); --under-s, how much of the plank's underside shows above eye
  *  level. Read, then written, once a frame while the shelves are on screen; nothing here changes layout. With reduced
  *  motion the shelves keep the fixed view of the homepage shelf. */
-function useEyeLevel(root: RefObject<HTMLDivElement | null>, rowCount: number) {
+function useEyeLevel(root: RefObject<HTMLDivElement | null>, rowCount: number, active = true) {
   useEffect(() => {
     const el = root.current;
-    if (!el || reducedMotion()) return;
+    if (!el || !active || reducedMotion()) return;
     // /reading has a .drawn-shelf-row per shelf; the homepage shelf is one shelf, the root itself.
     const rowEls = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row")];
     const rows = (rowEls.length ? rowEls : [el]).map(row => ({ row, plank: row.querySelector<HTMLElement>(".drawn-shelf-plank")!, track: row.querySelector<HTMLElement>(".drawn-shelf-track") ?? row }));
@@ -229,7 +233,55 @@ function useEyeLevel(root: RefObject<HTMLDivElement | null>, rowCount: number) {
     watch.observe(el);
     addEventListener("resize", resize);
     return () => { watch.disconnect(); removeEventListener("scroll", request); removeEventListener("resize", resize); cancelAnimationFrame(frame); };
-  }, [root, rowCount]);
+  }, [root, rowCount, active]);
+}
+
+/** PROTOTYPE, CSS 3D: one perspective per shelf, its viewpoint held at the middle of the window (in the shelf's own
+ *  coordinates, so it stays put as the page and the bookcase scroll). With reduced motion it stays at the defaults in
+ *  drawn-shelf-css3d.css (centred, a little above). */
+function useCss3dEye(root: RefObject<HTMLDivElement | null>, rowCount: number, active: boolean) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !active || reducedMotion()) return;
+    const holders = [...el.querySelectorAll<HTMLElement>(".drawn-shelf-row, .drawn-shelf-scroll")];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const cx = innerWidth / 2, cy = innerHeight / 2;
+      for (const holder of holders) {
+        const box = holder.getBoundingClientRect();
+        holder.style.setProperty("--p-x", `${(cx - box.left).toFixed(1)}px`);
+        holder.style.setProperty("--p-y", `${(cy - box.top).toFixed(1)}px`);
+      }
+    };
+    const request = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    document.addEventListener("scroll", request, { capture: true, passive: true });
+    addEventListener("resize", request);
+    return () => {
+      document.removeEventListener("scroll", request, { capture: true });
+      removeEventListener("resize", request);
+      cancelAnimationFrame(frame);
+      for (const holder of holders) { holder.style.removeProperty("--p-x"); holder.style.removeProperty("--p-y"); }
+    };
+  }, [root, rowCount, active]);
+}
+
+/** PROTOTYPE, Three.js: loads three only when this renderer is chosen, and draws the shelf over its DOM layout
+ *  (shelf-three.ts). Until the first frame is drawn (and if WebGL is unavailable) the CSS 3D shelf shows. */
+function useThreeShelf(root: RefObject<HTMLDivElement | null>, entries: BookshelfEntry[], index: boolean, touch: boolean, active: boolean, setReady: (ready: boolean) => void) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !active) return;
+    let stop: (() => void) | null = null, cancelled = false;
+    import("./shelf-three").then(({ mountShelfThree }) => {
+      if (cancelled) return;
+      const frame = index ? el.querySelector<HTMLElement>(".drawn-shelf-scroller") : el;
+      if (!frame) return;
+      stop = mountShelfThree({ root: el, frame, pad: index ? { x: 0, top: 0, bottom: 0 } : { x: 28, top: 0, bottom: 0 }, items: shelfItems(entries), onReady: () => setReady(true) });
+    }).catch(() => {});
+    return () => { cancelled = true; stop?.(); setReady(false); };
+  }, [root, entries, index, touch, active, setReady]);
 }
 
 /** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
@@ -319,18 +371,30 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   const root = useRef<HTMLDivElement>(null);
   // index: one shelf per field, in the fields' order.
   const rows = index ? bookshelfCategories.map(category => items.filter(item => item.entry.category === category)).filter(row => row.length > 0) : [];
-  useEyeLevel(root, index ? rows.length : 1);
+  // PROTOTYPE: which renderer draws the shelf (shelf-renderer.tsx).
+  const renderer = useShelfRenderer();
+  const [threeReady, setThreeReady] = useState(false);
+  const three = renderer === "three", css3d = renderer === "css" || (three && !threeReady);
+  useEyeLevel(root, index ? rows.length : 1, renderer === "current");
   useShelfLight(root, index ? rows.length : 0);
+  useCss3dEye(root, index ? rows.length : 1, css3d);
+  useThreeShelf(root, entries, index, touch, three, setThreeReady);
+  const modes = `${renderer !== "current" ? " is-3d" : ""}${css3d ? " is-css3d" : ""}${three && threeReady ? " is-three" : ""}`;
+  const toggle = <ShelfRendererSwitch renderer={renderer} />;
 
-  if (index) return <div ref={root} className="drawn-shelf drawn-shelf-index" aria-hidden="true">
+  if (index) return <div ref={root} className={`drawn-shelf drawn-shelf-index${modes}`} aria-hidden="true">
     <p className="drawn-shelf-intro"><span>{idle}</span></p>
     <ShelfCase rows={rows} touch={touch} lifted={lifted} pointed={pointed} point={point} />
+    {toggle}
   </div>;
 
   const books = <Books items={items} touch={touch} index={false} lifted={null} onPoint={point} />;
-  return <div ref={root} className="drawn-shelf drawn-shelf-home">
-    {touch && touchLink ? <Link className="drawn-shelf-link" href={touchLink.href} aria-label={touchLink.label}>{books}</Link> : books}
-    <div className="drawn-shelf-plank" aria-hidden="true"><span className="drawn-shelf-plank-under" /></div>
+  return <div ref={root} className={`drawn-shelf drawn-shelf-home${modes}`}>
+    <div className="drawn-shelf-scroll"><div className="drawn-shelf-stage">
+      {touch && touchLink ? <Link className="drawn-shelf-link" href={touchLink.href} aria-label={touchLink.label}>{books}</Link> : books}
+      <div className="drawn-shelf-plank" aria-hidden="true"><span className="drawn-shelf-plank-under" /></div>
+    </div></div>
     <Caption entry={pointed === null ? undefined : entries.find(entry => entry.url === pointed)} idle={idle} />
+    {toggle}
   </div>;
 }
