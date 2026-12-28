@@ -15,27 +15,51 @@
    the mat (.print-mat-light, with the top rail's sharper shadow), and on the print (the .print-dim shade of an unlit
    print lifts and .print-light brightens the top of the picture). Brightened at the author's request, 13 December
    2026. The hood's lower lip shows the lit reflector, and the frame casts a soft shadow straight down. Every one of
-   these is its own layer and only its opacity changes (--motion-slow). Unlit lamps keep their fittings. */
+   these is its own layer and only its opacity changes (--motion-slow). Unlit lamps keep their fittings.
+
+   Depth (author request, 29 December 2026): the rail, the lamp and the frame are shallow boxes standing out from the
+   wall (z = 0, where the label, the shadows and the lamp's pool lie), under one true perspective per wall. As on
+   /reading, the eye is at the middle of the window and follows the page through a CSS view timeline, with no script: a
+   print below the middle shows the top of its frame, one above it the underside (and the lit inside of its lamp), and
+   the outer prints a little of their inner sides. Nothing repaints while scrolling; the shadows are fixed to the wall.
+   Without view timelines, or with reduced motion, there is no perspective, so the boxes' sides are edge-on and the wall
+   looks flat, as it did before. No clip-path, isolation, filter or opacity on anything between .print-wall and a box's
+   faces: each would flatten it. */
+@keyframes print-eye { from { perspective-origin: 50% -50vh; } to { perspective-origin: 50% calc(100% + 50vh); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .print-wall { perspective: 1100px; animation: print-eye linear both; animation-timeline: view(block); }
+  }
+}
+.print-wall :is(.print-row, .print-piece, .print-rail, .print-link, .print-hanging, .print-lamp, .print-lamp-hood, .print-frame, .print-edges) { transform-style: preserve-3d; }
+
 /* The wall of prints. */
 .print-wall { --print-bleed: max(40px, (var(--media-viewport-width, 100vw) - 1120px) / 2); --print-rail: 8px; --print-hang: 70px; --print-gap: 32px;
+  --print-depth: 16px; --print-rail-depth: 12px; --print-hood-depth: 24px; /* how far each stands out from the wall */
   position: relative; }
 .print-wall .print-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--print-gap); margin: 0; padding: 0; list-style: none; }
 .print-wall .print-piece { --print-moulding: clamp(6px, 2.1cqi, 9px); --print-mat: clamp(9px, 3.6cqi, 15px); --print-lamp-gap: 15px;
-  position: relative; isolation: isolate; container-type: inline-size; min-width: 0; padding-top: var(--print-hang); }
+  position: relative; container-type: inline-size; min-width: 0; padding-top: var(--print-hang); }
 
-/* The gallery rail: a slim painted track, its top face lit, its lower lip shaded, a soft shadow below. In a row of three
-   each print draws its stretch to the middle of the gaps beside it, the first and last of a row out to the window's
-   edges, so a row's stretches make one rail wall to wall; each stretch's shadow is cut square at its ends, so the
-   joins don't darken. */
-.print-wall .print-piece::before, .print-wall .print-hanging::before { height: var(--print-rail);
-  background: linear-gradient(180deg, #fdfcf8 0 1px, #ece8df 1px 3px, #dfdace 5px, #cdc7ba calc(100% - 1px), #a8a194 calc(100% - 1px));
-  box-shadow: 0 3px 3px -2px #272b2840, 0 6px 8px -5px #272b2838; }
-.print-wall .print-piece::before { content: ""; position: absolute; top: 0; left: calc(var(--print-gap) / -2); right: calc(var(--print-gap) / -2); clip-path: inset(0 0 -14px 0); pointer-events: none; }
-.print-wall .print-piece:nth-child(3n + 1)::before { left: calc(var(--print-bleed) * -1); }
-.print-wall .print-piece:is(:nth-child(3n), :last-child)::before { right: calc(var(--print-bleed) * -1); }
-/* A row of one or two runs on over the empty places to the window's edge (a percentage here is the print's width). */
-.print-wall .print-piece:nth-child(3n + 2):last-child::before { right: calc(-100% - var(--print-gap) - var(--print-bleed)); }
-.print-wall .print-piece:nth-child(3n + 1):last-child::before { right: calc(-200% - 2 * var(--print-gap) - var(--print-bleed)); }
+/* The gallery rail: a slim painted box, its front lit along the top, its top face pale and its underside in shade, with
+   a soft shadow on the wall below. In a row of three each print draws its stretch to the middle of the gaps beside it
+   (1px over, so no seam shows where two meet), the first and last of a row out to the window's edges, so a row's
+   stretches make one rail wall to wall. */
+.print-wall .print-piece { --print-rail-l: calc(var(--print-gap) / -2); --print-rail-r: calc(var(--print-gap) / -2); }
+@media (min-width: 901px) {
+  .print-wall .print-piece:nth-child(3n + 1) { --print-rail-l: calc(var(--print-bleed) * -1); }
+  .print-wall .print-piece:is(:nth-child(3n), :last-child) { --print-rail-r: calc(var(--print-bleed) * -1); }
+  /* A row of one or two runs on over the empty places to the window's edge (a percentage here is the print's width). */
+  .print-wall .print-piece:nth-child(3n + 2):last-child { --print-rail-r: calc(-100% - var(--print-gap) - var(--print-bleed)); }
+  .print-wall .print-piece:nth-child(3n + 1):last-child { --print-rail-r: calc(-200% - 2 * var(--print-gap) - var(--print-bleed)); }
+}
+.print-wall .print-piece::before { content: ""; position: absolute; top: var(--print-rail); left: var(--print-rail-l); right: var(--print-rail-r); height: 12px; pointer-events: none;
+  background: linear-gradient(180deg, #272b2838, #272b2817 40%, #272b2800); }
+.print-wall .print-rail { position: absolute; top: 0; left: calc(var(--print-rail-l) - 1px); right: calc(var(--print-rail-r) - 1px); height: var(--print-rail); transform: translateZ(var(--print-rail-depth)); pointer-events: none;
+  background: linear-gradient(180deg, #fdfcf8 0 1px, #ece8df 1px 3px, #dfdace 5px, #cdc7ba calc(100% - 1px), #a8a194 calc(100% - 1px)); }
+.print-wall .print-rail::before, .print-wall .print-rail::after { content: ""; position: absolute; left: 0; right: 0; height: var(--print-rail-depth); transform-origin: 50% 0; backface-visibility: hidden; }
+.print-wall .print-rail::before { top: 0; transform: rotateX(-90deg) rotateY(180deg); background: linear-gradient(180deg, #fdfcf8, #f1ede4 40%, #dcd6c9); }
+.print-wall .print-rail::after { top: calc(100% - .5px); transform: rotateX(-90deg); background: linear-gradient(180deg, #a8a194, #8f887b); }
 
 /* The link: frame and label. Decorative parts hang outside its box (above the frame), so the focus ring follows the
    print and its label only. */
@@ -44,22 +68,31 @@
 /* Hanging: two steel cables from the rail to the frame's top rail, lit on the left, each with a slider on the rail and
    a gripper just above the frame (the hook itself is behind the frame). Their shadows fall on the wall to the right. */
 .print-wall .print-hanging { position: absolute; left: 0; right: 0; bottom: 100%; height: calc(var(--print-hang) - var(--print-rail)); pointer-events: none; }
-/* A short rail per print (stacked layouts): just past the cables, with rounded end caps a shade darker. */
-.print-wall .print-hanging::before { content: ""; position: absolute; display: none; left: calc(9% - 16px); right: calc(9% - 16px); top: calc(var(--print-rail) * -1); border-radius: 3px; border-inline: 3px solid #bdb6a8; }
-.print-wall .print-cable { position: absolute; top: 0; bottom: 0; left: 9%; width: 1px; background: linear-gradient(90deg, #a3a69f 50%, #6a6e68 50%); box-shadow: 3px 2px 2px #272b2824; }
+.print-wall .print-cable { position: absolute; top: 0; bottom: 0; left: 9%; width: 1px; transform: translateZ(calc(var(--print-rail-depth) / 2)); background: linear-gradient(90deg, #a3a69f 50%, #6a6e68 50%); box-shadow: 3px 2px 2px #272b2824; }
+.print-wall .print-cable { transform-style: preserve-3d; }
 .print-wall .print-cable + .print-cable { left: auto; right: 9%; }
 .print-wall .print-cable::before, .print-wall .print-cable::after { content: ""; position: absolute; left: 50%; border-radius: 1.5px; }
-.print-wall .print-cable::before { top: -1px; width: 9px; height: 5px; margin-left: -4.5px; background: linear-gradient(180deg, #d9d6cd, #b7b2a6 70%, #948e81); box-shadow: 2px 2px 2px -1px #272b2840; }
+.print-wall .print-cable::before { top: -1px; width: 9px; height: 5px; margin-left: -4.5px; transform: translateZ(calc(var(--print-rail-depth) / 2 + 1px)); background: linear-gradient(180deg, #d9d6cd, #b7b2a6 70%, #948e81); box-shadow: 2px 2px 2px -1px #272b2840; }
 .print-wall .print-cable::after { bottom: 5px; width: 4px; height: 9px; margin-left: -2px; background: linear-gradient(90deg, #c7cac3, #8e928b 55%, #5d615b); box-shadow: 2px 2px 2px -1px #272b2840; }
 
-/* The picture light: a brass hood seen from just above (its top face lit), end caps a little proud of it, on a stem
-   rising from behind the frame's top rail. Its shadow falls on the wall to the right and down. */
-.print-wall .print-lamp { position: absolute; left: 30%; width: 40%; bottom: calc(100% + var(--print-lamp-gap)); height: 10px; border-radius: 2px 2px 4px 4px / 2px 2px 3px 3px; pointer-events: none;
-  background: linear-gradient(90deg, #ffffff26, #fff0 30%, #0000 62%, #00000026), linear-gradient(180deg, #ece0bb 0 1px, #cdb987 1px 3px, #b39c68 4.5px, #8e7848 7.5px, #6b5a35);
-  box-shadow: 4px 7px 6px -3px #272b2842; }
-.print-wall .print-lamp::before { content: ""; position: absolute; top: 100%; left: calc(50% - 1.5px); width: 3px; height: var(--print-lamp-gap); background: linear-gradient(90deg, #cbb888, #9b8655 55%, #6d5c37); box-shadow: 3px 2px 3px -1px #272b2833; }
-.print-wall .print-lamp::after { content: ""; position: absolute; inset: -1px -2px; border-inline: 3px solid #7f6b40; border-radius: 3px; }
+/* The picture light: a brass hood reaching out over the frame, end caps a little proud of its front, on a stem rising
+   from behind the frame's top rail. Its top face is lit; its open underside shows the reflector, white when the lamp is
+   on. Its shadow falls on the wall to the right and down. */
+.print-wall .print-lamp { position: absolute; left: 30%; width: 40%; bottom: calc(100% + var(--print-lamp-gap)); height: 10px; pointer-events: none; }
+.print-wall .print-lamp-cast { position: absolute; inset: 0; border-radius: 3px; box-shadow: 4px 7px 6px -3px #272b2842; }
+.print-wall .print-lamp-stem { position: absolute; top: 60%; left: calc(50% - 1.5px); width: 3px; height: calc(var(--print-lamp-gap) + 4px); transform: translateZ(8px); background: linear-gradient(90deg, #cbb888, #9b8655 55%, #6d5c37); box-shadow: 3px 2px 3px -1px #272b2833; }
+.print-wall .print-lamp-hood { position: absolute; inset: 0; border-radius: .5px; transform: translateZ(calc(var(--print-hood-depth) + 4px));
+  background: linear-gradient(90deg, #ffffff26, #fff0 30%, #0000 62%, #00000026), linear-gradient(180deg, #ece0bb 0 1px, #cdb987 1px 3px, #b39c68 4.5px, #8e7848 7.5px, #6b5a35); }
+.print-wall .print-lamp-hood::before, .print-wall .print-lamp-hood::after { content: ""; position: absolute; left: 0; right: 0; height: var(--print-hood-depth); transform-origin: 50% 0; backface-visibility: hidden; }
+.print-wall .print-lamp-hood::before { top: .5px; transform: rotateX(-90deg) rotateY(180deg); background: linear-gradient(90deg, #00000024, #0000 35%, #fff0 70%, #ffffff2e), linear-gradient(180deg, #ece0bb, #d9c794 45%, #b8a26d); }
+.print-wall .print-lamp-hood::after { top: calc(100% - .5px); transform: rotateX(-90deg); box-shadow: inset 0 0 0 1.5px #6b5a35; background: #54472c; }
+.print-wall .print-lamp-end { position: absolute; top: 0; left: 0; width: var(--print-hood-depth); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg) rotateX(180deg); backface-visibility: hidden; background: linear-gradient(0deg, #b7a170, #7f6b40); }
+.print-wall .print-lamp-end + .print-lamp-end { left: 100%; transform: rotateY(90deg); background: linear-gradient(180deg, #7f6b40, #54472c); }
+/* The lit reflector: along the front's lower lip, and across the open underside. */
 .print-wall .print-lamp-lip { position: absolute; left: 5px; right: 5px; bottom: 0; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, #fffcf500, #fffcf5 18% 82%, #fffcf500); }
+
+.print-wall .print-lamp-glow { position: absolute; left: 2px; right: 2px; top: calc(100% + .75px); height: calc(var(--print-hood-depth) - 2px); transform-origin: 50% 0; transform: translateZ(-1px) rotateX(-90deg); backface-visibility: hidden;
+  background: linear-gradient(90deg, #ffe9b8, #fffdf6 20% 80%, #ffe9b8); }
 
 /* The lamp's light on the wall: a cone from the hood, as wide as the hood where it leaves it and spreading 50° each way
    (the cone's apex sits above the pool, 20cqi / tan 50° ≈ 16.8cqi, so the hood's width meets the pool's top edge), and
@@ -78,7 +111,18 @@
 /* The frame: a charcoal moulding with mitred sides, the top palest and the bottom darkest, a lit outer arris top and
    left, and a contact and a cast shadow on the wall. */
 .print-wall .print-frame { position: relative; display: block; width: 100%; border: var(--print-moulding) solid; border-color: #3d423e #252926 #1e211f #333834;
-  box-shadow: 0 0 0 .5px #16181666, 1px 2px 2px #272b2847, 7px 10px 14px -6px #272b2866; }
+  transform: translateZ(var(--print-depth)); }
+/* The frame's back and its shadows, on the wall; the back is filled so no line of wall shows where the sides meet it. */
+.print-wall .print-cast { position: absolute; inset: calc(var(--print-moulding) * -1); transform: translateZ(calc(var(--print-depth) * -1)); background: #1a1c1a; box-shadow: 0 0 0 .5px #16181666, 1px 2px 2px #272b2847, 7px 10px 14px -6px #272b2866; pointer-events: none; }
+/* The moulding's depth: its top, underside, left and right faces, running back to the wall. The top and left take the
+   light, the right and underside are in shade, and each darkens towards the wall. */
+.print-wall .print-edges { position: absolute; inset: calc(var(--print-moulding) * -1); pointer-events: none; }
+.print-wall .print-edges > span { position: absolute; left: 0; right: 0; top: .5px; height: var(--print-depth); transform-origin: 50% 0; transform: rotateX(-90deg) rotateY(180deg); backface-visibility: hidden; background: linear-gradient(180deg, #59605a, #4a504b 30%, #343936); }
+/* The top face directly under a lit lamp. */
+.print-wall .print-edge-light { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 220% at 50% 50%, #fffaf0c4, #fffaf080 55%, #fffaf04d); }
+.print-wall .print-edges > span:nth-child(2) { top: calc(100% - .5px); transform: rotateX(-90deg); background: linear-gradient(180deg, #191b1a, #101211); }
+.print-wall .print-edges > span:nth-child(n + 3) { top: 0; left: .5px; right: auto; width: var(--print-depth); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg) rotateX(180deg); background: linear-gradient(90deg, #434944, #2a2e2b); }
+.print-wall .print-edges > span:nth-child(4) { left: calc(100% - .5px); transform: rotateY(90deg); background: linear-gradient(90deg, #1f2220, #141615); }
 .print-wall .print-frame::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--print-moulding) * -1); box-shadow: inset 1px 1px 0 #ffffff2e, inset -1px -1px 0 #00000052; pointer-events: none; }
 /* The lamp's light on the moulding, all the way round (author request, 25 December 2026; it lit only the top rail):
    strongest under the lamp, running down both sides and fading to a trace along the bottom. A ring the moulding's
@@ -87,7 +131,7 @@
   background: radial-gradient(ellipse 115% 130% at 50% 0, #fffaf0b3, #fffaf073 40%, #fffaf047 65%, #fffaf01a) border-box;
   mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; }
 /* The frame's shadow straight down the wall, cast by the lamp above. */
-.print-wall .print-drop { position: absolute; z-index: -1; top: calc(100% + var(--print-moulding)); left: calc(var(--print-moulding) * -1 + 3%); right: calc(var(--print-moulding) * -1 + 3%); height: 14px; pointer-events: none;
+.print-wall .print-drop { position: absolute; z-index: -1; top: calc(100% + var(--print-moulding)); left: calc(var(--print-moulding) * -1 + 3%); right: calc(var(--print-moulding) * -1 + 3%); height: 14px; transform: translateZ(calc(var(--print-depth) * -1)); pointer-events: none;
   background: radial-gradient(ellipse 60% 100% at 50% 0, #272b2840, #272b2814 55%, #272b2800); }
 
 /* The mat, the moulding's shadow along its top and left, and the bevel cut round the opening. */
@@ -105,16 +149,16 @@
   background: radial-gradient(ellipse 115% 210% at 50% 0, #fffaf066, #fffaf038 55%, #fffaf010); }
 
 /* Lit and unlit: opacity only. */
-.print-wall :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip) { opacity: 0; transition: opacity var(--motion-slow) ease; }
+.print-wall :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip, .print-lamp-glow, .print-edge-light) { opacity: 0; transition: opacity var(--motion-slow) ease; }
 .print-wall .print-dim { transition: opacity var(--motion-slow) ease; }
-.print-wall .print-piece[data-lit] :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip) { opacity: 1; }
+.print-wall .print-piece[data-lit] :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip, .print-lamp-glow, .print-edge-light) { opacity: 1; }
 .print-wall .print-piece[data-lit] .print-dim { opacity: 0; }
 /* /projects (.print-wall-hover): a print's lamp comes on while it is pointed at or keyboard-focused; touch screens, which
    can't point, keep every lamp on. */
-.print-wall-hover .print-piece:is(:hover, :focus-within) :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip) { opacity: 1; }
+.print-wall-hover .print-piece:is(:hover, :focus-within) :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip, .print-lamp-glow, .print-edge-light) { opacity: 1; }
 .print-wall-hover .print-piece:is(:hover, :focus-within) .print-dim { opacity: 0; }
 @media (hover: none) {
-  .print-wall-hover .print-piece :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip) { opacity: 1; }
+  .print-wall-hover .print-piece :is(.print-pool, .print-frame-light, .print-drop, .print-mat-light, .print-light, .print-lamp-lip, .print-lamp-glow, .print-edge-light) { opacity: 1; }
   .print-wall-hover .print-piece .print-dim { opacity: 0; }
 }
 
@@ -123,7 +167,7 @@
    frame, so its shadow is tight and falls just down and to the right; it doesn't move; only the light on its metal does (.print-medal-shine, below). */
 .print-wall .print-medal-hang { --seal: clamp(50px, 17cqi, 68px); position: absolute; z-index: 3; top: calc(var(--print-moulding) * -.5 - var(--seal) * .4375 + var(--seal) * .28); /* the disc's centre (28 of 64 units down) a little below and left of the moulding's corner */ transform-origin: 50% 27%;
   right: calc(-1 * min(var(--seal) * .5 + var(--print-moulding) * .5 - var(--seal) * .3, var(--print-bleed) - 10px)); /* never past the window's edge */
-  width: var(--seal); pointer-events: none; rotate: 3deg; }
+  width: var(--seal); pointer-events: none; transform: translateZ(1px) rotate(3deg); }
 .print-wall .print-medal { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(.6px 1px .5px #16181673) drop-shadow(1.5px 2.5px 2px #16181638); }
 /* The shine (author request, 25 December 2026): pointing at or keyboard-focusing the print sends one band of light
    across the seal's metal, from the lit side to the shaded one, and leaves the disc a little brighter until the pointer
@@ -168,8 +212,10 @@
 @media (max-width: 900px) {
   .print-wall { --print-bleed: 24px; --print-hang: 62px; }
   .print-wall .print-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 24px; }
-  .print-wall .print-piece::before { display: none; }
-  .print-wall .print-hanging::before { display: block; }
+  /* Just past the cables, with rounded end caps a shade darker. */
+  .print-wall .print-piece { --print-rail-l: calc(9% - 16px); --print-rail-r: calc(9% - 16px); }
+  .print-wall .print-piece::before { mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 10px), #0000); }
+  .print-wall .print-rail { border-radius: 3px; box-shadow: inset 3px 0 #bdb6a8, inset -3px 0 #bdb6a8; }
 }
 @media (max-width: 600px) {
   .print-wall { --print-bleed: 20px; --print-hang: 56px; }
