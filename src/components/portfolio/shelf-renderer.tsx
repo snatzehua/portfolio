@@ -52,12 +52,13 @@ export function useShelfRenderer() {
 }
 
 /** The prototype switch, pinned to the bottom right of the window. */
-export function ShelfRendererSwitch({ renderer }: { renderer: ShelfRenderer }) {
+export function ShelfRendererSwitch({ renderer, note }: { renderer: ShelfRenderer; note?: string | null }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(<div className="shelf-renderer-switch" role="group" aria-label="Bookshelf prototype">
     <span className="shelf-renderer-switch-label">Books</span>
     {renderers.map(option => <button key={option.id} type="button" aria-pressed={renderer === option.id} onClick={() => choose(option.id)}>{option.label}</button>)}
+    {note && <span className="shelf-renderer-switch-note" role="status">{note}</span>}
   </div>, document.body);
 }

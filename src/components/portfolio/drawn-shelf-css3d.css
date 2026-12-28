@@ -72,3 +72,4 @@
 .shelf-renderer-switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .shelf-renderer-switch button:hover { color: var(--accent); }
 .shelf-renderer-switch button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+.shelf-renderer-switch-note { position: absolute; right: 0; bottom: calc(100% + 8px); max-width: 360px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 1.4; }

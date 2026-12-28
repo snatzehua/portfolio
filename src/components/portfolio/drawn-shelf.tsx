@@ -269,7 +269,7 @@ function useCss3dEye(root: RefObject<HTMLDivElement | null>, rowCount: number, a
 
 /** PROTOTYPE, Three.js: loads three only when this renderer is chosen, and draws the shelf over its DOM layout
  *  (shelf-three.ts). Until the first frame is drawn (and if WebGL is unavailable) the CSS 3D shelf shows. */
-function useThreeShelf(root: RefObject<HTMLDivElement | null>, entries: BookshelfEntry[], index: boolean, touch: boolean, active: boolean, setReady: (ready: boolean) => void) {
+function useThreeShelf(root: RefObject<HTMLDivElement | null>, entries: BookshelfEntry[], index: boolean, touch: boolean, active: boolean, setReady: (ready: boolean) => void, setError: (error: string | null) => void) {
   useEffect(() => {
     const el = root.current;
     if (!el || !active) return;
@@ -278,10 +278,10 @@ function useThreeShelf(root: RefObject<HTMLDivElement | null>, entries: Bookshel
       if (cancelled) return;
       const frame = index ? el.querySelector<HTMLElement>(".drawn-shelf-scroller") : el;
       if (!frame) return;
-      stop = mountShelfThree({ root: el, frame, pad: index ? { x: 0, top: 0, bottom: 0 } : { x: 28, top: 0, bottom: 0 }, items: shelfItems(entries), onReady: () => setReady(true) });
-    }).catch(() => {});
-    return () => { cancelled = true; stop?.(); setReady(false); };
-  }, [root, entries, index, touch, active, setReady]);
+      stop = mountShelfThree({ root: el, frame, pad: index ? { x: 0, top: 0, bottom: 0 } : { x: 28, top: 0, bottom: 0 }, items: shelfItems(entries), onReady: () => setReady(true), onError: setError });
+    }).catch(error => setError(`Could not load Three.js: ${error instanceof Error ? error.message : String(error)}`));
+    return () => { cancelled = true; stop?.(); setReady(false); setError(null); };
+  }, [root, entries, index, touch, active, setReady, setError]);
 }
 
 /** How far across the screen an object is from the light when its shadow falls fully to one side (screen px). */
@@ -374,13 +374,14 @@ export default function DrawnShelf({ entries, variant, idle, touchLink, lifted =
   // PROTOTYPE: which renderer draws the shelf (shelf-renderer.tsx).
   const renderer = useShelfRenderer();
   const [threeReady, setThreeReady] = useState(false);
+  const [threeError, setThreeError] = useState<string | null>(null);
   const three = renderer === "three", css3d = renderer === "css" || (three && !threeReady);
   useEyeLevel(root, index ? rows.length : 1, renderer === "current");
   useShelfLight(root, index ? rows.length : 0);
   useCss3dEye(root, index ? rows.length : 1, css3d);
-  useThreeShelf(root, entries, index, touch, three, setThreeReady);
+  useThreeShelf(root, entries, index, touch, three, setThreeReady, setThreeError);
   const modes = `${renderer !== "current" ? " is-3d" : ""}${css3d ? " is-css3d" : ""}${three && threeReady ? " is-three" : ""}`;
-  const toggle = <ShelfRendererSwitch renderer={renderer} />;
+  const toggle = <ShelfRendererSwitch renderer={renderer} note={three && threeError ? `${threeError}. Showing CSS 3D.` : null} />;
 
   if (index) return <div ref={root} className={`drawn-shelf drawn-shelf-index${modes}`} aria-hidden="true">
     <p className="drawn-shelf-intro"><span>{idle}</span></p>

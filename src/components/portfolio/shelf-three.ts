@@ -34,6 +34,8 @@ export type MountOptions = {
   pad: { x: number; top: number; bottom: number };
   items: ShelfItem[];
   onReady: () => void;
+  /** Called instead of onReady when WebGL is unavailable or the scene fails to build. */
+  onError: (message: string) => void;
 };
 
 // ---------------------------------------------------------------------------------------------------------- textures
@@ -201,6 +203,13 @@ function drawSpine(item: ShelfItem, s: number, fonts: Fonts, noise: HTMLCanvasEl
       vertical(ink, linesFor(font, item.title, h - 20 - 44, 2), font, 11, w / 2, 20);
       if (item.kind) vertical(ink, [item.kind.toUpperCase()], `7px ${fonts.mono}`, 8, w / 2, h - 10, { end: true, alpha: .75, spacing: ".4px" });
     }
+    // A gentle roll on rounded spines (the geometry's bow is slight), darker as the cloth turns away at each edge.
+    if (mode === "color" && item.object !== "binder") {
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, "#00000040"); g.addColorStop(.08, "#00000010"); g.addColorStop(.22, "#ffffff1c"); g.addColorStop(.5, "#fff0");
+      g.addColorStop(.8, "#00000014"); g.addColorStop(.94, "#00000038"); g.addColorStop(1, "#00000055");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
     wear();
   }
   const map = new THREE.CanvasTexture(color);
@@ -254,7 +263,7 @@ function box(w: number, h: number, d: number, x: number, y: number, z: number, u
 
 // Per object: how far the spine bows, board thickness, how far the pages are dropped from the boards (the square).
 const BUILD: Record<ShelfObject, { bulge: number; board: number; square: number; cover: string; roughness: number }> = {
-  hardback: { bulge: .12, board: 3, square: 3, cover: "#244f3e", roughness: .9 },
+  hardback: { bulge: .16, board: 3, square: 3, cover: "#244f3e", roughness: .9 },
   ledger: { bulge: .1, board: 3, square: 3, cover: "#5b3a26", roughness: .6 },
   binder: { bulge: 0, board: 4, square: 4, cover: "#c7d2db", roughness: .62 },
   paperback: { bulge: .04, board: 1, square: 0, cover: "#ede3cf", roughness: .9 },
@@ -265,7 +274,7 @@ type Row = { plank: HTMLElement; books: HTMLElement; mesh: THREE.Mesh; end?: { l
 
 // ---------------------------------------------------------------------------------------------------------- mount
 
-export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptions): () => void {
+export function mountShelfThree({ root, frame, pad, items, onReady, onError }: MountOptions): () => void {
   let disposed = false;
   const disposables: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T) => { disposables.push(thing); return thing; };
@@ -276,7 +285,8 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  } catch {
+  } catch (error) {
+    onError(`WebGL unavailable (${error instanceof Error ? error.message.slice(0, 80) : "unknown"})`);
     return () => {};
   }
   renderer.setClearColor(0x000000, 0);
@@ -293,13 +303,13 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
   scene.environment = keep(pmrem.fromScene(room, .04).texture);
-  scene.environmentIntensity = .42;
+  scene.environmentIntensity = .3;
   room.dispose?.();
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera();
-  scene.add(new THREE.AmbientLight(0xfff8ee, .35));
-  const key = new THREE.DirectionalLight(0xfff3e0, 2.4);
+  scene.add(new THREE.AmbientLight(0xfff8ee, .28));
+  const key = new THREE.DirectionalLight(0xfff3e0, 2.7);
   key.castShadow = true;
   const large = !!frame.closest(".drawn-shelf-index");
   key.shadow.mapSize.set(large ? 3072 : 2048, large ? 3072 : 2048);
@@ -311,7 +321,7 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
   scene.add(pointer);
 
   // The wall: catches shadows only (the page or plaster shows through).
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), keep(new THREE.ShadowMaterial({ color: 0x272b28, opacity: .2 })));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), keep(new THREE.ShadowMaterial({ color: 0x272b28, opacity: .26 })));
   wall.receiveShadow = true;
   scene.add(wall);
 
@@ -460,7 +470,9 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
       }
       if (foot === -Infinity) foot = plankRect.top;
       const set = PLANK_SET * zoom, thick = PLANK_THICK * zoom, depth = set + 66 * zoom + WALL_GAP * zoom;
-      const x0 = overflow ? Math.max(plankRect.left, clip.left) : plankRect.left, x1 = overflow ? Math.min(plankRect.right, clip.right) : plankRect.right;
+      // /reading's planks run off both edges of the window, so their ends never show.
+      const run = large ? 400 : 0;
+      const x0 = overflow ? Math.max(plankRect.left, clip.left) : plankRect.left - run, x1 = overflow ? Math.min(plankRect.right, clip.right) : plankRect.right + run;
       row.mesh.scale.set(Math.max(1, x1 - x0), thick, depth);
       row.mesh.position.set(X((x0 + x1) / 2), Y(foot) - thick / 2, set - depth / 2);
     }
@@ -470,7 +482,7 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
 
     // Key light: from the front left at rest; towards the pointer while it is over the shelf.
     const cx = w / 2, cy = -h / 2;
-    const rest = new THREE.Vector3(-.55, .78, 1).normalize();
+    const rest = new THREE.Vector3(-.7, .62, .85).normalize();
     const toward = new THREE.Vector3(X(light.x) - cx, Y(light.y) - cy + 260, 700).normalize();
     const dir = rest.lerp(toward, light.on * .85).normalize();
     key.target.position.set(cx, cy, wallZ / 2);
@@ -523,7 +535,7 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
   let started = false;
   (document.fonts?.ready ?? Promise.resolve()).then(() => {
     if (disposed) return;
-    buildRows();
+    try { buildRows(); } catch (error) { onError(`Scene failed: ${error instanceof Error ? error.message.slice(0, 120) : String(error)}`); return; }
     root.addEventListener("pointermove", onMove);
     root.addEventListener("pointerover", onAny);
     root.addEventListener("pointerleave", onLeave);
@@ -537,10 +549,9 @@ export function mountShelfThree({ root, frame, pad, items, onReady }: MountOptio
     started = true;
     // First frame at once, so the DOM drawing can be hidden in the same paint.
     visible = true;
-    layout();
-    renderer.render(scene, camera);
+    try { layout(); renderer.render(scene, camera); } catch (error) { onError(`Render failed: ${error instanceof Error ? error.message.slice(0, 120) : String(error)}`); return; }
     onReady();
-  });
+  }).catch(error => onError(`Failed: ${error instanceof Error ? error.message.slice(0, 120) : String(error)}`));
 
   return () => {
     disposed = true;
