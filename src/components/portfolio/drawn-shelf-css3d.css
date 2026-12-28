@@ -1,7 +1,9 @@
-/* The Bookshelf in 3D (author decision, 28 December 2026, from a CSS 3D and a Three.js prototype). The shelf renders
-   as CSS 3D (.is-css3d) from the server on, and switches to the Three.js drawing (.is-three, shelf-three.ts) once that
-   has drawn its first frame; without WebGL it stays CSS 3D. The older painted-perspective rules in drawn-shelf.css
-   remain as the base these override. */
+/* The Bookshelf in CSS 3D (author decision, 28 December 2026, after trying a CSS 3D and a Three.js version; Three.js
+   was taken out the same day: its canvas-made textures looked soft and low-resolution beside the framed prints).
+   Every object is a real box and the plank is a box too, in one shared perspective per shelf, lit like the framed
+   prints on the projects page (project-print.css): one light from the front left, lit edges top and left, shade on
+   the right, soft layered shadows cast back onto the wall, to the right and down. The older painted-perspective rules
+   in drawn-shelf.css remain as the base these override. */
 
 .shelf-item-side { display: none; }
 .drawn-shelf-scroll, .drawn-shelf-stage { position: relative; }
@@ -12,57 +14,66 @@
 .drawn-shelf.is-3d .drawn-shelf-plank { height: 13px; box-shadow: none; border-radius: 0 0 2px 2px;
   background: linear-gradient(180deg, #fbf8f1 0 1px, #e3dbcb 1px, #d2c7b2 calc(100% - 1px), #bdb19a calc(100% - 1px)); }
 .drawn-shelf.is-3d .drawn-shelf-plank::before { content: none; }
-.drawn-shelf.is-3d .shelf-stand::after { content: none; }
 .drawn-shelf-home.is-3d .drawn-shelf-caption { margin-top: 30px; }
 
-/* ---- CSS 3D (the fallback): real boxes in one shared perspective per shelf. ----
-   The viewpoint is a real eye at the middle of the window, 1400px in front of the page (useCss3dEye sets --p-x/--p-y
-   on each shelf), shared by every object on the shelf, so objects to the left show their right sides and objects to
-   the right their left sides, and a shelf below the middle shows the tops of its books and its plank. Each object is
-   a box: its spine, its top (as before) and now both sides; the plank is a box too (front, top running back to the
-   wall, and underside). The browser sorts every face by depth. Light stays painted: sides are shaded by where the
-   light is (--sx from the pointer light), and shadows are soft planes on the wall and lying on the plank. */
-.drawn-shelf-home.is-css3d .drawn-shelf-scroll, .drawn-shelf-index.is-css3d .drawn-shelf-row { perspective: 1400px; perspective-origin: var(--p-x, 50%) var(--p-y, -240px); }
+/* ---- One shared perspective per shelf. ----
+   The viewpoint is a fixed eye 1600px in front of the page, across from the middle of the window and 560px above the
+   line the objects stand on (useShelfEye sets --p-x/--p-y on each shelf). It doesn't move as the page scrolls (author,
+   28 December 2026: the view used to shift with scrolling), so every shelf shows the same little of its books' tops
+   and of its plank's top face. Objects left of the middle show a sliver of their right side, objects to the right
+   their left side, where a gap or a shorter neighbour lets them. The browser sorts every face by depth. */
+.drawn-shelf-home.is-css3d .drawn-shelf-scroll, .drawn-shelf-index.is-css3d .drawn-shelf-row { perspective: 1600px; perspective-origin: var(--p-x, 50%) var(--p-y, -330px); }
 .drawn-shelf.is-css3d :is(.drawn-shelf-stage, .drawn-shelf-track, .drawn-shelf-link, .drawn-shelf-books, .drawn-shelf-books > li, .shelf-stand, .drawn-shelf-plank) { transform-style: preserve-3d; }
 .drawn-shelf.is-css3d .drawn-shelf-books { overflow: visible; }
 @media (max-width: 800px) { .drawn-shelf-home.is-css3d .drawn-shelf-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } }
 /* No per-object viewpoint any more. */
 .drawn-shelf.is-css3d .shelf-stand { perspective: none !important; transition: none; }
-.drawn-shelf.is-css3d .shelf-item:is(:hover, :focus-visible), .drawn-shelf.is-css3d .is-lifted .shelf-item { transform: translateZ(4px) rotateX(-20deg); }
+.drawn-shelf.is-css3d .shelf-item:is(:hover, :focus-visible), .drawn-shelf.is-css3d .is-lifted .shelf-item { transform: translateZ(4px) rotateX(-16deg); }
 
-/* The sides: boards (or stock) the depth of the object, hinged on the spine's edges and folded back to the wall. */
+/* ---- Light and texture. ----
+   Each spine takes the prints' edge light: a lit arris along its top and left, a shaded one along its right and foot,
+   over its own material (cloth, leather, board, paper fibre, as before, drawn as vector noise so it stays sharp at
+   any zoom). The sides are the same material, the left side lit and the right in shade (the pointer light, --sx,
+   swings them), and darker towards the wall, where less light reaches. */
+.drawn-shelf.is-css3d .shelf-item { box-shadow: inset 1px 1px 0 #ffffff33, inset -1px -1px 0 #0000004d; }
 .drawn-shelf.is-css3d .shelf-item-side { display: block; position: absolute; top: 0; width: var(--item-d, 60px); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); pointer-events: none;
-  background-color: var(--item-bg); background-image: var(--tex, none); box-shadow: inset 0 0 0 999px rgb(20 22 20 / var(--shade)); }
-.drawn-shelf.is-css3d .shelf-item-side-l { left: 0; --shade: calc(.2 - .12 * var(--sx, 1)); }
+  background-color: var(--item-bg); background-image: linear-gradient(90deg, #0000, #0000002e), var(--tex, none);
+  box-shadow: inset 0 0 0 999px rgb(20 22 20 / var(--shade)); }
+.drawn-shelf.is-css3d .shelf-item-side-l { left: 0; --shade: calc(.18 - .12 * var(--sx, 1)); }
 .drawn-shelf.is-css3d .shelf-item-side-r { left: 100%; --shade: calc(.3 + .12 * var(--sx, 1)); }
-.drawn-shelf.is-css3d .shelf-item-binder .shelf-item-side { background-image: var(--pebble); }
-.drawn-shelf.is-css3d .shelf-item-paperback .shelf-item-side { background-image: var(--fibre); }
+.drawn-shelf.is-css3d .shelf-item-binder .shelf-item-side { background-image: linear-gradient(90deg, #0000, #0000002e), var(--pebble); }
+.drawn-shelf.is-css3d .shelf-item-paperback .shelf-item-side { background-image: linear-gradient(90deg, #0000, #0000001f), var(--fibre); }
 
-/* Shadows: each object's shadow on the wall, a soft plane just in front of the wall, offset away from the light; and
-   its shadow across the plank, a plane lying on the plank from its foot back to the wall, leaning away from the light. */
-.drawn-shelf.is-css3d .drawn-shelf-books > li::before { inset: auto 0 0 0; height: var(--item-h); clip-path: none; box-shadow: none; z-index: auto; opacity: .2; background: #272b28; border-radius: 2px; filter: blur(6px);
-  transform: translate3d(calc(10px * var(--sx, 1)), calc(-3px + 8px * var(--sy, 0)), -70px); }
+/* ---- Shadows, from the same light as the prints'. ----
+   On the wall: each object casts a soft shadow back, to the right and down, a blurred plane just in front of the wall
+   (seen beside a shorter neighbour or past the end of the row), with a shade where the books stand close to the wall.
+   On the plank: a contact shade at each foot and a soft shadow running back to the wall, leaning away from the light.
+   They follow the pointer light (--sx, --sy); a tipped object's wall shadow softens. */
+.drawn-shelf.is-css3d .drawn-shelf-books > li::before { inset: auto 0 0 0; height: var(--item-h); clip-path: none; z-index: auto; box-shadow: none; border-radius: 2px;
+  background: #272b28; opacity: .3; filter: blur(4px);
+  transform: translate3d(calc(7px * var(--sx, 1)), calc(3px + 6px * var(--sy, 0)), -67px); }
+.drawn-shelf.is-css3d .drawn-shelf-books > li:is(:hover, :focus-within, .is-lifted)::before { opacity: .16; }
+/* Where the books stand close to the wall, little light reaches it: a shade on the wall behind each object, darkest
+   just above the plank, seen in the gaps between objects and over shorter neighbours (none on bare wall). */
+.drawn-shelf.is-css3d .drawn-shelf-books > li:not(:last-child) > .shelf-stand::before { content: ""; position: absolute; left: -1px; right: -1px; bottom: 0; height: min(150px, 100%); pointer-events: none;
+  transform: translateZ(-68px); background: linear-gradient(180deg, #272b2800, #272b2812 50%, #272b2838); }
+/* The contact shadow where each object meets the plank: a short shade lying on the plank just in front of its foot. */
+.drawn-shelf.is-css3d .drawn-shelf-books > li:not(:last-child) > .shelf-stand::after { content: ""; position: absolute; z-index: auto; left: -1px; right: -1px; top: 100%; bottom: auto; height: 12px; border-radius: 0;
+  transform-origin: 50% 0; transform: translateY(-1px) rotateX(90deg); background: linear-gradient(180deg, #272b2880, #272b2826 45%, #272b2800); pointer-events: none; }
 .drawn-shelf.is-css3d .drawn-shelf-books > li::after { left: 0; width: 100%; top: 100%; bottom: auto; height: 70px; z-index: auto; filter: none; mask: none;
-  transform-origin: 50% 0; transform: translateY(-.5px) rotateX(-90deg) rotateY(180deg) skewX(calc(-38deg * var(--sx, 1)));
-  background: linear-gradient(180deg, #272b2870, #272b2830 35%, #272b2800); }
-.drawn-shelf.is-css3d .drawn-shelf-books > li:is(:hover, :focus-within, .is-lifted)::before { opacity: .12; }
+  transform-origin: 50% 0; transform: translateY(-.5px) rotateX(-90deg) rotateY(180deg) skewX(calc(-34deg * var(--sx, 1)));
+  background: linear-gradient(180deg, #272b2873 0 1.5px, #272b283d 2.5px, #272b281f 30%, #272b2800 80%); }
 
-/* The plank: the front face stands 12px in front of the spines; its top runs back to the wall (lit at the front,
-   shaded where it meets the wall); its underside shows only from below. */
-.drawn-shelf.is-css3d .drawn-shelf-plank { transform: translateZ(12px); }
+/* ---- The plank: a box. ----
+   Its front face stands 12px in front of the spines, lit along its top arris and shaded along its foot, with the
+   prints' shadows on the wall below; its top runs back to the wall, lit at the front and darker where it meets the
+   wall; its underside shows only from below. */
+.drawn-shelf.is-css3d .drawn-shelf-plank { transform: translateZ(12px);
+  box-shadow: 0 0 0 .5px #1618161f, 0 1px 2px #272b2847, 0 12px 16px -8px #272b2870; }
 .drawn-shelf.is-css3d .drawn-shelf-plank::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: auto; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg) rotateY(180deg);
   backface-visibility: hidden; pointer-events: none; mask: none;
-  background: linear-gradient(180deg, #f3eee4 0 1px, #ebe5d8 2px, #e2dacb 60%, #d3c9b5); }
+  background: linear-gradient(180deg, #fbf8f1 0 1px, #efe9de 2px, #e6dfd1 45%, #d8cebb 85%, #cfc4ae); }
 .drawn-shelf.is-css3d .drawn-shelf-plank-under { top: 100%; height: 84px; transform-origin: 50% 0; transform: rotateX(-90deg); backface-visibility: hidden;
-  background: linear-gradient(180deg, #b7aa92, #9f9179); border-radius: 0; }
+  background: linear-gradient(180deg, #c2b59d, #a99b83); border-radius: 0; }
+/* The bookend: no painted shadow in 3D (the flat one would sit on the wall plane at the wrong depth). */
 .drawn-shelf.is-css3d .drawn-shelf-bookend { box-shadow: none; }
-
-/* ---- Three.js: once its first frame is drawn, the canvas draws everything and the DOM keeps only the layout, the
-   links and their focus rings. ---- */
-.drawn-shelf.is-three { position: relative; }
-.drawn-shelf-canvas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
-.drawn-shelf.is-three .shelf-item { background: none; box-shadow: none; transform: none !important; }
-.drawn-shelf.is-three :is(.shelf-item > *, .shelf-item::before, .shelf-item::after, .drawn-shelf-bookend, .drawn-shelf-plank-under) { visibility: hidden; }
-.drawn-shelf.is-three .drawn-shelf-books > li::before, .drawn-shelf.is-three .drawn-shelf-books > li::after, .drawn-shelf.is-three .drawn-shelf-plank::after { content: none; }
-.drawn-shelf.is-three .drawn-shelf-plank { background: none; }
-.drawn-shelf.is-three .shelf-stand { perspective: none !important; }
