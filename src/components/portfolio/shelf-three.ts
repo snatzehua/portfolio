@@ -294,7 +294,7 @@ export function mountShelfThree({ root, frame, pad, items, onReady, onError }: M
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   const dpr = Math.min(2, devicePixelRatio || 1);
   renderer.setPixelRatio(dpr);
   root.appendChild(canvas);
@@ -308,20 +308,22 @@ export function mountShelfThree({ root, frame, pad, items, onReady, onError }: M
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera();
-  scene.add(new THREE.AmbientLight(0xfff8ee, .28));
-  const key = new THREE.DirectionalLight(0xfff3e0, 2.7);
+  scene.add(new THREE.AmbientLight(0xfff8ee, .18), new THREE.HemisphereLight(0xfffaf2, 0xeee6d8, .75));
+  const key = new THREE.DirectionalLight(0xfff8ee, 2.5);
   key.castShadow = true;
   const large = !!frame.closest(".drawn-shelf-index");
   key.shadow.mapSize.set(large ? 3072 : 2048, large ? 3072 : 2048);
-  key.shadow.bias = -.0004;
-  key.shadow.normalBias = .6;
-  key.shadow.radius = 4;
+  key.shadow.bias = -.0006;
+  key.shadow.normalBias = .4;
+  // Soft shadows (variance shadow maps, blurred): a shelf lit by a room light, not a spotlight.
+  key.shadow.radius = 14;
+  key.shadow.blurSamples = 20;
   scene.add(key, key.target);
   const pointer = new THREE.PointLight(0xfff1dc, 0, 900, 0);
   scene.add(pointer);
 
   // The wall: catches shadows only (the page or plaster shows through).
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), keep(new THREE.ShadowMaterial({ color: 0x272b28, opacity: .26 })));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), keep(new THREE.ShadowMaterial({ color: 0x272b28, opacity: .2 })));
   wall.receiveShadow = true;
   scene.add(wall);
 
@@ -339,8 +341,8 @@ export function mountShelfThree({ root, frame, pad, items, onReady, onError }: M
   const headband = keep(new THREE.MeshStandardMaterial({ color: 0xe4d8b9, roughness: .8 }));
   const covers = Object.fromEntries((Object.keys(BUILD) as ShelfObject[]).map(object => [object,
     keep(new THREE.MeshStandardMaterial({ color: BUILD[object].cover, roughness: BUILD[object].roughness, bumpMap: bump, bumpScale: object === "ledger" ? 1.2 : .6 }))])) as Record<ShelfObject, THREE.MeshStandardMaterial>;
-  const plankMaterial = keep(new THREE.MeshStandardMaterial({ color: 0xe6dfd1, roughness: .78 }));
-  const steel = keep(new THREE.MeshStandardMaterial({ color: 0x3e4340, roughness: .42, metalness: .65 }));
+  const plankMaterial = keep(new THREE.MeshStandardMaterial({ color: 0xe8e3d8, roughness: .8 }));
+  const steel = keep(new THREE.MeshStandardMaterial({ color: 0x5d625f, roughness: .38, metalness: .7 }));
 
   const style = getComputedStyle(root);
   const fonts: Fonts = {
@@ -403,8 +405,8 @@ export function mountShelfThree({ root, frame, pad, items, onReady, onError }: M
       const end = list.querySelector<HTMLElement>(".drawn-shelf-bookend");
       if (end) {
         const group = new THREE.Group();
-        const upright = new THREE.Mesh(keep(new THREE.BoxGeometry(5, 96, 52)), steel);
-        upright.position.set(2.5, 48, -26);
+        const upright = new THREE.Mesh(keep(new THREE.BoxGeometry(2.5, 96, 52)), steel);
+        upright.position.set(1.25, 48, -26);
         const foot = new THREE.Mesh(keep(new THREE.BoxGeometry(18, 1.6, 52)), steel);
         foot.position.set(9, .8, -26);
         for (const mesh of [upright, foot]) { mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); }
@@ -482,7 +484,7 @@ export function mountShelfThree({ root, frame, pad, items, onReady, onError }: M
 
     // Key light: from the front left at rest; towards the pointer while it is over the shelf.
     const cx = w / 2, cy = -h / 2;
-    const rest = new THREE.Vector3(-.7, .62, .85).normalize();
+    const rest = new THREE.Vector3(-.38, .52, 1).normalize();
     const toward = new THREE.Vector3(X(light.x) - cx, Y(light.y) - cy + 260, 700).normalize();
     const dir = rest.lerp(toward, light.on * .85).normalize();
     key.target.position.set(cx, cy, wallZ / 2);
