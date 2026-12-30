@@ -35,7 +35,7 @@
 
 /* The wall of prints. */
 .print-wall { --print-bleed: max(40px, (var(--media-viewport-width, 100vw) - 1120px) / 2); --print-rail: 8px; --print-hang: 70px; --print-gap: 32px;
-  --print-depth: 16px; --print-rail-depth: 12px; --print-lamp-reach: 24px; /* how far each stands out from the wall */
+  --print-depth: 16px; --print-rail-depth: 12px; --print-lamp-reach: 16.5px; /* how far each stands out from the wall */
   position: relative; }
 .print-wall .print-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--print-gap); margin: 0; padding: 0; list-style: none; }
 .print-wall .print-piece { --print-moulding: clamp(6px, 2.1cqi, 9px); --print-mat: clamp(9px, 3.6cqi, 15px); --print-lamp-gap: 15px;
@@ -75,21 +75,17 @@
 .print-wall .print-cable::before { top: -1px; width: 9px; height: 5px; margin-left: -4.5px; transform: translateZ(calc(var(--print-rail-depth) / 2 + 1px)); background: linear-gradient(180deg, #d9d6cd, #b7b2a6 70%, #948e81); box-shadow: 2px 2px 2px -1px #272b2840; }
 .print-wall .print-cable::after { bottom: 5px; width: 4px; height: 9px; margin-left: -2px; background: linear-gradient(90deg, #c7cac3, #8e928b 55%, #5d615b); box-shadow: 2px 2px 2px -1px #272b2840; }
 
-/* The picture light (author requests, 31 December 2026: a very sleek one, then no wall plate, a higher mount and an
-   arm that is a plain quarter circle): a thin satin-brass tube, --print-tube square, held just in front of the frame's face by one slim arm that
-   leaves the wall level above it and curves down into the tube. Nothing joins it to the frame. The arm is a
-   curved rod: short strips facing out along the arc (its front) and the arc drawn on a plane standing out from the wall
-   (its side), both from `lampArm` in project-print.tsx. The tube's underside is the lens, white when the lamp is on. The
-   shadows of tube and arm fall on the wall to the right and down. */
+/* The picture light (author requests, 31 December 2026: a very sleek one, then no wall plate, a higher mount and an arm
+   that is a plain quarter circle, then a thicker, shorter arm): a thin satin-brass tube, --print-tube square, held level
+   with the frame's face by one short, sturdy arm that leaves the wall level above it and curves down into it. Nothing
+   joins it to the frame. The arm is a round rod built in project-print.tsx (`lampArm`). The tube's underside is the
+   lens, white when the lamp is on. The tube's shadow falls on the wall to the right and down. */
 .print-wall .print-lamp { --print-tube: 5px; position: absolute; left: 30%; width: 40%; bottom: calc(100% + var(--print-lamp-gap)); height: var(--print-tube); pointer-events: none; }
 .print-wall .print-lamp-cast { position: absolute; inset: 0; border-radius: 3px; box-shadow: 5px 9px 5px -1px #272b2826; }
 /* Where the arm meets the wall: a small contact shadow, which seats it there without a plate. */
-.print-wall .print-lamp-cast::before { content: ""; position: absolute; left: calc(50% - 4px); top: -23px; width: 10px; height: 10px; background: radial-gradient(circle closest-side, #272b2861, #272b2826 45%, #272b2800); }
+.print-wall .print-lamp-cast::before { content: ""; position: absolute; left: calc(50% - 6px); top: -17px; width: 14px; height: 14px; background: radial-gradient(circle closest-side, #272b2861, #272b2826 45%, #272b2800); }
 .print-wall .print-lamp-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.print-wall .print-lamp-arm > span { position: absolute; top: 0; left: -1.5px; width: 3px; transform-origin: 50% 0; background: linear-gradient(rgb(255 246 214 / var(--lit, 0)) 0 0), linear-gradient(90deg, #e2d3a5, #b59f69 55%, #7d693f); }
-/* The crest, rounded: seen straight on, the arc is edge-on and this is the top of the rod. */
-.print-wall .print-lamp-arm > .print-lamp-crest { height: 3px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fbf3d9, #d3c08b 60%, #a8915c); }
-.print-wall .print-lamp-arm > svg { position: absolute; left: 0; top: -30px; width: 30px; height: 34px; overflow: visible; transform-origin: 0 50%; transform: rotateY(-90deg); fill: none; stroke: #b19b65; stroke-width: 2.6px; }
+.print-wall .print-lamp-arm > span { position: absolute; top: -2.25px; left: -2.25px; width: 4.5px; height: 4.5px; border-radius: 50%; background: linear-gradient(rgb(255 246 214 / var(--lit)) 0 0), linear-gradient(90deg, #d9c894, #bfa973 50%, #927c4c); }
 .print-wall .print-lamp-hood { position: absolute; inset: 0; border-radius: .5px; transform: translateZ(var(--print-lamp-reach));
   background: linear-gradient(90deg, #ffffff26, #fff0 30%, #0000 62%, #00000026), linear-gradient(180deg, #d9c894, #efe4c2 22%, #c0aa74 50%, #8e7848 82%, #75623a); }
 .print-wall .print-lamp-hood::before, .print-wall .print-lamp-hood::after { content: ""; position: absolute; left: 0; right: 0; height: var(--print-tube); transform-origin: 50% 0; backface-visibility: hidden; }
