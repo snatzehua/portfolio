@@ -51,6 +51,7 @@ const entries: BookshelfEntry[] = [
   { title: "What It Actually Takes to Build on the Second Frontier of Intelligence", url: "https://www.langchain.com/blog/second-frontier-of-intelligence", source: "LangChain Blog", type: "article", category: "ai-ml", addedAt: "2026-12-13" },
   { title: "Love and ambition", url: "https://www.bykahlil.com/writing/love-and-ambition", source: "Kahlil Lalji", type: "essay", category: "society", addedAt: "2026-12-26" },
   { title: "Fire-Flyer File System (3FS): a high-performance distributed file system for AI training and inference", url: "https://github.com/deepseek-ai/3FS", source: "deepseek-ai on GitHub", type: "tool", category: "software", addedAt: "2026-12-26" },
+  { title: "Building through the exponential: John Zhu’s 2026 reflections", url: "https://www.optiver.com/in-exchange/john-zhu-ai-reflections-2026/", source: "John Zhu, Optiver", type: "article", category: "ai-ml", addedAt: "2026-12-31" },
 ];
 
 export const bookshelfEntries: BookshelfEntry[] = [...entries].sort((a, b) => b.addedAt.localeCompare(a.addedAt));
