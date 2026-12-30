@@ -66,20 +66,3 @@
 @media (max-width: 600px) {
   .home-writing-section .writing-section-shadow { transform: none; }
 }
-
-/* The shelf: the wear of /reading's shelves, and a muted pointer light (home-shelf-light.tsx) that swings their
-   shadows. /reading's light also moves a faint sheen across the spines; here that repainted every spine
-   each frame (or, as its own layer per spine, cost more to set up), so it is left out to keep the homepage at 60fps.
-   Wear (still): each spine's head and tail a little rubbed and its corners lighter, the same on every object, drawn
-   on .shelf-item::before (free on every object; /reading draws it on a .shelf-item-sheen span that the homepage
-   variant doesn't render). z-index 1 inside the object's own stacking context (preserve-3d) puts it over the labels,
-   as on /reading. */
-.home-writing-section .shelf-item::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, #ffffff24 0 1px, #ffffff10 1px 3px, #fff0 6px calc(100% - 6px), #ffffff0e calc(100% - 3px), #ffffff1c calc(100% - 1px)),
-    radial-gradient(circle at 0 0, #ffffff1f, #fff0 5px), radial-gradient(circle at 100% 0, #ffffff14, #fff0 5px),
-    radial-gradient(circle at 0 100%, #ffffff1a, #fff0 5px), radial-gradient(circle at 100% 100%, #ffffff10, #fff0 5px); }
-/* The light, the contact shadows and the eye level are drawn-shelf.css's, shared with /reading (the homepage shelf's
-   own softer shadows are there too). The plank shadow moves with the light, so its 1.5px blur gives way here to a
-   feathered mask of about the same softness: no filter on a moving element. */
-.home-writing-section .drawn-shelf-books > li::after { filter: none;
-  mask-image: linear-gradient(90deg, #0000, #000 3px calc(100% - 3px), #0000), linear-gradient(0deg, #000 calc(100% - 4px), #0000); mask-composite: intersect; }

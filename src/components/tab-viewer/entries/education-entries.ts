@@ -15,7 +15,7 @@ export const educationEntries: EducationEntry[] = [
     startYear: 2015,
     endYear: 2020,
     subtitle: "GCE 'A'-levels",
-    image: "/images/education/RI-logo-circle.png",
+    image: "/images/education/ri-crest.png",
     details: ["GCE A-levels: 83.75/90.00", "IP Y1-6 PCME, Raffles Diploma Distinction"],
     year: "2020",
   },
@@ -24,7 +24,7 @@ export const educationEntries: EducationEntry[] = [
     startYear: 2023,
     endYear: "Present",
     subtitle: "BSc. (Hons) in Business Analytics",
-    image: "/images/education/NUS-logo-circle.png",
+    image: "/images/education/nus-crest.png",
     details: ["GPA: 4.45/5.00", "Expected graduation: May 2027"],
     "details-list": [
       "Machine-Learning & Financial Analytics Dual Specialisation",

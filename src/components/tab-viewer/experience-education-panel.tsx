@@ -1,5 +1,6 @@
 import SectionHeader from "@/components/portfolio/section-header";
 import Image from "next/image";
+import CodingStats from "./coding-stats";
 import {
   experienceEntries,
   type ExperienceEntry,
@@ -111,6 +112,7 @@ export default function ExperienceEducationPanel() {
         title="Background"
         headingId="experience-heading"
       />
+      <CodingStats />
       <section
         id="work-experience"
         className="timeline-subsection"

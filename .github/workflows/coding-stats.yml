@@ -1,0 +1,59 @@
+name: Refresh coding stats
+# Commits new Codeforces and LeetCode numbers straight to main (author decision, 27 December 2026; everything else reaches
+# main through a pull request) and the same change to dev, so the two never conflict. A push that changes this workflow or
+# its script also runs it: for real on main, and as a dry run (read and compare, no commit) on any other branch.
+on:
+  schedule:
+    - cron: "17 22 * * *" # 06:17 in Singapore
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/coding-stats.yml
+      - scripts/refresh-coding-stats.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coding-stats-${{ github.ref }}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out main and dev side by side
+        run: |
+          for branch in main dev; do
+            if git rev-parse --verify --quiet "origin/$branch"; then
+              git worktree add --detach "$RUNNER_TEMP/branches/$branch" "origin/$branch"
+            fi
+          done
+      - name: Read both sites
+        run: node scripts/refresh-coding-stats.mjs "$RUNNER_TEMP"/branches/*
+      - name: Commit what changed
+        # Also after a failed read: the other site's numbers are still good.
+        if: ${{ !cancelled() }}
+        env:
+          DRY_RUN: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for checkout in "$RUNNER_TEMP"/branches/*; do
+            branch=$(basename "$checkout")
+            cd "$checkout"
+            git diff --exit-code && continue
+            if [ "$DRY_RUN" = true ]; then
+              echo "Dry run: not committed to $branch."
+              continue
+            fi
+            git commit -am "Coding stats: refresh Codeforces and LeetCode"
+            # Someone may have pushed in the meantime.
+            git push origin "HEAD:$branch" || { git pull --rebase origin "$branch" && git push origin "HEAD:$branch"; }
+          done

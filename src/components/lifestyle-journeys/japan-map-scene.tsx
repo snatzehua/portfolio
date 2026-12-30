@@ -64,6 +64,7 @@ export default function JapanMapScene() {
             <div className="jm-scrim" aria-hidden="true" />
             <div id="jm-label">
               <Label index={INDEX}>
+                <p>Two trips: 23 days in 2023, then another 34 over the new year of 2025, from Kagoshima all the way up to Asahikawa.</p>
                 <div id="jm-region" />
               </Label>
             </div>
