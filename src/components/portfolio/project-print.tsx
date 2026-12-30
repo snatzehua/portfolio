@@ -19,20 +19,20 @@ import "./project-print.css";
 const coverSizes = "(max-width: 600px) 84vw, (max-width: 900px) 40vw, 320px";
 
 /*
- * The picture light's arm: one arc from the wall into the back of the tube, in px from the tube's middle (y down, z out
- * from the wall). It leaves the wall 13px above the tube, rises and comes down into it 21.5px out, half a tube behind
+ * The picture light's arm: a quarter circle from the wall into the tube, in px from the tube's middle (y down, z out
+ * from the wall). It leaves the wall level, 21.5px above the tube, and turns down into it 21.5px out, half a tube behind
  * --print-lamp-reach in project-print.css. Cut into straight strips for its front; the same curve is drawn for its side.
  */
-const arc = { y: [-13, -31, -33, 0], z: [0, 3, 21.5, 21.5] };
+const arc = { y: [-21.5, -21.5, -11.87, 0], z: [0, 11.87, 21.5, 21.5] };
 const bezier = ([a, b, c, d]: number[], t: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
 const armStrips = 9;
-const crest = Array.from({ length: 41 }, (_, i) => ({ y: bezier(arc.y, i / 40), z: bezier(arc.z, i / 40) })).reduce((top, point) => point.y < top.y ? point : top);
+const crest = { y: bezier(arc.y, .25), z: bezier(arc.z, .25) };
 const lampArm = <span className="print-lamp-arm">
   <svg viewBox="0 -30 30 34"><path d={`M${arc.z[0]} ${arc.y[0]}C${arc.z[1]} ${arc.y[1]} ${arc.z[2]} ${arc.y[2]} ${arc.z[3]} ${arc.y[3]}`} /></svg>
   {Array.from({ length: armStrips }, (_, i) => {
     const [y, z, y2, z2] = [i, i + 1].flatMap(n => [bezier(arc.y, n / armStrips), bezier(arc.z, n / armStrips)]);
     const angle = Math.atan2(z2 - z, y2 - y) * 180 / Math.PI;
-    // Lit from above: brightest where the rod runs level at the top of the arc.
+    // Lit from above: brightest where the rod runs level, by the wall.
     const lit = (.4 * Math.abs(Math.sin(angle * Math.PI / 180))).toFixed(2);
     return <span key={i} style={{ "--lit": lit, height: `${(Math.hypot(y2 - y, z2 - z) + .4).toFixed(2)}px`, transform: `translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${angle.toFixed(2)}deg)` } as CSSProperties} />;
   })}
