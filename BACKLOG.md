@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-31 — Project picture lights: the arm is a single quarter circle from the wall down to the tube (author request: the bigger arc was too much).
 - 2026-12-31 — Reading: added John Zhu's 2026 AI reflections (Optiver, AI & ML) to the Bookshelf.
 - 2026-12-31 — Project picture lights: no wall plate; a slim rod leaves the wall higher up and arches out and down into the tube (author request; homepage and `/projects`).
 - 2026-12-31 — Project picture lights redesigned (author request: a very sleek picture light): a thin satin-brass tube held out in front of the frame by one short arm from a low plate on the wall, its lit lens underneath; nothing joins it to the frame (homepage and `/projects`).
