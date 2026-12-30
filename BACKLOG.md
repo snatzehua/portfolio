@@ -51,6 +51,7 @@ Open work, lasting decisions and completed changes.
 
 ## Done
 
+- 2026-12-31 — Project picture lights: no wall plate; a slim rod leaves the wall higher up and arches out and down into the tube (author request; homepage and `/projects`).
 - 2026-12-31 — Project picture lights redesigned (author request: a very sleek picture light): a thin satin-brass tube held out in front of the frame by one short arm from a low plate on the wall, its lit lens underneath; nothing joins it to the frame (homepage and `/projects`).
 - 2026-12-31 — Project print lamps (author request): a slim brass bar fixed straight to the wall, half as tall and closer to it, with no stem down to the frame (homepage and `/projects`).
 - 2026-12-29 — Project prints stand out from the wall (author request): the rail, picture lights and frames are shallow CSS 3D boxes under the `/reading` shelf's scroll-following perspective, on the homepage and `/projects`: tops show below the middle of the window, undersides and the lamp's lit reflector above it. No script; scrolling measured at 60fps, the same as without the depth; flat with reduced motion or without view timelines.
