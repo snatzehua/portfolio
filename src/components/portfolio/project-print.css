@@ -4,8 +4,8 @@
    along the top of each row of prints, the window's width (each print draws its stretch, joined to its neighbours';
    stacked prints, two columns and fewer, each get their own short rail), and each print hangs from it on two steel
    cables with grippers. A print is a charcoal moulding with mitred, shaded sides, a mat with a bevel-cut 8:3 opening
-   (the lit bevels are the ones facing the light: right and bottom), and the cover, uncropped. Above each frame a brass
-   picture light rises from behind the frame's top rail. Under it, a museum wall label on a thin mounted card: the title
+   (the lit bevels are the ones facing the light: right and bottom), and the cover, uncropped. Above each frame a slim brass
+   picture light is fixed straight to the wall. Under it, a museum wall label on a thin mounted card: the title
    (upright serif), its years on a small line under it, a "Write-up in progress" tag while it is, then the summary and "View project →"
    (15 December 2026: the medium and credit lines were dropped at the author's request). Frame and label are one
    link.
@@ -35,7 +35,7 @@
 
 /* The wall of prints. */
 .print-wall { --print-bleed: max(40px, (var(--media-viewport-width, 100vw) - 1120px) / 2); --print-rail: 8px; --print-hang: 70px; --print-gap: 32px;
-  --print-depth: 16px; --print-rail-depth: 12px; --print-hood-depth: 24px; /* how far each stands out from the wall */
+  --print-depth: 16px; --print-rail-depth: 12px; --print-hood-depth: 18px; /* how far each stands out from the wall */
   position: relative; }
 .print-wall .print-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--print-gap); margin: 0; padding: 0; list-style: none; }
 .print-wall .print-piece { --print-moulding: clamp(6px, 2.1cqi, 9px); --print-mat: clamp(9px, 3.6cqi, 15px); --print-lamp-gap: 15px;
@@ -75,21 +75,21 @@
 .print-wall .print-cable::before { top: -1px; width: 9px; height: 5px; margin-left: -4.5px; transform: translateZ(calc(var(--print-rail-depth) / 2 + 1px)); background: linear-gradient(180deg, #d9d6cd, #b7b2a6 70%, #948e81); box-shadow: 2px 2px 2px -1px #272b2840; }
 .print-wall .print-cable::after { bottom: 5px; width: 4px; height: 9px; margin-left: -2px; background: linear-gradient(90deg, #c7cac3, #8e928b 55%, #5d615b); box-shadow: 2px 2px 2px -1px #272b2840; }
 
-/* The picture light: a brass hood reaching out over the frame, end caps a little proud of its front, on a stem rising
-   from behind the frame's top rail. Its top face is lit; its open underside shows the reflector, white when the lamp is
-   on. Its shadow falls on the wall to the right and down. */
-.print-wall .print-lamp { position: absolute; left: 30%; width: 40%; bottom: calc(100% + var(--print-lamp-gap)); height: 10px; pointer-events: none; }
-.print-wall .print-lamp-cast { position: absolute; inset: 0; border-radius: 3px; box-shadow: 4px 7px 6px -3px #272b2842; }
-.print-wall .print-lamp-stem { position: absolute; top: 60%; left: calc(50% - 1.5px); width: 3px; height: calc(var(--print-lamp-gap) + 4px); transform: translateZ(8px); background: linear-gradient(90deg, #cbb888, #9b8655 55%, #6d5c37); box-shadow: 3px 2px 3px -1px #272b2833; }
-.print-wall .print-lamp-hood { position: absolute; inset: 0; border-radius: .5px; transform: translateZ(calc(var(--print-hood-depth) + 4px));
-  background: linear-gradient(90deg, #ffffff26, #fff0 30%, #0000 62%, #00000026), linear-gradient(180deg, #ece0bb 0 1px, #cdb987 1px 3px, #b39c68 4.5px, #8e7848 7.5px, #6b5a35); }
+/* The picture light: a slim brass bar fixed straight to the wall above the frame (author request, 31 December 2026; it was
+   a deeper hood on a stem rising from the frame), standing out just past the frame's front so its light falls on the
+   picture. Its top face is lit; its open underside shows the reflector, white when the lamp is on. Its shadow falls on
+   the wall to the right and down. */
+.print-wall .print-lamp { position: absolute; left: 30%; width: 40%; bottom: calc(100% + var(--print-lamp-gap)); height: 5px; pointer-events: none; }
+.print-wall .print-lamp-cast { position: absolute; inset: 0; background: #54472c; box-shadow: 1px 1px 1px #272b2838, 4px 6px 5px -2px #272b2842; }
+.print-wall .print-lamp-hood { position: absolute; inset: 0; border-radius: .5px; transform: translateZ(var(--print-hood-depth));
+  background: linear-gradient(90deg, #ffffff26, #fff0 30%, #0000 62%, #00000026), linear-gradient(180deg, #ece0bb 0 1px, #cbb684 1px, #a8915c 3px, #7d693f); }
 .print-wall .print-lamp-hood::before, .print-wall .print-lamp-hood::after { content: ""; position: absolute; left: 0; right: 0; height: var(--print-hood-depth); transform-origin: 50% 0; backface-visibility: hidden; }
 .print-wall .print-lamp-hood::before { top: .5px; transform: rotateX(-90deg) rotateY(180deg); background: linear-gradient(90deg, #00000024, #0000 35%, #fff0 70%, #ffffff2e), linear-gradient(180deg, #ece0bb, #d9c794 45%, #b8a26d); }
-.print-wall .print-lamp-hood::after { top: calc(100% - .5px); transform: rotateX(-90deg); box-shadow: inset 0 0 0 1.5px #6b5a35; background: #54472c; }
+.print-wall .print-lamp-hood::after { top: calc(100% - .5px); transform: rotateX(-90deg); box-shadow: inset 0 0 0 1px #6b5a35; background: #54472c; }
 .print-wall .print-lamp-end { position: absolute; top: 0; left: 0; width: var(--print-hood-depth); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg) rotateX(180deg); backface-visibility: hidden; background: linear-gradient(0deg, #b7a170, #7f6b40); }
 .print-wall .print-lamp-end + .print-lamp-end { left: 100%; transform: rotateY(90deg); background: linear-gradient(180deg, #7f6b40, #54472c); }
 /* The lit reflector: along the front's lower lip, and across the open underside. */
-.print-wall .print-lamp-lip { position: absolute; left: 5px; right: 5px; bottom: 0; height: 1.5px; border-radius: 1px; background: linear-gradient(90deg, #fffcf500, #fffcf5 18% 82%, #fffcf500); }
+.print-wall .print-lamp-lip { position: absolute; left: 5px; right: 5px; bottom: 0; height: 1px; background: linear-gradient(90deg, #fffcf500, #fffcf5 18% 82%, #fffcf500); }
 
 .print-wall .print-lamp-glow { position: absolute; left: 2px; right: 2px; top: calc(100% + .75px); height: calc(var(--print-hood-depth) - 2px); transform-origin: 50% 0; transform: translateZ(-1px) rotateX(-90deg); backface-visibility: hidden;
   background: linear-gradient(90deg, #ffe9b8, #fffdf6 20% 80%, #ffe9b8); }
