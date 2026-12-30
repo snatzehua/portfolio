@@ -39,7 +39,7 @@ const ProjectPrint = memo(function ProjectPrint({ project, lit, priority = false
       <span className="print-hanging" aria-hidden="true"><span className="print-cable" /><span className="print-cable" /></span>
       <span className="print-pool" aria-hidden="true" />
       <span className="print-lamp" aria-hidden="true">
-        <span className="print-lamp-cast" />
+        <span className="print-lamp-cast" /><span className="print-lamp-plate" /><span className="print-lamp-arm" />
         <span className="print-lamp-hood"><span className="print-lamp-end" /><span className="print-lamp-end" /><span className="print-lamp-lip" /><span className="print-lamp-glow" /></span>
       </span>
       <span className="print-frame">
